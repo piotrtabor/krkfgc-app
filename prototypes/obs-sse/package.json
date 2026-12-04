@@ -1,0 +1,19 @@
+{
+  "name": "prototype-obs-sse",
+  "private": true,
+  "description": "PROTOTYPE - throwaway. Answers: does an SSE overlay survive in an OBS browser source? See README.md.",
+  "scripts": {
+    "proto": "next build && node scripts/supervise.mjs",
+    "dev": "next dev -p 3999"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "typescript": "^7.0.2"
+  }
+}
