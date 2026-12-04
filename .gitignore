@@ -1,0 +1,17 @@
+# dependencies and builds
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+
+# env and secrets
+.env
+.env*.local
+
+# private seed data: the real tips stay out of this public repo (ADR 0027)
+seed/seed-data.local.json
+
+# local agent settings (ADR 0027)
+.claude/settings.local.json
+
+.DS_Store
