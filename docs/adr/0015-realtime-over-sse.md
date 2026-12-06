@@ -15,3 +15,25 @@ Postgres LISTEN/NOTIFY is deferred until we run more than one process.
 - **Keep PartyKit.** Rejected: its hosted service shut down on 23 Oct 2026, and PartyServer runs only on Cloudflare Durable Objects. That would split the deployment and require verifying Payload sessions outside Payload.
 - **WebSockets through a custom Next server.** Rejected: Next route handlers can't upgrade to WebSocket. A custom server gives up standalone output, and we don't need two-way messages.
 - **Pusher / Ably.** Rejected: a third-party account and token signing, for traffic one small VPS easily handles.
+
+## Prototype result (2026-12-07): yes
+
+The throwaway prototype (branch `prototype/obs-sse`, `prototypes/obs-sse/README.md`) was run with the server on one PC and OBS 33.0.3 (Chromium 150) on another PC on the same LAN. Tests T1–T9 passed:
+
+- **Live updates** arrived promptly, with none skipped.
+- **The overlay recovered by itself** from each of these:
+  - a clean drop;
+  - a silent connection ("blackhole");
+  - 503 and 404 responses, which stop EventSource for good, so the watchdog had to recreate it;
+  - a server crash with a 10 s outage;
+  - a **real cable pull**: about 10 s after the cable was reconnected.
+- **"Shutdown source when not visible"** reloads the page, and it rendered correctly from the fresh snapshot.
+- **A hidden source** (eye icon or another scene) kept `document.visibilityState === "visible"` and showed no lag when shown again. The research's suspected timer throttling for hidden sources didn't occur.
+
+T10 (1 hour of continuous updates) was still running when this was recorded. A failure there would be recovered by the same watchdog.
+
+Lessons that carry into the real implementation:
+
+- **Heartbeats must be named events** (`event: ping`), not `:` comments. EventSource never passes comments to JavaScript, so a client watchdog can't see them.
+- **A silent response sends no headers.** Next sends nothing until the first byte of the body, so a silent connection never even "opens" in the browser. Only the client watchdog can catch it; we used 2.5× the heartbeat interval.
+- **Rebuild from every snapshot.** Overlays must rebuild their whole state from each snapshot. A server restart is detected by a changed boot ID, and nothing else needs to happen.
