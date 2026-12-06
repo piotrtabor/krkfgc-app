@@ -8,13 +8,14 @@ The plan follows the process in `initialPrompt.md`. Read this file first when yo
 | 2. Grilling (with docs) | Done; frontier empty, user confirmed shared understanding | ADRs 0001–0031, `docs/deferred.md` |
 | 3. Research | Done for all decisions so far | `docs/research/*.md` |
 | 4. Domain modeling | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary | `GLOSSARY.md`, `docs/adr/` |
-| 5. Prototype | Done 2026-12-07: verdict **yes** (T1–T9 passed in OBS 33.0.3 over LAN; T10, a 1 h run, still pending) | branch `prototype/obs-sse`; result in ADR 0015 |
+| 5. Prototype | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered) | branch `prototype/obs-sse`; result in ADR 0015 |
 | 6. Codebase design | Not started | |
 | 7. PRD + issues | Not started | `docs/PRD.md` |
 
 ## Where we stopped (2026-12-07)
 - The prototype verdict is recorded in ADR 0015. The prototype code lives only on branch `prototype/obs-sse`, not on `main`.
-- **Next:** step 6, codebase design (module map). If T10 reports a problem, add it to ADR 0015.
+- **Next:** step 6, codebase design (module map).
+- **For step 7:** the user wants a simple **load test** before the first event, as its own issue. Target the limits in ADR 0016: about 10 rooms × 30 overlay SSE connections (about 300 streams), plus steady dashboard saves, run against the real VPS. Check memory/CPU and that update latency stays low.
 
 ## Working agreements learned in the session
 - The user answers grilling rounds with short replies per question number. In a reply, "agree" means accepting the recommendation.

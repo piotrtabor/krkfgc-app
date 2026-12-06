@@ -30,7 +30,7 @@ The throwaway prototype (branch `prototype/obs-sse`, `prototypes/obs-sse/README.
 - **"Shutdown source when not visible"** reloads the page, and it rendered correctly from the fresh snapshot.
 - **A hidden source** (eye icon or another scene) kept `document.visibilityState === "visible"` and showed no lag when shown again. The research's suspected timer throttling for hidden sources didn't occur.
 
-T10 (1 hour of continuous updates) was still running when this was recorded. A failure there would be recovered by the same watchdog.
+During T10 (1 hour of continuous updates), the server laptop's screen turned off and the laptop went to sleep, so the server stopped answering without closing connections. That was an unplanned, longer version of the blackhole test, and the overlay recovered by itself once the server woke up.
 
 Lessons that carry into the real implementation:
 
