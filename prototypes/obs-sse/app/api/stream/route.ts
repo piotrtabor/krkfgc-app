@@ -27,7 +27,8 @@ export async function GET(req: Request) {
   const stream = new ReadableStream({
     start(controller) {
       id = hub.nextId++;
-      const send = (s: string) => { try { controller.enqueue(enc.encode(s)); } catch {} };
+      // In blackhole mode, open connections go silent too: to the overlay that looks like a dead network.
+      const send = (s: string) => { if (hub.mode === "blackhole") return; try { controller.enqueue(enc.encode(s)); } catch {} };
       const cleanup = () => { clearInterval(hb); hub.clients.delete(id); };
       const kill = () => { cleanup(); try { controller.error(new Error("dropped")); } catch {} };
       hub.clients.set(id, { id, send, kill, connectedAt: Date.now(), ua });

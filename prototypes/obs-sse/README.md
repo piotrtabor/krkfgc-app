@@ -29,8 +29,8 @@ Latency is only accurate when both PCs' clocks are in sync (Windows time sync is
 | --- | --- | --- |
 | T1 | Click P1 +1 a few times, then "Start auto" for a minute | Scores change within ~0.5 s, and none are skipped |
 | T2 | Click "Drop all connections" | Status goes to reconnecting and back to open within ~2 s; the score is right |
-| T3 | Click "blackhole", wait 30 s, click "normal" | Within ~15 s the watchdog logs "silent"; after "normal", it recovers by itself |
-| T4 | Click "503", wait 30 s, click "normal" | The log shows "CLOSED for good, watchdog will recreate"; after "normal" it recovers by itself |
+| T3 | Click "blackhole", then click P1 +1, wait 30 s, click "normal" | The score does **not** change during blackhole, and within ~15 s the watchdog logs "silent". After "normal" it recovers by itself and shows the new score |
+| T4 | Click "503" (this also cuts open connections), wait 30 s, click "normal" | The log shows "CLOSED for good, watchdog will recreate"; after "normal" it recovers by itself |
 | T5 | Click "404", wait 30 s, click "normal" | Same as T4 |
 | T6 | Click "Crash server" | The log shows errors during the 10 s outage, then a new server boot ID, the right score, and auto updates continuing |
 | T7 | **Real network drop:** on the OBS PC, unplug the cable or turn Wi-Fi off for 60 s, then reconnect. While it's off, click P1 +1 on `/control` | Recovers within ~15 s of reconnecting and shows the score that changed during the outage |

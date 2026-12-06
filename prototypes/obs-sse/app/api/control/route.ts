@@ -23,7 +23,12 @@ export async function POST(req: Request) {
       if (hub.auto) { clearInterval(hub.auto); hub.auto = null; }
       else hub.auto = setInterval(() => change((s) => { s.p1 = (s.p1 + 1) % 100; }), 2000);
       break;
-    case "mode": hub.mode = value as Mode; log(`mode -> ${value}`); break;
+    case "mode":
+      hub.mode = value as Mode;
+      log(`mode -> ${value}`);
+      // Error modes only show on a new request, so cut open connections to make the overlay reconnect into the error.
+      if (value === "error503" || value === "error404") for (const c of [...hub.clients.values()]) c.kill();
+      break;
     case "drop": log(`dropping ${hub.clients.size} connections`); for (const c of [...hub.clients.values()]) c.kill(); break;
     case "crash": log("crashing the server"); setTimeout(() => process.exit(1), 100); break;
   }
