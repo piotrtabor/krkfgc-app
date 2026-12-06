@@ -32,7 +32,7 @@ Latency is only accurate when both PCs' clocks are in sync (Windows time sync is
 | T3 | Click "blackhole", then click P1 +1, wait 30 s, click "normal" | The score does **not** change during blackhole, and within ~15 s the watchdog logs "silent". After "normal" it recovers by itself and shows the new score |
 | T4 | Click "503" (this also cuts open connections), wait 30 s, click "normal" | The log shows "CLOSED for good, watchdog will recreate"; after "normal" it recovers by itself |
 | T5 | Click "404", wait 30 s, click "normal" | Same as T4 |
-| T6 | Click "Crash server" | The log shows errors during the 10 s outage, then a new server boot ID, the right score, and auto updates continuing |
+| T6 | Click "Crash server" | The log shows errors during the 10 s outage, then a new server boot ID. The score resets to 0, because the prototype keeps state in memory only (the real app saves it, ADR 0028). Clicks after recovery show up |
 | T7 | **Real network drop:** on the OBS PC, unplug the cable or turn Wi-Fi off for 60 s, then reconnect. While it's off, click P1 +1 on `/control` | Recovers within ~15 s of reconnecting and shows the score that changed during the outage |
 | T8 | Hide the source (eye icon) or switch to another scene for 5 min, with "auto" running; then show it again | Shows the current score at once (note the visibility value and any lag) |
 | T9 | Turn on "Shutdown source when not visible", then hide and show the source | The overlay reloads and shows the current score |
