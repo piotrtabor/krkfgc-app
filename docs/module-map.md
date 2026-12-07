@@ -1,6 +1,6 @@
 # v1 module map
 
-Step 6 of the plan (`initialPrompt.md`). It names the deep modules of the v1 app, their interfaces and the seams between them, and maps every v1 feature to a module. Terms come from `GLOSSARY.md`; "module", "interface", "seam", "adapter" and "depth" are used as in the codebase-design skill.
+Step 6 of the plan (`docs/brief.md`). It names the deep modules of the v1 app, their interfaces and the seams between them, and maps every v1 feature to a module. Terms come from `GLOSSARY.md`; "module", "interface", "seam", "adapter" and "depth" are used as in the codebase-design skill.
 
 ## Shape in one picture
 

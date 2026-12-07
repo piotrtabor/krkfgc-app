@@ -148,6 +148,10 @@ _Avoid_: Saved title, template
 
 ## Operations
 
+**Test hostname**:
+The address the app is deployed at for development and testing, until `krkfgc.pl` is moved to the VPS.
+_Avoid_: Staging (there is only one deployment), dev URL
+
 **Plan B**:
 Running the old local overlay app on a station when the hosted app is unreachable during an event.
 _Avoid_: Fallback mode, offline mode (that is a deferred feature)
