@@ -77,7 +77,7 @@ The shared pool of games and images that members manage and that rooms and theme
 _Avoid_: Assets folder, catalogue, media
 
 **Game**:
-A fighting game a room can show, together with its HUD layout and a dashboard screenshot.
+One fighting game, identified by its name and short code. Each surface adds its own data: the overlay needs its HUD layout and a dashboard screenshot; later surfaces (e.g. the timetable) add their own optional data.
 _Avoid_: Title (that means the text shown above the scores)
 
 **HUD layout**:
@@ -145,6 +145,14 @@ _Avoid_: Fallback mode, offline mode (that is a deferred feature)
 **Event**:
 One community meetup or tournament day. The future timetable, webpage, Discord announcements and info screen will all describe an event.
 _Avoid_: Meetup, tournament (a tournament is one bracket within an event)
+
+**Locale**:
+A language the webpage's content is published in (Polish by default, and English). The overlay app has no locales.
+_Avoid_: Language version, translation
+
+**Localized field**:
+A Payload field that stores a separate value per locale. Only the webpage's collections use them.
+_Avoid_: Translated field, i18n field
 
 ## Pages
 

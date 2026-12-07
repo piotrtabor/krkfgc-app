@@ -5,7 +5,7 @@ The plan follows the process in `initialPrompt.md`. Read this file first when yo
 | Step | Status | Output |
 | --- | --- | --- |
 | 1. Read `../overlay` | Done; user confirmed 2026-12-04 | `docs/current-overlay.md` |
-| 2. Grilling (with docs) | Done; frontier empty, user confirmed shared understanding | ADRs 0001–0031, `docs/deferred.md` |
+| 2. Grilling (with docs) | Done; frontier empty, user confirmed shared understanding | ADRs 0001–0034, `docs/deferred.md` |
 | 3. Research | Done for all decisions so far | `docs/research/*.md` |
 | 4. Domain modeling | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary | `GLOSSARY.md`, `docs/adr/` |
 | 5. Prototype | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered) | branch `prototype/obs-sse`; result in ADR 0015 |

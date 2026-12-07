@@ -13,7 +13,7 @@ Each item has a one-line reason and the ADR that records it.
 | Offline / local mode | VPS outages are handled by procedure (plan B, checklist). | 0014 |
 | Postgres LISTEN/NOTIFY | Only needed with more than one app process. | 0015 |
 | Non-16:9 overlays (ultrawide, vertical) | Each needs a new layout design, not a setting. | 0018 |
-| Visual hand-tuning of game layouts (drag with preview) | Nice to have; numeric fields are enough for v1. | – |
+| Visual HUD layout editor (drag existing elements over the screenshot) | Planned after v1; number fields are enough for v1. | 0033 |
 | Live preview in customization | Nice to have; Save + check the overlay is enough for v1. | 0008 |
 | Separate P1/P2 colours | Fighting game UIs mirror one style for both sides. | 0022 |
 | Webpage, CMS content, timetable, Discord bot, info screen | Out of v1 scope by the brief. | – |
