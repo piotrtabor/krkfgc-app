@@ -227,6 +227,17 @@ write_env VPS_IP "$VPS_IP"
 stage "Log in as root with your SSH key"
 say "The rebuild gave the server a new host key, so the old one is removed first."
 ssh-keygen -R "$VPS_IP" >/dev/null 2>&1 || true
+# The checks run with BatchMode (no prompts), so a key with a passphrase must be
+# unlocked in an ssh-agent first. ssh-add -l: 0 = keys loaded, 1 = none, 2 = no agent.
+agent_rc=0; ssh-add -l >/dev/null 2>&1 || agent_rc=$?
+if (( agent_rc == 2 )); then
+  eval "$(ssh-agent -s)" >/dev/null
+  trap 'ssh-agent -k >/dev/null 2>&1' EXIT
+fi
+if (( agent_rc != 0 )); then
+  say "Unlock your SSH key once for this run (asks for its passphrase, if it has one):"
+  ssh-add || warn "ssh-add failed; checks below may keep failing."
+fi
 until ssh "${SSH_OPTS[@]}" -o BatchMode=yes "root@$VPS_IP" true 2>/dev/null; do
   warn "Key login as root@$VPS_IP doesn't work yet."
   note "Right after a rebuild the server may still be booting: wait a minute and retry."
