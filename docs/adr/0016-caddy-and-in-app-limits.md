@@ -12,7 +12,7 @@ Limits:
 | Dashboard saves per member | 60 / min |
 | Upload size | 10 MB |
 
-A rejected SSE request still gets a 200 stream with a "busy" event and closes, so EventSource keeps retrying.
+A rejected SSE request still gets a 200 feed response with a "busy" event and closes, so EventSource keeps retrying.
 
 ## Considered Options
 

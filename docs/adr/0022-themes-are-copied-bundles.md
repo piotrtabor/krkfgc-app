@@ -4,7 +4,7 @@ A **theme** is a named bundle of:
 - the break gradient (2 colours);
 - the text colour;
 - the main logo;
-- the score boxes: either the built-in boxes coloured by the theme (8 colours, shared by P1 and P2 as in genre convention), or three box images from the library;
+- the scoreboard boxes: either the built-in boxes coloured by the theme (8 colours, shared by P1 and P2 as in genre convention), or three box images from the library;
 - the marquee images (at least one; the break overlay repeats the list until it fills the screen);
 - the tips;
 - the overlay texts: default break message, timer prefix, tips heading, footer text.

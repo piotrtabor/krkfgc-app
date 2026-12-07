@@ -1,6 +1,6 @@
 # A visual HUD layout editor comes after v1
 
-After v1 we build a visual editor for a game's HUD layout: a member drags the existing score-overlay elements (score boxes, title box, score logo) over the game's dashboard screenshot, with a live preview. The editor writes the same number fields that v1 members type in by hand (0007), on the fixed 1920×1080 canvas (0018). It adds no new data and no new overlay elements, so v1's library model needs no change for it. v1 ships with number fields only.
+After v1 we build a visual editor for a game's HUD layout: a member drags the existing scoreboard-overlay elements (scoreboard boxes, title box, scoreboard logo) over the game's dashboard screenshot, with a live preview. The editor writes the same number fields that v1 members type in by hand (0007), on the fixed 1920×1080 canvas (0018). It adds no new data and no new overlay elements, so v1's library model needs no change for it. v1 ships with number fields only.
 
 ## Considered Options
 

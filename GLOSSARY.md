@@ -26,12 +26,16 @@ _Avoid_: Channel, party, session
 A physical streaming setup at an event: a PC running OBS that captures one game setup.
 _Avoid_: Stream PC, setup
 
+**Stream**:
+The live broadcast (e.g. on Twitch) that OBS sends out from a station. Never the data connection an overlay listens to; that is a feed.
+_Avoid_: Broadcast, VOD
+
 **Customization**:
 A room's setup-time choices: its copy of a theme, plus room-only settings such as resolution and the games, title presets and logos the dashboard offers. It changes rarely and is edited outside the event's live flow.
 _Avoid_: Config, settings
 
 **Room-only settings**:
-The part of a room's customization that isn't part of its theme: resolution, plus the games, title presets and score logos the dashboard offers.
+The part of a room's customization that isn't part of its theme: resolution, plus the games, title presets and scoreboard logos the dashboard offers.
 _Avoid_: Room config, station settings
 
 **Resolution**:
@@ -39,8 +43,16 @@ The pixel size a room's overlays render at. It is always 16:9, and 1920×1080 un
 _Avoid_: Canvas size, output size
 
 **Live state**:
-What a room's overlays show right now, controlled from the dashboard during an event: score, players and break message.
+What a room's overlays show right now, controlled from the dashboard during an event: the scoreboard and the break message.
 _Avoid_: Game state, room state (ambiguous: it would also cover customization)
+
+**Scoreboard tab**:
+The dashboard tab that sets the scoreboard overlay's live state: game, title, player names, scores and scoreboard logo. A save replaces the whole tab.
+_Avoid_: Score tab
+
+**Score**:
+One player's number of games won in the current match, e.g. the 2 in 2–1. Never the whole display.
+_Avoid_: Points
 
 **Break message**:
 The large text on the break overlay. It is one of three kinds: *default* (the theme's default message), *custom* (free text with an optional line above it) or *timer* (a countdown to a timer target).
@@ -54,13 +66,13 @@ _Avoid_: Deadline, start hour
 The complete current state of a room that an overlay or dashboard needs to render: theme copy, room-only settings and live state. One is sent on every connect and after every change.
 _Avoid_: Diff, patch, delta
 
-**Overlay stream**:
+**Overlay feed**:
 The public, read-only feed of a room's snapshots that overlays listen to.
-_Avoid_: Socket, channel
+_Avoid_: Overlay stream (a stream is the broadcast), socket, channel
 
-**Dashboard stream**:
+**Dashboard feed**:
 The members-only feed of a room's snapshots, plus who saved last and when.
-_Avoid_: Admin stream
+_Avoid_: Admin feed, dashboard stream (a stream is the broadcast)
 
 **Room slug**:
 The short, readable name in a room's overlay URLs (e.g. `stacja-1`). It never changes once the room is created.
@@ -81,7 +93,7 @@ One fighting game, identified by its name and short code. Each surface adds its 
 _Avoid_: Title (that means the text shown above the scores)
 
 **HUD layout**:
-A game's numbers that place the score boxes, title box and score logo so they line up with that game's own health bars and timer.
+A game's numbers that place the scoreboard boxes, title box and scoreboard logo so they line up with that game's own health bars and timer.
 _Avoid_: Offsets, positions, game CSS
 
 **Logo**:
@@ -93,29 +105,29 @@ Game artwork that scrolls behind the break overlay.
 _Avoid_: Background, banner
 
 **Box image**:
-An uploaded picture that replaces one of the built-in score boxes.
+An uploaded picture that replaces one of the built-in scoreboard boxes.
 _Avoid_: Frame, plate
 
 ## Look and wording
 
 **Theme**:
-A saved, named bundle of how both overlays look and read: colours, text colour, main logo, score boxes, marquee images, tips and overlay texts. A room uses a copy of a theme, never the theme itself.
+A saved, named bundle of how both overlays look and read: colours, text colour, main logo, scoreboard boxes, marquee images, tips and overlay texts. A room uses a copy of a theme, never the theme itself.
 _Avoid_: Skin, style, preset, background theme
 
 **Main logo**:
 The large logo at the top of the break overlay. It is part of the theme.
 _Avoid_: Break logo
 
-**Score logo**:
-The small logo on the score overlay, picked per match on the dashboard.
-_Avoid_: Event logo
+**Scoreboard logo**:
+The small logo on the scoreboard overlay, picked per match on the dashboard.
+_Avoid_: Score logo, event logo
 
-**Score boxes**:
-The P1, P2 and title shapes on the score overlay that the names, scores and title sit on.
-_Avoid_: Plates, bars, frames
+**Scoreboard boxes**:
+The P1, P2 and title shapes on the scoreboard overlay that the names, scores and title sit on.
+_Avoid_: Score boxes, plates, bars, frames
 
 **Built-in boxes**:
-Today's score box shapes, coloured by the theme instead of uploaded.
+Today's scoreboard box shapes, coloured by the theme instead of uploaded.
 _Avoid_: Default SVGs, stock boxes
 
 **Overlay texts**:
@@ -127,7 +139,7 @@ A short trivia or joke line that rotates on the break overlay. It is part of the
 _Avoid_: Fact, quote
 
 **Title**:
-The text shown above the scores on the score overlay, usually the bracket's name.
+The text shown above the scores on the scoreboard overlay, usually the bracket's name.
 _Avoid_: Event name, header
 
 **Title preset**:
@@ -164,9 +176,9 @@ _Avoid_: Control panel, admin
 A public, read-only page that OBS loads as a browser source to show a room on stream.
 _Avoid_: Widget, scene
 
-**Score overlay**:
+**Scoreboard overlay**:
 The overlay shown during a match: player names, scores, title and logo.
-_Avoid_: Game score, gameScore, HUD
+_Avoid_: Score overlay (a score is only a player's number), game score, gameScore, HUD
 
 **Break overlay**:
 The full-screen overlay shown before the event and between matches: logo, message, tips.
