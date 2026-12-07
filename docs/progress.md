@@ -16,7 +16,9 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 - `docs/PRD.md` is drafted with requirement IDs (M, R, C, T, L, D, O, F, P) and release criteria (X1–X6). Its "Open questions" section records each answer.
 - Decided in step 7: issues are Markdown files in `docs/issues/` (0041); test hostname first, then a DNS cutover of `krkfgc.pl` (0042); the VPS was rebuilt by a script (0043, done in a separate session); DINish is the font (0044, research in `docs/research/bahnschrift-fallback.md`).
 - `initialPrompt.md` moved to `docs/brief.md` (0027).
-- **Next:** settle the test hostname, ask any remaining PRD questions one at a time, then write the vertical-slice issues. Every requirement ID must be covered by at least one issue.
+- **Paused on open question 6: which test hostname.** Options put to the user: A `test.krkfgc.pl` (one `A` record on the friend's DNS; recommended), B a domain the user already owns, C `<vps-ip>.sslip.io`. Ask it again when resuming.
+- **Then:** ask any remaining PRD questions one at a time, and write the vertical-slice issues in `docs/issues/` (format in 0041). The first slice puts one room's scoreboard overlay on stream end to end, with one Playwright test (0039). Include the load test (X3) as its own issue. Every requirement ID in the PRD must be covered by at least one issue.
+- Three small requirements were added to the PRD without an ADR and haven't been challenged yet: M7 (redirect to `/login` and back), D11 (dropdowns follow remote updates), O10 (an overlay for a not-yet-created room starts working once it exists).
 
 ## Earlier notes (after step 6)
 - The prototype verdict is recorded in ADR 0015. The prototype code lives only on branch `prototype/obs-sse`, not on `main`.
