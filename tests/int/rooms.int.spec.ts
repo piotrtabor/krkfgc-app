@@ -72,6 +72,35 @@ describe('createRoom', () => {
       error: 'unauthenticated',
     })
   })
+
+  it('creates one room when two members take the same slug at once', async () => {
+    const slug = uniqueSlug('race')
+    // Both calls may pass the existence check before either inserts; then
+    // the unique index decides. Either way, exactly one wins.
+    const results = await Promise.all([
+      createRoom(actor, { name: 'A', slug }),
+      createRoom(actor, { name: 'B', slug }),
+    ])
+    expect(results.map((result) => result.ok).sort()).toEqual([false, true])
+    expect(results.find((result) => !result.ok)).toMatchObject({ error: 'slug-taken' })
+
+    const payload = await getPayloadClient()
+    expect(
+      (await payload.count({ collection: 'rooms', where: { slug: { equals: slug } } })).totalDocs,
+    ).toBe(1)
+  })
+
+  it('refuses a theme that does not exist', async () => {
+    const slug = uniqueSlug()
+    expect(await createRoom(actor, { name: 'X', slug, themeName: 'no-such-theme' })).toMatchObject({
+      ok: false,
+      error: 'no-theme',
+    })
+    const payload = await getPayloadClient()
+    expect(
+      (await payload.count({ collection: 'rooms', where: { slug: { equals: slug } } })).totalDocs,
+    ).toBe(0)
+  })
 })
 
 describe('saveScoreboard', () => {
@@ -105,7 +134,28 @@ describe('saveScoreboard', () => {
       p1Score: -1,
       p2Score: 0,
     })
-    expect(result).toMatchObject({ ok: false, error: 'invalid', details: { p1Score: expect.any(String) } })
+    expect(result).toMatchObject({
+      ok: false,
+      error: 'invalid',
+      details: { p1Score: expect.any(String) },
+    })
+
+    const payload = await getPayloadClient()
+    const stored = (await payload.find({ collection: 'rooms', where: { slug: { equals: slug } } }))
+      .docs[0]
+    expect(stored.liveScoreboard).toMatchObject({ p1Score: 0, p2Score: 0 })
+  })
+
+  it('refuses without an actor and changes nothing', async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Guarded', slug })
+    const input = { p1Name: 'Intruder', p2Name: '', p1Score: 9, p2Score: 0 }
+    expect(await saveScoreboard(null, slug, input)).toEqual({ ok: false, error: 'unauthenticated' })
+
+    const payload = await getPayloadClient()
+    const stored = (await payload.find({ collection: 'rooms', where: { slug: { equals: slug } } }))
+      .docs[0]
+    expect(stored.liveScoreboard).toMatchObject({ p1Name: '', p1Score: 0 })
   })
 
   it('returns not-found for an unknown room', async () => {
@@ -136,7 +186,9 @@ describe('room feed', () => {
     const slug = uniqueSlug()
     await createRoom(actor, { name: 'Close', slug })
     const controller = new AbortController()
-    const events = readEvents(openRoomFeed({ slug, audience: 'overlay', signal: controller.signal }))
+    const events = readEvents(
+      openRoomFeed({ slug, audience: 'overlay', signal: controller.signal }),
+    )
     await events.next()
     expect(openFeedCount(slug)).toBe(1)
     controller.abort()
