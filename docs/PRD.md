@@ -125,7 +125,7 @@ v1 is ready for its first event when all requirements are met and:
 - **X3** A load test on the real VPS holds about 10 rooms × 30 overlay feeds (about 300) plus steady dashboard saves, with acceptable CPU, memory and update latency.
 - **X4** Plan B is documented: how to run the old local app on a station if the VPS is unreachable. It stays documented for one release cycle (0014).
 - **X5** A pre-event checklist exists: each station opens its overlays early and checks they update (0014).
-- **X6** `krkfgc.pl`'s DNS is moved from the friend's server to the VPS, and `/` still redirects to the Discord invite afterwards (0020, 0042).
+- **X6** `krkfgc.pl`'s `A` record is moved from the friend's redirect server to the VPS, and `/` still redirects to the Discord invite afterwards (0020, 0042).
 
 ## Implementation decisions
 
@@ -160,4 +160,4 @@ Resolved one at a time with the user; each answer is folded into the requirement
 1. ~~Font~~ Decided: DINish everywhere (0044, O11).
 2. ~~Where issues live~~ Decided: Markdown files in `docs/issues/` (0041).
 3. ~~VPS~~ Answered: an existing 8 GB Hetzner VPS; DNS for `krkfgc.pl` is ours (P1).
-4. ~~What runs there today~~ Answered: a hobby project on the VPS, to be removed; `krkfgc.pl` points at a friend's redirect server. Test on another hostname, cut over before the first event (0042, P8, X6). The VPS was rebuilt with Docker (0043). The test hostname is `test.krkfgc.pl`, one `A` record the friend adds (0045).
+4. ~~What runs there today~~ Answered: a hobby project on the VPS, to be removed; we own `krkfgc.pl` and manage its DNS; today it points at a friend's redirect server. Test on another hostname, cut over before the first event (0042, P8, X6). The VPS was rebuilt with Docker (0043). The test hostname is `test.krkfgc.pl`, one `A` record we add (0045).
