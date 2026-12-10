@@ -19,6 +19,25 @@ type Registry = Map<string, Set<Subscriber>>
 const globalWithRegistry = globalThis as typeof globalThis & { [registryKey]?: Registry }
 const registry: Registry = (globalWithRegistry[registryKey] ??= new Map())
 
+// Every snapshot read-and-send for a room runs in this per-room queue, one
+// after another. Without it a slow read could finish after a newer one and
+// put stale data on stream. In order, the last message is always read after
+// the last save.
+const queuesKey = Symbol.for('krkfgc.roomFeedQueues')
+type Queues = Map<string, Promise<void>>
+const globalWithQueues = globalThis as typeof globalThis & { [queuesKey]?: Queues }
+const queues: Queues = (globalWithQueues[queuesKey] ??= new Map())
+
+function inRoomQueue(slug: string, task: () => Promise<void>): Promise<void> {
+  const run = (queues.get(slug) ?? Promise.resolve()).then(task)
+  const settled = run.catch(() => {}) // one failed task doesn't block the next
+  queues.set(slug, settled)
+  void settled.then(() => {
+    if (queues.get(slug) === settled) queues.delete(slug)
+  })
+  return run
+}
+
 const encoder = new TextEncoder()
 
 /** Formats one SSE message. `data` is a single line of JSON. */
@@ -76,7 +95,10 @@ export function openRoomFeed({
         }
       })
 
-      subscriber.send(await snapshotEvent(slug, audience))
+      await inRoomQueue(slug, async () => {
+        const event = await snapshotEvent(slug, audience)
+        subscriber?.send(event)
+      })
     },
     cancel: remove,
   })
@@ -97,19 +119,21 @@ export function openRoomFeed({
  */
 export async function notifyRoomsChanged(slugs: string[]): Promise<void> {
   await Promise.all(
-    slugs.map(async (slug) => {
-      const subscribers = registry.get(slug)
-      if (!subscribers?.size) return
-      const byAudience = new Map<Audience, Promise<string>>()
-      for (const subscriber of [...subscribers]) {
-        let event = byAudience.get(subscriber.audience)
-        if (!event) {
-          event = snapshotEvent(slug, subscriber.audience)
-          byAudience.set(subscriber.audience, event)
+    slugs.map((slug) =>
+      inRoomQueue(slug, async () => {
+        const subscribers = registry.get(slug)
+        if (!subscribers?.size) return
+        const byAudience = new Map<Audience, Promise<string>>()
+        for (const subscriber of [...subscribers]) {
+          let event = byAudience.get(subscriber.audience)
+          if (!event) {
+            event = snapshotEvent(slug, subscriber.audience)
+            byAudience.set(subscriber.audience, event)
+          }
+          subscriber.send(await event)
         }
-        subscriber.send(await event)
-      }
-    }),
+      }),
+    ),
   )
 }
 
