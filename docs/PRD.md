@@ -77,7 +77,7 @@ One app, hosted on a VPS at `krkfgc.pl`, built on Payload 3 inside Next.js with 
 - **D8** If the session has expired, Save keeps the draft and opens a sign-in dialog; after signing in the member saves again (0030).
 - **D9** A member makes at most 60 saves per minute; a rejected save tells the member to wait (0016).
 - **D10** The dashboard and admin UI are in English (0017).
-- **D11** Dropdowns (game, title preset) follow remote updates when the tab has no draft (fixes current bug 6).
+- **D11** Dropdowns (game, title preset) follow remote updates when the tab has no draft (fixes current bug 6; 0047).
 
 ### Overlays (O)
 

@@ -18,7 +18,7 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 - `initialPrompt.md` moved to `docs/brief.md` (0027).
 - Test hostname decided 2026-12-10: `test.krkfgc.pl` (0045). We own `krkfgc.pl`; the user adds the `A` record before the first deploy.
 - **Then:** ask any remaining PRD questions one at a time, and write the vertical-slice issues in `docs/issues/` (format in 0041). The first slice puts one room's scoreboard overlay on stream end to end, with one Playwright test (0039). Include the load test (X3) as its own issue. Every requirement ID in the PRD must be covered by at least one issue.
-- M7 (redirect to `/login` and back) confirmed 2026-12-10 (0046). Two small requirements still haven't been challenged: D11 (dropdowns follow remote updates), O10 (an overlay for a not-yet-created room starts working once it exists).
+- M7 (redirect to `/login` and back) and D11 (dropdowns follow remote updates) confirmed 2026-12-10 (0046, 0047). Still to challenge: O10 (an overlay for a not-yet-created room starts working once it exists).
 
 ## Earlier notes (after step 6)
 - The prototype verdict is recorded in ADR 0015. The prototype code lives only on branch `prototype/obs-sse`, not on `main`.
