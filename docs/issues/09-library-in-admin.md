@@ -15,6 +15,7 @@ Members manage games, logos, marquee images and box images in `/admin`, without 
 - `assetUrl(doc)` adds a content version to asset URLs, so caches are never stale.
 - Uploads are at most 10 MB; SVG is allowed (0016, 0021).
 - Every uploaded file is served with `Content-Security-Policy: sandbox` and `X-Content-Type-Options: nosniff` (0021).
+- Open question: sharp is not in the Payload config (0052). Check whether Payload still records an image's width and height without it, and whether the library wants thumbnails (for example of game screenshots). Add sharp back only if either needs it.
 
 ## Acceptance checks
 
