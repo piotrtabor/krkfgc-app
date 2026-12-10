@@ -26,8 +26,13 @@ export default buildConfig({
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   db: postgresAdapter({
+    // A stuck query fails instead of waiting forever, which would also hold
+    // that room's broadcast queue (0053).
     pool: {
       connectionString: process.env.DATABASE_URL || '',
+      connectionTimeoutMillis: 5_000,
+      statement_timeout: 10_000,
+      query_timeout: 15_000,
     },
   }),
   plugins: [],
