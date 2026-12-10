@@ -1,0 +1,26 @@
+# 02 Members and sign-in
+
+Status: todo
+Covers: M1, M2, M3, M4, M5, M6, M7
+Depends on: 01
+
+Only members can change a room. This replaces 01's `devMember()` with the real signed-in member, so 03 can put the app on the internet safely.
+
+## What to build
+
+- The users collection with roles (admin, member) and a display name. `create` access checks the admin role; the first admin comes from Payload's create-first-user screen (0004). The collection is visible only to admins in `/admin` (0024).
+- Members & access: `requireMember(headers)`, which also extends the session; `adminsOnly`, `membersOnly`.
+- `/login` with email and password. No self-registration, no email.
+- Sessions last 3 days; every dashboard or customization request extends them (0030).
+- Lockout: 10 failed logins lock the account for 10 minutes. Limits: the `login` bucket, 10 attempts per IP per 15 minutes (0016, 0030).
+- `/rooms`, customization and dashboard pages redirect a signed-out visitor to `/login?next=<path>` and back after login. `next` must be a local path, otherwise `/rooms` (0046).
+- Room commands use the signed-in member as the actor and return `unauthenticated` without one.
+
+## Acceptance checks
+
+- [ ] A signed-out visitor to `/r/{slug}/dashboard` lands on `/login`, signs in, and is back on that dashboard.
+- [ ] `/login?next=https://example.com` lands on `/rooms` after login.
+- [ ] A member who isn't an admin can't see or create members in `/admin`; an admin can.
+- [ ] The 11th failed login within the window is refused.
+- [ ] The overlay pages and the overlay feed still work without signing in (0002).
+- [ ] Integration tests: a save without a member returns `unauthenticated`; a member can't create users through `/api`.

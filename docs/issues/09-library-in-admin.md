@@ -1,0 +1,25 @@
+# 09 Library in /admin
+
+Status: todo
+Covers: L1, L2, L3, L4, L5, L6
+Depends on: 05
+
+Members manage games, logos, marquee images and box images in `/admin`, without a developer or a deploy.
+
+## What to build
+
+- Games complete in `/admin`: name, short code, dashboard screenshot and HUD layout numbers, all required (0007, 0034).
+- Logos, MarqueeImages and BoxImages collections (0007, 0024).
+- `findUsages(collection, id)`; a `beforeDelete` hook blocks deleting an item in use and lists the rooms and themes that use it.
+- An `afterChange` hook finds the affected rooms and calls `notifyRoomsChanged`, so edits reach overlays live.
+- `assetUrl(doc)` adds a content version to asset URLs, so caches are never stale.
+- Uploads are at most 10 MB; SVG is allowed (0016, 0021).
+- Every uploaded file is served with `Content-Security-Policy: sandbox` and `X-Content-Type-Options: nosniff` (0021).
+
+## Acceptance checks
+
+- [ ] A member adds a new game in `/admin`, and it can be picked on a dashboard right away.
+- [ ] Replacing a logo's image updates an open overlay without a reload, and the URL changes.
+- [ ] Deleting a game a room uses is refused, with the room's name in the message.
+- [ ] An 11 MB upload is refused.
+- [ ] An uploaded SVG's response has both headers (integration test).

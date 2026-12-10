@@ -10,14 +10,15 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 4. Domain modeling | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary | `GLOSSARY.md`, `docs/adr/` |
 | 5. Prototype | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered) | branch `prototype/obs-sse`; result in ADR 0015 |
 | 6. Codebase design | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040) | `docs/module-map.md` |
-| 7. PRD + issues | In progress: PRD drafted, open questions 1–4 answered; issues not started | `docs/PRD.md`, `docs/issues/` (0041) |
+| 7. PRD + issues | Drafted 2026-12-10: PRD open questions answered; 15 issues written, every PRD ID covered; awaiting the user's review | `docs/PRD.md`, `docs/issues/` (0041, 0049) |
 
 ## Where we stopped (2026-12-07, during step 7)
 - `docs/PRD.md` is drafted with requirement IDs (M, R, C, T, L, D, O, F, P) and release criteria (X1–X6). Its "Open questions" section records each answer.
 - Decided in step 7: issues are Markdown files in `docs/issues/` (0041); test hostname first, then a DNS cutover of `krkfgc.pl` (0042); the VPS was rebuilt by a script (0043, done in a separate session); DINish is the font (0044, research in `docs/research/bahnschrift-fallback.md`).
 - `initialPrompt.md` moved to `docs/brief.md` (0027).
 - Test hostname decided 2026-12-10: `test.krkfgc.pl` (0045). We own `krkfgc.pl`; the user adds the `A` record before the first deploy.
-- **Then:** ask any remaining PRD questions one at a time, and write the vertical-slice issues in `docs/issues/` (format in 0041). The first slice puts one room's scoreboard overlay on stream end to end, with one Playwright test (0039). Include the load test (X3) as its own issue. Every requirement ID in the PRD must be covered by at least one issue.
+- Issues 01–15 written 2026-12-10 in `docs/issues/`. Order (0049): 01 local tracer bullet with a dev member, 02 sign-in, 03 deploy to `test.krkfgc.pl`, then features, ops, load test (14) and launch (15). A script check confirmed every PRD ID appears in some issue's `Covers:` line.
+- **Next:** the user reviews the issues; then start issue 01.
 - M7 (redirect to `/login` and back) and D11 (dropdowns follow remote updates) and O10 (an overlay for a not-yet-created room waits silently, then starts working) confirmed 2026-12-10 (0046, 0047, 0048).
 
 ## Earlier notes (after step 6)

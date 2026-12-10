@@ -2,7 +2,7 @@
 
 ADR 0042 left the test hostname open. It is `test.krkfgc.pl`: one `A` record pointing at the VPS. We own the domain and manage its DNS, so we add the record ourselves. Caddy gets a normal Let's Encrypt certificate for it. The apex `krkfgc.pl` keeps pointing at the friend's redirect server until the cutover (X6).
 
-The record has to be in place before the first deploy, so it is a step in the first slice's issue.
+The record has to be in place before the first deploy, so it is a step in the deploy issue (`docs/issues/03-deploy-to-test-hostname.md`, 0049).
 
 ## Considered Options
 
