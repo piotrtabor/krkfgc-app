@@ -28,7 +28,7 @@ One app, hosted on a VPS at `krkfgc.pl`, built on Payload 3 inside Next.js with 
 - **M4** Only admins can see the Members collection in `/admin` (0024).
 - **M5** A session lasts 3 days and every dashboard or customization request extends it (0030).
 - **M6** An account locks for 10 minutes after 10 failed logins; login attempts are also limited to 10 per IP per 15 minutes (0016, 0030).
-- **M7** Members' pages (`/rooms`, customization, dashboard) send a signed-out visitor to `/login` and back afterwards.
+- **M7** Members' pages (`/rooms`, customization, dashboard) send a signed-out visitor to `/login` and back afterwards. `next` must be a local path (0046).
 
 ### Rooms (R)
 
