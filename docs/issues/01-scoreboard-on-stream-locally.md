@@ -1,6 +1,6 @@
 # 01 Scoreboard on stream, locally
 
-Status: todo
+Status: in progress
 Covers: R4 (basic), D1 (names and scores), F1 (overlay feed), F2, F4, O1 (boxes, names, scores), O6, P2 (CI part), P5, P7
 Depends on: nothing
 
@@ -24,10 +24,17 @@ The tracer bullet (0049). A member types names and scores on a plain dashboard, 
 
 ## Acceptance checks
 
-- [ ] `pnpm dev` with Docker running starts the app; the seed fills games and both themes.
-- [ ] A room can be created on `/rooms`; a duplicate or badly formed slug is rejected with a message.
-- [ ] Saving names and scores on the dashboard updates an open scoreboard overlay within a second, without a reload.
-- [ ] After restarting the app, the overlay shows the last saved names and scores.
-- [ ] Unit tests: `ScoreboardState`, `toSnapshot`. Integration tests against Postgres: `createRoom`, and `saveScoreboard` persists before it notifies feeds.
-- [ ] One Playwright test: a save on the dashboard appears on the scoreboard overlay (0039).
+- [x] `pnpm dev` with Docker running starts the app; the seed fills games and both themes.
+- [x] A room can be created on `/rooms`; a duplicate or badly formed slug is rejected with a message.
+- [x] Saving names and scores on the dashboard updates an open scoreboard overlay within a second, without a reload.
+- [x] After restarting the app, the overlay shows the last saved names and scores.
+- [x] Unit tests: `ScoreboardState`, `toSnapshot`. Integration tests against Postgres: `createRoom`, and `saveScoreboard` persists before it notifies feeds.
+- [x] One Playwright test: a save on the dashboard appears on the scoreboard overlay (0039).
 - [ ] CI is green on GitHub.
+
+## Notes from building it
+
+- Games don't have the dashboard screenshot field yet; it arrives with the preview (06) and the library (09).
+- Toolchain: Node 26, Postgres 18, a separate `krkfgc_test` database, dev Postgres on host port 5433 (0050).
+- The overlay uses a generic font until DINish (12).
+- Payload creates the schema automatically in development (`push`). Production needs Payload migrations: set them up in 03.

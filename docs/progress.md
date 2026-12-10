@@ -18,7 +18,8 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 - `initialPrompt.md` moved to `docs/brief.md` (0027).
 - Test hostname decided 2026-12-10: `test.krkfgc.pl` (0045). We own `krkfgc.pl`; the user adds the `A` record before the first deploy.
 - Issues 01–15 written 2026-12-10 in `docs/issues/`. Order (0049): 01 local tracer bullet with a dev member, 02 sign-in, 03 deploy to `test.krkfgc.pl`, then features, ops, load test (14) and launch (15). A script check confirmed every PRD ID appears in some issue's `Covers:` line.
-- **Next:** the user reviews the issues; then start issue 01.
+- Issues approved by the user 2026-12-10. **Issue 01 built** on branch `issue-01-scoreboard-locally`: all acceptance checks pass locally (35 unit/integration tests, the Playwright test, restart survival). Waiting on CI to go green on GitHub, then merge and mark 01 `done`.
+- **Next:** issue 02 (members and sign-in).
 - M7 (redirect to `/login` and back) and D11 (dropdowns follow remote updates) and O10 (an overlay for a not-yet-created room waits silently, then starts working) confirmed 2026-12-10 (0046, 0047, 0048).
 
 ## Earlier notes (after step 6)

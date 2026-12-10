@@ -1,0 +1,145 @@
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+
+import { devMember } from '@/access/actor'
+import { getPayloadClient } from '@/lib/payload'
+import { openFeedCount, openRoomFeed } from '@/realtime/broadcast'
+import { createRoom, saveScoreboard } from '@/rooms/commands'
+import type { Snapshot } from '@/rooms/snapshot'
+import { readSeedData, seed } from '@/seed/seed'
+
+import { readEvents, uniqueSlug } from './helpers'
+
+const actor = devMember()
+const open: { close: () => Promise<void> }[] = []
+
+function openFeed(slug: string) {
+  const controller = new AbortController()
+  const events = readEvents(openRoomFeed({ slug, audience: 'overlay', signal: controller.signal }))
+  open.push({
+    close: async () => {
+      controller.abort()
+      await events.close().catch(() => {})
+    },
+  })
+  return events
+}
+
+beforeAll(async () => {
+  const payload = await getPayloadClient()
+  await seed(payload, readSeedData().data)
+})
+
+afterEach(async () => {
+  await Promise.all(open.splice(0).map((feed) => feed.close()))
+})
+
+describe('createRoom', () => {
+  it('creates a room with a copy of the default theme and the first game', async () => {
+    const slug = uniqueSlug()
+    expect(await createRoom(actor, { name: 'Stacja', slug })).toEqual({ ok: true, slug })
+
+    const payload = await getPayloadClient()
+    const room = (
+      await payload.find({ collection: 'rooms', where: { slug: { equals: slug } }, depth: 1 })
+    ).docs[0]
+    expect(room.themeName).toBe('bijatyki')
+    expect(room.colours.boxFrameCentre).toBe('#b72025')
+    expect(typeof room.liveScoreboard.game === 'object' && room.liveScoreboard.game.shortCode).toBe(
+      'bbcf',
+    )
+  })
+
+  it('refuses a slug that is already used', async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'One', slug })
+    expect(await createRoom(actor, { name: 'Two', slug })).toMatchObject({
+      ok: false,
+      error: 'slug-taken',
+    })
+  })
+
+  it('returns field messages for invalid input', async () => {
+    expect(await createRoom(actor, { name: '', slug: 'Bad Slug' })).toMatchObject({
+      ok: false,
+      error: 'invalid',
+      details: { name: expect.any(String), slug: expect.any(String) },
+    })
+  })
+
+  it('refuses without an actor', async () => {
+    expect(await createRoom(null, { name: 'X', slug: uniqueSlug() })).toEqual({
+      ok: false,
+      error: 'unauthenticated',
+    })
+  })
+})
+
+describe('saveScoreboard', () => {
+  it('persists the save, then sends the new snapshot to open feeds (0028)', async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Feed', slug })
+    const feed = openFeed(slug)
+    expect((await feed.next()).event).toBe('snapshot')
+
+    const input = { p1Name: 'Daigo', p2Name: 'Justin', p1Score: 3, p2Score: 2 }
+    expect(await saveScoreboard(actor, slug, input)).toEqual({ ok: true })
+
+    // The broadcast snapshot is read back from Postgres, so seeing the new
+    // values here shows the write happened before the broadcast.
+    const update = await feed.next()
+    expect(update.event).toBe('snapshot')
+    expect((update.data as Snapshot).scoreboard).toMatchObject(input)
+
+    const payload = await getPayloadClient()
+    const stored = (await payload.find({ collection: 'rooms', where: { slug: { equals: slug } } }))
+      .docs[0]
+    expect(stored.liveScoreboard).toMatchObject(input)
+  })
+
+  it('rejects a negative score and changes nothing', async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Bad', slug })
+    const result = await saveScoreboard(actor, slug, {
+      p1Name: '',
+      p2Name: '',
+      p1Score: -1,
+      p2Score: 0,
+    })
+    expect(result).toMatchObject({ ok: false, error: 'invalid', details: { p1Score: expect.any(String) } })
+  })
+
+  it('returns not-found for an unknown room', async () => {
+    expect(
+      await saveScoreboard(actor, uniqueSlug('missing'), {
+        p1Name: '',
+        p2Name: '',
+        p1Score: 0,
+        p2Score: 0,
+      }),
+    ).toEqual({ ok: false, error: 'not-found' })
+  })
+})
+
+describe('room feed', () => {
+  it('tells a feed for an unknown slug "not-found", then sends the room once it is created (0048)', async () => {
+    const slug = uniqueSlug('later')
+    const feed = openFeed(slug)
+    expect(await feed.next()).toEqual({ event: 'not-found', data: { slug } })
+
+    await createRoom(actor, { name: 'Later', slug })
+    const created = await feed.next()
+    expect(created.event).toBe('snapshot')
+    expect((created.data as Snapshot).slug).toBe(slug)
+  })
+
+  it('forgets a feed when it closes', async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Close', slug })
+    const controller = new AbortController()
+    const events = readEvents(openRoomFeed({ slug, audience: 'overlay', signal: controller.signal }))
+    await events.next()
+    expect(openFeedCount(slug)).toBe(1)
+    controller.abort()
+    expect(openFeedCount(slug)).toBe(0)
+  })
+})

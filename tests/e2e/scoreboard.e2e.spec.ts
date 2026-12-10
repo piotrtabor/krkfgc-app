@@ -1,0 +1,32 @@
+import { expect, test } from '@playwright/test'
+
+// The tracer bullet (issue 01, 0039): a save on the dashboard appears on the
+// scoreboard overlay, live, without reloading the overlay.
+test('a dashboard save appears on the scoreboard overlay', async ({ browser }) => {
+  const slug = `e2e-${Date.now().toString(36)}`
+
+  const dashboard = await browser.newPage()
+  await dashboard.goto('/rooms')
+  await dashboard.getByLabel('Name').fill('E2E room')
+  await dashboard.getByLabel(/^Slug/).fill(slug)
+  await dashboard.getByRole('button', { name: 'Create room' }).click()
+  await expect(dashboard).toHaveURL(`/r/${slug}/dashboard`)
+
+  const overlay = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
+  await overlay.goto(`/r/${slug}/scoreboard`)
+  await expect(overlay.getByTestId('p1-score')).toHaveText('0')
+
+  const p1 = dashboard.getByRole('group', { name: 'P1' })
+  const p2 = dashboard.getByRole('group', { name: 'P2' })
+  await p1.getByLabel('Name').fill('Daigo')
+  await p1.getByLabel('Score').fill('2')
+  await p2.getByLabel('Name').fill('Justin')
+  await p2.getByLabel('Score').fill('1')
+  await dashboard.getByRole('button', { name: 'Save' }).click()
+  await expect(dashboard.getByRole('status')).toHaveText('Saved')
+
+  await expect(overlay.getByTestId('p1-name')).toHaveText('Daigo')
+  await expect(overlay.getByTestId('p1-score')).toHaveText('2')
+  await expect(overlay.getByTestId('p2-name')).toHaveText('Justin')
+  await expect(overlay.getByTestId('p2-score')).toHaveText('1')
+})
