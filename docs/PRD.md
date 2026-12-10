@@ -108,7 +108,7 @@ One app, hosted on a VPS at `krkfgc.pl`, built on Payload 3 inside Next.js with 
 ### Operations (P)
 
 - **P1** The app runs in Docker Compose on the existing Hetzner CPX32 VPS (4 vCPU, 8 GB RAM, Ubuntu 26.04, set up by `ops/vps/setup.sh`) with Postgres, behind Caddy with automatic TLS. We control `krkfgc.pl`'s DNS (0012, 0016, 0043).
-- **P8** The public hostname is one setting (Payload's server URL, Caddy's site, the overlay URLs on the rooms page). Development and testing use a test hostname, not `krkfgc.pl` (0042).
+- **P8** The public hostname is one setting (Payload's server URL, Caddy's site, the overlay URLs on the rooms page). Development and testing use `test.krkfgc.pl`, not `krkfgc.pl` (0042, 0045).
 - **P2** CI runs lint, typecheck and tests on every push. Every push to `main` builds a Docker image and pushes it to GHCR. Deploys are manual (`workflow_dispatch`) over SSH. No deploys during events (0023).
 - **P3** Every Wednesday night the database and the media volume are backed up to a Hetzner Storage Box, keeping 8 weeks. The backup job pings a dead-man's switch (0012, 0026).
 - **P4** `/api/health` checks the database; a free external monitor checks it every 5 minutes and emails on failure (0026).
@@ -160,4 +160,4 @@ Resolved one at a time with the user; each answer is folded into the requirement
 1. ~~Font~~ Decided: DINish everywhere (0044, O11).
 2. ~~Where issues live~~ Decided: Markdown files in `docs/issues/` (0041).
 3. ~~VPS~~ Answered: an existing 8 GB Hetzner VPS; DNS for `krkfgc.pl` is ours (P1).
-4. ~~What runs there today~~ Answered: a hobby project on the VPS, to be removed; `krkfgc.pl` points at a friend's redirect server. Test on another hostname, cut over before the first event (0042, P8, X6). The VPS was rebuilt with Docker (0043). Pending: the test hostname.
+4. ~~What runs there today~~ Answered: a hobby project on the VPS, to be removed; `krkfgc.pl` points at a friend's redirect server. Test on another hostname, cut over before the first event (0042, P8, X6). The VPS was rebuilt with Docker (0043). The test hostname is `test.krkfgc.pl`, one `A` record the friend adds (0045).

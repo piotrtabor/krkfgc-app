@@ -9,4 +9,4 @@ The VPS used to host a small hobby project; it was rebuilt from a fresh image (0
 ## Considered Options
 
 - **Deploying straight to `krkfgc.pl` from the start.** Rejected: it would take over the working Discord redirect while the app is still unfinished.
-- **A `krkfgc.pl` subdomain for testing (e.g. `test.krkfgc.pl`).** Not chosen for now: the domain's DNS is managed on a friend's server. If a subdomain is easy to add there, it would be an acceptable test hostname too; the decision is only that testing doesn't use the apex domain.
+- **A `krkfgc.pl` subdomain for testing (e.g. `test.krkfgc.pl`).** Not chosen for now: the domain's DNS is managed on a friend's server. If a subdomain is easy to add there, it would be an acceptable test hostname too; the decision is only that testing doesn't use the apex domain. Later chosen: `test.krkfgc.pl` (0045).
