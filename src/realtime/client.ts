@@ -8,8 +8,7 @@ export type FeedStatus = 'connecting' | 'live' | 'not-found' | 'reconnecting'
 
 /**
  * Room feed client: keeps the latest snapshot of a room from its SSE feed.
- * EventSource reconnects on its own after a dropped connection. The watchdog,
- * clock offset and structural sharing arrive in issues 07 and 08.
+ * EventSource reconnects on its own after a dropped connection.
  */
 export function useRoomFeed(
   slug: string,

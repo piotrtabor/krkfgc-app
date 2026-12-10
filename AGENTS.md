@@ -16,6 +16,7 @@ Payload 3 inside Next.js, on Postgres. Hosted stream overlays for KRK FGC events
 - Overlays and the overlay feed are public and read-only, and they never carry member data (0002, 0031).
 - Theme colors are strict hex only, so a color can never carry CSS (0021).
 - American English spelling (`color`, `center`), enforced by cspell in `pnpm lint` (0051). Add genuine project terms and names to `words` in `cspell.json`.
+- Comments say *why* the code is the way it is, or cite the ADR that decided it. Plans and history live in `docs/issues/` and git, so a comment stays true until the code changes.
 - Real tips and other private content stay out of the public repo: they go in `seed/seed-data.local.json`, which is gitignored (0027).
 
 ## Local setup

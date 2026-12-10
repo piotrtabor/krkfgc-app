@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-// The tracer bullet (issue 01, 0039): a save on the dashboard appears on the
+// The tracer bullet (0039): a save on the dashboard appears on the
 // scoreboard overlay, live, without reloading the overlay.
 test('a dashboard save appears on the scoreboard overlay', async ({ browser }) => {
   const slug = `e2e-${Date.now().toString(36)}`

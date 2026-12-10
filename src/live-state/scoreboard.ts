@@ -7,10 +7,7 @@ const Score = z
   .min(0, 'A score cannot be negative')
   .max(999, 'A score is at most 999')
 
-/**
- * What a member saves from the scoreboard tab. Slice 01 has names and scores;
- * game, title and scoreboard logo join in issue 05.
- */
+/** What a member saves from the scoreboard tab. */
 export const ScoreboardInput = z.object({
   p1Name: PlayerName,
   p2Name: PlayerName,

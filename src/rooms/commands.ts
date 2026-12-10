@@ -65,8 +65,7 @@ export async function createRoom(
   ).docs[0]
   if (!theme) return { ok: false, error: 'no-theme', details: { themeName } }
 
-  // Until the dashboard can pick a game (issue 05), a room starts on the
-  // first seeded game.
+  // A new room starts on the first seeded game.
   const game = (
     await payload.find({ collection: 'games', sort: 'createdAt', limit: 1, overrideAccess: true })
   ).docs[0]
@@ -127,8 +126,7 @@ export async function saveScoreboard(
   ).docs[0]
   if (!room) return { ok: false, error: 'not-found' }
 
-  // A save replaces the whole scoreboard group (0009). The game stays as it
-  // is until the dashboard can change it (issue 05).
+  // A save replaces the whole scoreboard group (0009), keeping its game.
   await payload.update({
     collection: 'rooms',
     id: room.id,

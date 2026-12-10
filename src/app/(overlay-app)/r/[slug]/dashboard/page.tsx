@@ -7,8 +7,6 @@ import { ScoreboardForm } from './ScoreboardForm'
 
 export const dynamic = 'force-dynamic'
 
-// A plain dashboard for slice 01. The full scoreboard tab, with drafts and
-// the dashboard feed, is issue 05.
 export default async function DashboardPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const snapshot = await loadSnapshot(slug, 'dashboard')

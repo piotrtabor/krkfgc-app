@@ -1,18 +1,16 @@
 /**
- * Who is running a Room command. Commands take an actor from the start, so
- * adding sign-in (issue 02) changes where the actor comes from, not the
- * commands.
+ * Who is running a Room command. Commands check the actor themselves,
+ * because they write with `overrideAccess` (0038).
  */
 export type Actor = {
-  /** The member's user id; `null` for the slice 01 stand-in. */
+  /** `null` means not signed in. */
   userId: number | null
   displayName: string
 }
 
 /**
- * Slice 01 has no sign-in yet (0049), so every request acts as this
- * stand-in member. Issue 02 replaces it with the signed-in member and
- * deletes this function.
+ * Temporary stand-in for the signed-in member: sign-in doesn't exist yet
+ * (0049).
  */
 export function devMember(): Actor {
   return { userId: null, displayName: 'Dev member' }

@@ -1,10 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-/**
- * A fighting game (0034). Slice 01 keeps only what the scoreboard overlay
- * needs; the dashboard screenshot and editing in /admin arrive in issues 06
- * and 09.
- */
+/** A fighting game (0034). */
 export const Games: CollectionConfig = {
   slug: 'games',
   admin: { useAsTitle: 'name' },

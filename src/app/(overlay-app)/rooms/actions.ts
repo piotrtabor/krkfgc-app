@@ -7,8 +7,7 @@ import { type CommandResult, createRoom } from '@/rooms/commands'
 
 export type CreateRoomState = Extract<CommandResult, { ok: false }> | null
 
-// A one-line adapter over the command (0038); the actor becomes the
-// signed-in member in issue 02.
+// A one-line adapter over the command (0038).
 export async function createRoomAction(
   _previous: CreateRoomState,
   form: FormData,

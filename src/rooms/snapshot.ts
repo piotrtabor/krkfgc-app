@@ -13,8 +13,7 @@ export type HudLayout = {
 
 /**
  * Everything a feed sends about one room, in one message (0036).
- * The overlay audience never gets member data (0031); slice 01 has none yet,
- * and the dashboard-only fields arrive with the dashboard feed in issue 05.
+ * The overlay audience never gets member data (0031).
  */
 export type Snapshot = {
   slug: string

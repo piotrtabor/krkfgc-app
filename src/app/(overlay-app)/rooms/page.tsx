@@ -6,7 +6,6 @@ import { CreateRoomForm } from './CreateRoomForm'
 
 export const dynamic = 'force-dynamic'
 
-// A bare rooms page for slice 01; the real one is issue 04.
 export default async function RoomsPage() {
   const payload = await getPayloadClient()
   const { docs: rooms } = await payload.find({

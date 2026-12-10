@@ -4,8 +4,7 @@ import { type Audience, loadSnapshot } from '@/rooms/snapshot'
  * Room broadcast: the in-process registry of open feeds (0015).
  *
  * A feed is a Server-Sent Events response. It gets the full snapshot when it
- * opens and again after every change (0036). Heartbeats, the watchdog,
- * connection caps and `busy` arrive in issue 08.
+ * opens and again after every change (0036).
  */
 
 type Subscriber = {

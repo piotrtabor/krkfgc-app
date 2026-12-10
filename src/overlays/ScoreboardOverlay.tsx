@@ -22,8 +22,7 @@ const cell: CSSProperties = {
 
 /**
  * The scoreboard overlay (0037): P1 and P2 boxes with names and scores,
- * placed by the game's HUD layout. The title box and scoreboard logo arrive
- * in issue 05.
+ * placed by the game's HUD layout.
  */
 export function ScoreboardOverlay({ snapshot }: { snapshot: Snapshot }) {
   const { scoreboard, colors } = snapshot
@@ -32,7 +31,7 @@ export function ScoreboardOverlay({ snapshot }: { snapshot: Snapshot }) {
   const box: CSSProperties = { position: 'relative', width: BOX_WIDTH, height: BOX_HEIGHT }
 
   return (
-    // A generic font until DINish arrives in issue 12 (0044).
+    // Temporary generic font: the overlay font is DINish (0044).
     <div style={{ color: colors.text, fontFamily: 'Arial, sans-serif' }}>
       <div
         style={{
