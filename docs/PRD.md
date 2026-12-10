@@ -91,7 +91,7 @@ One app, hosted on a VPS at `krkfgc.pl`, built on Payload 3 inside Next.js with 
 - **O8** Overlays match today's layout, font, colours, positions and animations, except for the fixed bugs and the removed music widget (0019).
 - **O11** The overlay app uses DINish (OFL, self-hosted) on every device, tuned in width and weight to match today's Bahnschrift. No Windows font is shipped (0044).
 - **O9** A score-only save doesn't restart the marquee or the tip rotation (0036).
-- **O10** An unknown slug shows an empty transparent page that starts working as soon as the room is created, without an OBS reload (0015).
+- **O10** An unknown slug shows an empty transparent page that starts working as soon as the room is created, without an OBS reload (0015, 0048).
 
 ### Realtime feeds (F)
 
