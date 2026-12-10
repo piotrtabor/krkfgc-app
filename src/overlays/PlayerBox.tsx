@@ -1,12 +1,12 @@
 import { useId } from 'react'
 
-import type { ThemeColours } from '@/themes/colours'
+import type { ThemeColors } from '@/themes/colors'
 
 /**
- * The built-in player box, drawn from theme colours (0021). The shape is
+ * The built-in player box, drawn from theme colors (0021). The shape is
  * today's `p1.svg`; P2 is the same shape mirrored.
  */
-export function PlayerBox({ side, colours }: { side: 'p1' | 'p2'; colours: ThemeColours }) {
+export function PlayerBox({ side, colors }: { side: 'p1' | 'p2'; colors: ThemeColors }) {
   const id = useId()
   const fill = `${id}-fill`
   const frame = `${id}-frame`
@@ -21,14 +21,14 @@ export function PlayerBox({ side, colours }: { side: 'p1' | 'p2'; colours: Theme
     >
       <defs>
         <linearGradient id={fill} x1="531.91" y1="31.5" x2="20.82" y2="31.5" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor={colours.boxFillCentre} />
-          <stop offset="0.52" stopColor={colours.boxFillMiddle} />
-          <stop offset="1" stopColor={colours.boxFillEdge} />
+          <stop offset="0" stopColor={colors.boxFillCenter} />
+          <stop offset="0.52" stopColor={colors.boxFillMiddle} />
+          <stop offset="1" stopColor={colors.boxFillEdge} />
         </linearGradient>
         <linearGradient id={frame} x1="628.43" y1="31" x2="0" y2="31" gradientUnits="userSpaceOnUse">
-          <stop offset="0.08" stopColor={colours.boxFrameCentre} />
-          <stop offset="0.6" stopColor={colours.boxFrameMiddle} />
-          <stop offset="1" stopColor={colours.boxFrameEdge} />
+          <stop offset="0.08" stopColor={colors.boxFrameCenter} />
+          <stop offset="0.6" stopColor={colors.boxFrameMiddle} />
+          <stop offset="1" stopColor={colors.boxFrameEdge} />
         </linearGradient>
       </defs>
       <g transform={side === 'p2' ? 'translate(628.43 0) scale(-1 1)' : undefined}>

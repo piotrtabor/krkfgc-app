@@ -5,4 +5,4 @@ OBS loads overlays from a URL with no login, so overlays are public. To make tha
 ## Considered Options
 
 - **Overlays behind a secret token in the URL.** Rejected: overlays only show what is already on stream, so a secret would protect nothing and only make OBS setup harder.
-- **Porting the current open PartyKit behaviour.** Rejected: any visitor could change what is on stream.
+- **Porting the current open PartyKit behavior.** Rejected: any visitor could change what is on stream.

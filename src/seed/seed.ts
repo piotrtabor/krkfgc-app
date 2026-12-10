@@ -4,7 +4,7 @@ import path from 'node:path'
 import type { Payload } from 'payload'
 import { z } from 'zod'
 
-import { ThemeColours } from '@/themes/colours'
+import { ThemeColors } from '@/themes/colors'
 
 const SeedData = z.object({
   games: z.array(
@@ -19,7 +19,7 @@ const SeedData = z.object({
       }),
     }),
   ),
-  themes: z.array(z.object({ name: z.string(), colours: ThemeColours })),
+  themes: z.array(z.object({ name: z.string(), colors: ThemeColors })),
 })
 export type SeedData = z.infer<typeof SeedData>
 

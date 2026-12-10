@@ -14,7 +14,7 @@ _Avoid_: Nickname, username
 
 **Admin**:
 A member who can accept, promote and remove other members.
-_Avoid_: Owner, moderator, organiser
+_Avoid_: Owner, moderator, organizer
 
 ## Rooms
 
@@ -86,7 +86,7 @@ _Avoid_: Pending changes
 
 **Library**:
 The shared pool of games and images that members manage and that rooms and themes choose from.
-_Avoid_: Assets folder, catalogue, media
+_Avoid_: Assets folder, catalog, media
 
 **Game**:
 One fighting game, identified by its name and short code. Each surface adds its own data: the overlay needs its HUD layout and a dashboard screenshot; later surfaces (e.g. the timetable) add their own optional data.
@@ -111,7 +111,7 @@ _Avoid_: Frame, plate
 ## Look and wording
 
 **Theme**:
-A saved, named bundle of how both overlays look and read: colours, text colour, main logo, scoreboard boxes, marquee images, tips and overlay texts. A room uses a copy of a theme, never the theme itself.
+A saved, named bundle of how both overlays look and read: colors, text color, main logo, scoreboard boxes, marquee images, tips and overlay texts. A room uses a copy of a theme, never the theme itself.
 _Avoid_: Skin, style, preset, background theme
 
 **Main logo**:
@@ -127,7 +127,7 @@ The P1, P2 and title shapes on the scoreboard overlay that the names, scores and
 _Avoid_: Score boxes, plates, bars, frames
 
 **Built-in boxes**:
-Today's scoreboard box shapes, coloured by the theme instead of uploaded.
+Today's scoreboard box shapes, colored by the theme instead of uploaded.
 _Avoid_: Default SVGs, stock boxes
 
 **Overlay texts**:

@@ -26,14 +26,14 @@ const cell: CSSProperties = {
  * in issue 05.
  */
 export function ScoreboardOverlay({ snapshot }: { snapshot: Snapshot }) {
-  const { scoreboard, colours } = snapshot
+  const { scoreboard, colors } = snapshot
   const layout = scoreboard.game?.hudLayout
 
   const box: CSSProperties = { position: 'relative', width: BOX_WIDTH, height: BOX_HEIGHT }
 
   return (
     // A generic font until DINish arrives in issue 12 (0044).
-    <div style={{ color: colours.text, fontFamily: 'Arial, sans-serif' }}>
+    <div style={{ color: colors.text, fontFamily: 'Arial, sans-serif' }}>
       <div
         style={{
           position: 'absolute',
@@ -44,7 +44,7 @@ export function ScoreboardOverlay({ snapshot }: { snapshot: Snapshot }) {
         }}
       >
         <div style={{ ...box, marginRight: layout?.playersGap ?? 0 }} data-testid="p1">
-          <PlayerBox side="p1" colours={colours} />
+          <PlayerBox side="p1" colors={colors} />
           <div style={{ ...cell, left: 0, width: NAME_WIDTH, fontSize: 26 }} data-testid="p1-name">
             {scoreboard.p1Name}
           </div>
@@ -53,7 +53,7 @@ export function ScoreboardOverlay({ snapshot }: { snapshot: Snapshot }) {
           </div>
         </div>
         <div style={box} data-testid="p2">
-          <PlayerBox side="p2" colours={colours} />
+          <PlayerBox side="p2" colors={colors} />
           <div style={{ ...cell, right: 0, width: NAME_WIDTH, fontSize: 26 }} data-testid="p2-name">
             {scoreboard.p2Name}
           </div>

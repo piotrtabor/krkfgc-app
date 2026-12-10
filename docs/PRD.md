@@ -42,10 +42,10 @@ One app, hosted on a VPS at `krkfgc.pl`, built on Payload 3 inside Next.js with 
 
 ### Customization (C)
 
-- **C1** The customization page (`/rooms/{slug}/customize`) edits the room's theme copy: break gradient (2 colours), text colour, main logo, scoreboard boxes (built-in boxes with 8 colours, or 3 box images), marquee images (at least one), tips, and overlay texts (default break message, timer prefix, tips heading, footer) (0022, 0017).
+- **C1** The customization page (`/rooms/{slug}/customize`) edits the room's theme copy: break gradient (2 colors), text color, main logo, scoreboard boxes (built-in boxes with 8 colors, or 3 box images), marquee images (at least one), tips, and overlay texts (default break message, timer prefix, tips heading, footer) (0022, 0017).
 - **C2** It edits the room-only settings: resolution (16:9, default 1920×1080) and which games, title presets and scoreboard logos the dashboard offers (0008, 0018).
 - **C3** Edits are a draft until Save. Saving updates the room's overlays live (0008).
-- **C4** Colours accept only strict hex values (0021).
+- **C4** Colors accept only strict hex values (0021).
 - **C5** A member loads a theme into the room, which copies its values; later changes to the theme don't affect the room (0022).
 - **C6** A member saves the room's look as a new theme or overwrites an existing one ("Save as theme") (0022).
 - **C7** Customization warns, without blocking, when a marquee image is shorter than the room's resolution (0018).
@@ -82,13 +82,13 @@ One app, hosted on a VPS at `krkfgc.pl`, built on Payload 3 inside Next.js with 
 ### Overlays (O)
 
 - **O1** The scoreboard overlay (`/r/{slug}/scoreboard`) is public and read-only. It shows the P1 and P2 scoreboard boxes with names and scores, the title box and the scoreboard logo, placed by the current game's HUD layout, on a transparent page (0002, 0037).
-- **O2** The scoreboard boxes are either the built-in boxes coloured by the theme or the theme's three box images (0021, 0022).
+- **O2** The scoreboard boxes are either the built-in boxes colored by the theme or the theme's three box images (0021, 0022).
 - **O3** The break overlay (`/r/{slug}/break`) is public and read-only. It shows the marquee (theme images, repeated to fill the width), the mask with the theme gradient, the main logo, the break message, the tips and the footer.
 - **O4** A timer break message counts down to its stored time, corrected for the difference between the overlay's clock and the server's; at zero it falls back to the default message (0010).
 - **O5** Tips rotate every 20 s with a cross-fade (fixes current bug 5).
 - **O6** Overlays are designed on a 1920×1080 canvas and scaled evenly to the room's resolution (0018).
 - **O7** Overlay text is in Polish by default and comes from the theme's overlay texts (0017).
-- **O8** Overlays match today's layout, font, colours, positions and animations, except for the fixed bugs and the removed music widget (0019).
+- **O8** Overlays match today's layout, font, colors, positions and animations, except for the fixed bugs and the removed music widget (0019).
 - **O11** The overlay app uses DINish (OFL, self-hosted) on every device, tuned in width and weight to match today's Bahnschrift. No Windows font is shipped (0044).
 - **O9** A score-only save doesn't restart the marquee or the tip rotation (0036).
 - **O10** An unknown slug shows an empty transparent page that starts working as soon as the room is created, without an OBS reload (0015, 0048).
@@ -151,7 +151,7 @@ The module map (`docs/module-map.md`) is the design. In short:
 
 ## Out of scope
 
-See `docs/deferred.md`. In short: music player, Discord login, email, stale-save rejection, the Event entity, monorepo, offline mode, LISTEN/NOTIFY, non-16:9 overlays, the visual HUD layout editor, live preview in customization, separate P1/P2 colours, and the webpage, CMS content, timetable, Discord bot and info screen.
+See `docs/deferred.md`. In short: music player, Discord login, email, stale-save rejection, the Event entity, monorepo, offline mode, LISTEN/NOTIFY, non-16:9 overlays, the visual HUD layout editor, live preview in customization, separate P1/P2 colors, and the webpage, CMS content, timetable, Discord bot and info screen.
 
 ## Open questions
 

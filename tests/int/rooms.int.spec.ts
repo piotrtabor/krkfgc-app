@@ -43,7 +43,7 @@ describe('createRoom', () => {
       await payload.find({ collection: 'rooms', where: { slug: { equals: slug } }, depth: 1 })
     ).docs[0]
     expect(room.themeName).toBe('bijatyki')
-    expect(room.colours.boxFrameCentre).toBe('#b72025')
+    expect(room.colors.boxFrameCenter).toBe('#b72025')
     expect(typeof room.liveScoreboard.game === 'object' && room.liveScoreboard.game.shortCode).toBe(
       'bbcf',
     )

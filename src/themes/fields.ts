@@ -1,12 +1,12 @@
 import type { GroupField } from 'payload'
 
-import { HexColour, themeColourKeys } from './colours'
+import { HexColor, themeColorKeys } from './colors'
 
-const labels: Record<(typeof themeColourKeys)[number], string> = {
-  boxFillCentre: 'Box fill (centre side)',
+const labels: Record<(typeof themeColorKeys)[number], string> = {
+  boxFillCenter: 'Box fill (center side)',
   boxFillMiddle: 'Box fill (middle)',
   boxFillEdge: 'Box fill (edge side)',
-  boxFrameCentre: 'Box frame (centre side)',
+  boxFrameCenter: 'Box frame (center side)',
   boxFrameMiddle: 'Box frame (middle)',
   boxFrameEdge: 'Box frame (edge side)',
   titleBoxTop: 'Title box (top)',
@@ -15,19 +15,19 @@ const labels: Record<(typeof themeColourKeys)[number], string> = {
 }
 
 /**
- * The `colours` group, used by both Themes and the theme copy on each Room
+ * The `colors` group, used by both Themes and the theme copy on each Room
  * (0022), so the two can never drift apart.
  */
-export const coloursField: GroupField = {
-  name: 'colours',
+export const colorsField: GroupField = {
+  name: 'colors',
   type: 'group',
-  fields: themeColourKeys.map((key) => ({
+  fields: themeColorKeys.map((key) => ({
     name: key,
     label: labels[key],
     type: 'text' as const,
     required: true,
     validate: (value: string | null | undefined) => {
-      const result = HexColour.safeParse(value)
+      const result = HexColor.safeParse(value)
       return result.success || result.error.issues[0].message
     },
   })),

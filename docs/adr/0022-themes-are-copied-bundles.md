@@ -1,10 +1,10 @@
 # Themes are saved look-and-feel bundles that rooms copy
 
 A **theme** is a named bundle of:
-- the break gradient (2 colours);
-- the text colour;
+- the break gradient (2 colors);
+- the text color;
 - the main logo;
-- the scoreboard boxes: either the built-in boxes coloured by the theme (8 colours, shared by P1 and P2 as in genre convention), or three box images from the library;
+- the scoreboard boxes: either the built-in boxes colored by the theme (8 colors, shared by P1 and P2 as in genre convention), or three box images from the library;
 - the marquee images (at least one; the break overlay repeats the list until it fills the screen);
 - the tips;
 - the overlay texts: default break message, timer prefix, tips heading, footer text.
@@ -18,4 +18,4 @@ Loading a theme into a room **copies** its values. After that, the room's copy a
 - **Requiring enough marquee images to fill the screen.** Rejected: repeating the list removes the need for the rule, and one wide image is enough.
 
 - **Rooms link to a theme.** Rejected: editing a theme during an event would restyle every live stream using it at once. With copies, a room can also be tweaked without forking the theme.
-- **Separate colours for P1 and P2.** Deferred: fighting game UIs mirror one style for both sides.
+- **Separate colors for P1 and P2.** Deferred: fighting game UIs mirror one style for both sides.

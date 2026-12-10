@@ -81,7 +81,7 @@ export async function createRoom(
         name,
         createdBy: actor.userId ?? undefined,
         themeName: theme.name,
-        colours: { ...theme.colours },
+        colors: { ...theme.colors },
         liveScoreboard: { game: game.id, p1Name: '', p2Name: '', p1Score: 0, p2Score: 0 },
       },
     })

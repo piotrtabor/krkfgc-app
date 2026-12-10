@@ -4,5 +4,5 @@ Tests run on Vitest, as in the official Payload 3 templates. Pure modules (Live 
 
 ## Considered Options
 
-- **Mocking Payload.** Rejected: a mock encodes our assumptions about Payload instead of checking them. The partial-write behaviour in 0035 was a wrong guess until the source was read, and a mock would have passed with it.
+- **Mocking Payload.** Rejected: a mock encodes our assumptions about Payload instead of checking them. The partial-write behavior in 0035 was a wrong guess until the source was read, and a mock would have passed with it.
 - **PGlite (Postgres in WebAssembly, no Docker).** Rejected: support in Payload's Postgres adapter is unverified, and the tests would run on a database production never uses.

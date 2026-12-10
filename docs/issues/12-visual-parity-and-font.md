@@ -9,7 +9,7 @@ The overlays look like today's, on every device.
 ## What to build
 
 - DINish (OFL), self-hosted, tuned in width and weight to match Bahnschrift. No Windows font is shipped (0044, `docs/research/bahnschrift-fallback.md`).
-- Fix any layout, colour, position or animation differences found in the check below, except the fixed bugs and the removed music widget (0019).
+- Fix any layout, color, position or animation differences found in the check below, except the fixed bugs and the removed music widget (0019).
 
 ## Acceptance checks
 

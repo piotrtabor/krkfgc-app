@@ -4,11 +4,11 @@ import type { Game, Room } from '@/payload-types'
 
 import { toSnapshot } from './snapshot'
 
-const colours = {
-  boxFillCentre: '#000001',
+const colors = {
+  boxFillCenter: '#000001',
   boxFillMiddle: '#000002',
   boxFillEdge: '#000003',
-  boxFrameCentre: '#000004',
+  boxFrameCenter: '#000004',
   boxFrameMiddle: '#000005',
   boxFrameEdge: '#000006',
   titleBoxTop: '#000007',
@@ -31,17 +31,17 @@ const room = (liveGame: Room['liveScoreboard']['game']): Room => ({
   name: 'Stacja 1',
   createdBy: 3,
   themeName: 'bijatyki',
-  colours,
+  colors,
   liveScoreboard: { game: liveGame, p1Name: 'A', p2Name: null, p1Score: 1, p2Score: 2 },
   createdAt: '',
   updatedAt: '',
 })
 
 describe('toSnapshot', () => {
-  it('projects the room, its colours and its populated game', () => {
+  it('projects the room, its colors and its populated game', () => {
     expect(toSnapshot(room(game), 'overlay')).toEqual({
       slug: 'stacja-1',
-      colours,
+      colors,
       scoreboard: {
         p1Name: 'A',
         p2Name: '',

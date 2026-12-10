@@ -1,6 +1,6 @@
-# Bahnschrift: open-licence fallback research
+# Bahnschrift: open-license fallback research
 
-Researched 2026-12-07. The question: **which open-licence font, legal to self-host and to commit to a public repo, looks most like Microsoft's Bahnschrift?** The plan behind it is `src: local("Bahnschrift")` for the Windows OBS stations, plus a committed open font for every other device (phones and Macs viewing the dashboard and its scoreboard preview).
+Researched 2026-12-07. The question: **which open-license font, legal to self-host and to commit to a public repo, looks most like Microsoft's Bahnschrift?** The plan behind it is `src: local("Bahnschrift")` for the Windows OBS stations, plus a committed open font for every other device (phones and Macs viewing the dashboard and its scoreboard preview).
 
 Sources and method:
 - **Font files I measured:** Bahnschrift from the old overlay repo (`overlay/src/app/bahnschrift.ttf`, version 2.06) and from this machine (`C:\Windows\Fonts\bahnschrift.ttf`, version 2.07, same metrics). Candidate fonts came from `google/fonts` at `4662aa0`, `playbeing/dinish` at `a5f3b2a` (release v4.007), and `amcchord/datto-d-din` at `e199c84`. That last one is a GitHub mirror, because Datto's own page (https://www.datto.com/fonts/d-din) now returns 404.
@@ -8,7 +8,7 @@ Sources and method:
 - **Rendering checks** ran in headless Chrome 158 on Windows, driven over the DevTools protocol: text widths, canvas ink and screenshots. I tested **no other browser.** That means no Safari, no Firefox and no OBS CEF.
 - Metrics below are in **units per 1000 em** so fonts with different UPM can be compared. Widths are sums of advances with no kerning, unless I say "browser".
 
-Each claim is labelled **Measured**, **Read** (from a cited source) or **Judgment**.
+Each claim is labeled **Measured**, **Read** (from a cited source) or **Judgment**.
 
 ---
 
@@ -17,7 +17,7 @@ Each claim is labelled **Measured**, **Read** (from a cited source) or **Judgmen
 1. **Bahnschrift is a variable digitization of DIN 1451** by Aaron Bell for Microsoft. It has a `wght` axis from 300 to 700 (default 400) and a `wdth` axis from 75 to 100 (default 100), with 15 named instances. **There is no weight 800 in the font.** In Chrome, `font-weight: 800` renders pixel-identically to 700. Chrome does not fake a bolder weight, with or without a `font-weight` descriptor. The old break message (`font-extrabold`) has therefore always rendered as Bahnschrift **Bold (700)**. Bahnschrift is also *duplexed*: every weight has the same advance widths.
 2. **Recommendation: DINish** (OFL-1.1, no Reserved Font Name). It descends directly from DIN 1451 through Datto's D-DIN and Altinn-DIN. It has `wght` 300–900 (a real 800), `wdth` 75–125, full Polish with the Polish *kreska* accent form, and `tnum`. Its x-height is the same as Bahnschrift's (507), its cap height is about 3% lower (690 vs 710), and its glyph shapes are the closest of everything tested. It differs in two ways. It is about **8% narrower** at its normal width, which `font-stretch: ~119%` cancels out. And it is **lighter at the same weight number**: DINish ≈ 550–600 looks like Bahnschrift 400.
 3. **Runner-up: Barlow** (OFL-1.1, on Google Fonts and Fontsource). Its x-height and cap height are nearly the same as Bahnschrift's (506/700), Regular is 94.5% as wide, and Polish is complete. But it has rounded corners and its roots are California highway lettering, not DIN. Its Regular is clearly lighter, and its ExtraBold is heavier than anything Bahnschrift can show.
-4. **Rejected:** D-DIN has no Polish letters except ó. Alte DIN 1451 Mittelschrift has no Polish, and its file says only "copyright: expired", with no licence file. The others (Overpass, Archivo, Saira, Encode Sans, Roboto Flex or Condensed, Oswald, Sofia Sans) are either not DIN-shaped or are far off on digit width.
+4. **Rejected:** D-DIN has no Polish letters except ó. Alte DIN 1451 Mittelschrift has no Polish, and its file says only "copyright: expired", with no license file. The others (Overpass, Archivo, Saira, Encode Sans, Roboto Flex or Condensed, Oswald, Sofia Sans) are either not DIN-shaped or are far off on digit width.
 5. **Layout shift:** a fallback `@font-face` with `ascent-override: 99.4%; descent-override: 20.6%; line-gap-override: 0%` gives DINish the same line box as Bahnschrift, but **Safari does not support these descriptors**, and Safari is the main non-Windows browser here. For width, `font-stretch` on the text works better than `size-adjust`. `size-adjust: 108.8%` would also match widths, but it makes capitals 6% taller.
 
 ---
@@ -43,9 +43,9 @@ Each claim is labelled **Measured**, **Read** (from a cited source) or **Judgmen
   - x-height 507, cap height 710, `xAvgCharWidth` 571.
   - `USE_TYPO_METRICS` is set. Line metrics: hhea 994 / −206 / gap 0, typo 794 / −206 / gap 200, win 994 / 206. Every set adds up to 1.2 em.
 - `fsType` = 8 (editable embedding).
-- The name table licence string reads: "Microsoft supplied font. You may use this font to create, display, and print content as permitted by the license terms or terms of use, of the Microsoft product".
+- The name table license string reads: "Microsoft supplied font. You may use this font to create, display, and print content as permitted by the license terms or terms of use, of the Microsoft product".
 
-### Licence (Read)
+### License (Read)
 The Microsoft font redistribution FAQ (https://learn.microsoft.com/en-us/typography/fonts/font-faq) says:
 - **On self-hosting:** "You do not have rights to: copy fonts from a Windows installation to a web server, a process known as web font 'self-hosting'", nor to "convert the font to the formats typically associated with web fonts, such as the WOFF or WOFF2 format."
 - **On naming it in CSS:** "Web content publishers are free to specify Windows supplied fonts in their font stacks … as the 'use' of the font occurs on the Windows device, not on your web server." That directly supports the `local("Bahnschrift")` plan.
@@ -77,7 +77,7 @@ Hash B differs from A only because the system copy is version 2.07 and the repo 
 
 ## 2. Candidates
 
-Licences: every Google Fonts family here has an `OFL.txt` in `google/fonts/ofl/<family>/` (for example https://github.com/google/fonts/blob/main/ofl/barlow/OFL.txt). None of the Google Fonts ones declares a Reserved Font Name (Read).
+Licenses: every Google Fonts family here has an `OFL.txt` in `google/fonts/ofl/<family>/` (for example https://github.com/google/fonts/blob/main/ofl/barlow/OFL.txt). None of the Google Fonts ones declares a Reserved Font Name (Read).
 
 ### Vertical metrics and Polish coverage (Measured)
 
@@ -134,14 +134,14 @@ I counted the ink of "Grzegorz Brzęczyszczykiewicz 0147" at 120px:
 
 DINish is narrower, so the totals slightly understate how dark it looks. **Judgment:** DINish ≈ 550–600 looks like Bahnschrift Regular, and DINish ≈ 750 looks like Bahnschrift Bold. Screenshots confirm this: Bahnschrift Regular is unusually dark for a "Regular".
 
-### Lineage, shapes and licence, per font
+### Lineage, shapes and license, per font
 - **DINish** (Read): "derived from Altinn-DIN, which in turn is based on Datto's D-DIN. Datto commissioned Monotype to create D-DIN, designed by Charles Nix" (https://github.com/playbeing/dinish/blob/main/FONTLOG.txt).
-  - Licence: OFL-1.1. The copyright line is "Copyright 2021 The DINish Project Authors", with **no Reserved Font Name** (https://github.com/playbeing/dinish/blob/main/OFL.txt). Subsetting it or converting it to WOFF2 therefore needs no renaming.
+  - License: OFL-1.1. The copyright line is "Copyright 2021 The DINish Project Authors", with **no Reserved Font Name** (https://github.com/playbeing/dinish/blob/main/OFL.txt). Subsetting it or converting it to WOFF2 therefore needs no renaming.
   - The README says the font has "special handling in OpenType for the Polish" language, and that "HTML/CSS picks up the kreska when you set the document language to Polish". It also offers `tnum` (https://github.com/playbeing/dinish).
   - It is **not on Google Fonts or Fontsource** ("you will have to host the font yourself"). The npm package `@fontsource/dinish` does not exist. The variable WOFF2 in the repo is 166 KB.
   - Measured: the same 1, 4, 7, 9, G, R, a, g, t, y forms as Bahnschrift. Both are DIN 1451, and both have the flag-only `1`, the open `4` and the straight `7`.
 - **D-DIN** (Read): "A digital interpretation of the German lettering standard, DIN 1451", by Charles Nix at Monotype for Datto, under OFL-1.1 with **Reserved Font Names "D-DIN", "D-DIN Condensed", "D-DIN Expanded"** (https://github.com/amcchord/datto-d-din/blob/master/OFL-1.1.txt, a mirror; https://www.fontsquirrel.com/license/d-din). **Measured:** it has no Polish letters except ó, and only two weights. **Rejected.**
-- **Alte DIN 1451 Mittelschrift** (Peter Wiegel). 1001fonts lists it as OFL (https://www.1001fonts.com/alte-din-1451-mittelschrift-font.html), and FontSpace lists CC BY-SA (https://www.fontspace.com/alte-din-1451-mittelschrift-font-f7819). **Measured:** the ZIP from 1001fonts holds only `din1451alt.ttf` and `din1451alt G.ttf` (from 2009) with no licence file. The name table says copyright "expired", with no licence fields and version "000.000". It has no ą ć ę ł ń ś ź ż. **Rejected:** its licence status is unclear and it has no Polish.
+- **Alte DIN 1451 Mittelschrift** (Peter Wiegel). 1001fonts lists it as OFL (https://www.1001fonts.com/alte-din-1451-mittelschrift-font.html), and FontSpace lists CC BY-SA (https://www.fontspace.com/alte-din-1451-mittelschrift-font-f7819). **Measured:** the ZIP from 1001fonts holds only `din1451alt.ttf` and `din1451alt G.ttf` (from 2009) with no license file. The name table says copyright "expired", with no license fields and version "000.000". It has no ą ć ę ł ń ś ź ż. **Rejected:** its license status is unclear and it has no Polish.
 - **Barlow** (Read): "a slightly rounded, low-contrast, grotesk type family. Drawing from the visual style of the California public … car plates, highway signs, busses, and trains". It has 9 weights in each of Normal, Semi Condensed and Condensed (https://github.com/google/fonts/blob/main/ofl/barlow/DESCRIPTION.en_us.html).
   - **Measured and seen:** it has rounded corners, and the `1`, `4` and `G` are DIN-like but softer.
   - Its Regular is much lighter than Bahnschrift's, and its ExtraBold is heavier than Bahnschrift Bold.
@@ -168,7 +168,7 @@ DINish is narrower, so the totals slightly understate how dark it looks. **Judgm
   - `wdth` ≈ 119–120 matches Bahnschrift's widths to within 1% for names, digits and capitals. Chrome showed 1373 vs 1373 for the name at 100px.
 - **Weight 800:** a real 800 exists, but Bahnschrift cannot show one. For parity, cap the design at 700 (see §1).
 - **Polish:** complete, including the kreska `locl` (this needs `lang="pl"`).
-- **Licence:** OFL with no Reserved Font Name, so subsetting is fine.
+- **License:** OFL with no Reserved Font Name, so subsetting is fine.
 - **Cost:** not on any CDN, and you keep a 166 KB file in the repo.
 
 **Runner-up: Barlow** (static WOFF2 files, or `@fontsource/barlow`). Its vertical metrics and widths are the closest of the mainstream families, it has 9 weights and Polish, and you can get it as a package. It looks less like DIN: rounded corners, a lighter Regular.

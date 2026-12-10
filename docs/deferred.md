@@ -15,5 +15,5 @@ Each item has a one-line reason and the ADR that records it.
 | Non-16:9 overlays (ultrawide, vertical) | Each needs a new layout design, not a setting. | 0018 |
 | Visual HUD layout editor (drag existing elements over the screenshot) | Planned after v1; number fields are enough for v1. | 0033 |
 | Live preview in customization | Nice to have; Save + check the overlay is enough for v1. | 0008 |
-| Separate P1/P2 colours | Fighting game UIs mirror one style for both sides. | 0022 |
+| Separate P1/P2 colors | Fighting game UIs mirror one style for both sides. | 0022 |
 | Webpage, CMS content, timetable, Discord bot, info screen | Out of v1 scope by the brief. | – |

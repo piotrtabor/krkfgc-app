@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { coloursField } from '../themes/fields'
+import { colorsField } from '../themes/fields'
 
 /**
  * A room: one station's overlays. Rooms are changed only through Room
@@ -24,7 +24,7 @@ export const Rooms: CollectionConfig = {
     // The name of the theme the room's look was copied from (R1).
     { name: 'themeName', type: 'text', required: true },
     // The room's own copy of the theme (0022).
-    coloursField,
+    colorsField,
     {
       name: 'liveScoreboard',
       type: 'group',

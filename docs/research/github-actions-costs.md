@@ -132,7 +132,7 @@ Sources are primary only (docs.github.com, github.com/pricing, GitHub changelog/
   - a 10-minute upload timeout
 
   Source: https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry
-- Storage counts compressed pushed bytes, not uncompressed size. Old untagged versions accumulate until you delete them. Both points are general registry behaviour and UNVERIFIED for GHCR billing.
+- Storage counts compressed pushed bytes, not uncompressed size. Old untagged versions accumulate until you delete them. Both points are general registry behavior and UNVERIFIED for GHCR billing.
   - This does not matter while GHCR storage is free.
   - If billing ever starts, prune old versions. The registry would get at least one month's notice.
 

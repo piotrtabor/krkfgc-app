@@ -11,11 +11,11 @@
   "themes": [
     {
       "name": "bijatyki",
-      "colours": {
-        "boxFillCentre": "#272538",
+      "colors": {
+        "boxFillCenter": "#272538",
         "boxFillMiddle": "#212b5e",
         "boxFillEdge": "#32418f",
-        "boxFrameCentre": "#b72025",
+        "boxFrameCenter": "#b72025",
         "boxFrameMiddle": "#1e75bb",
         "boxFrameEdge": "#29aae1",
         "titleBoxTop": "#8a181b",
@@ -25,11 +25,11 @@
     },
     {
       "name": "krashout",
-      "colours": {
-        "boxFillCentre": "#1d1530",
+      "colors": {
+        "boxFillCenter": "#1d1530",
         "boxFillMiddle": "#2e1a5c",
         "boxFillEdge": "#4b2a8f",
-        "boxFrameCentre": "#9bf377",
+        "boxFrameCenter": "#9bf377",
         "boxFrameMiddle": "#8d50fb",
         "boxFrameEdge": "#b88dfc",
         "titleBoxTop": "#5a2fb0",

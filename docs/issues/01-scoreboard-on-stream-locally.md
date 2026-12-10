@@ -19,7 +19,7 @@ The tracer bullet (0049). A member types names and scores on a plain dashboard, 
 - Room feed client: a basic `useRoomFeed` (no watchdog yet, that is 08).
 - A bare `/rooms` page with a create-room form and links to each room (the real rooms page is 04).
 - `/r/{slug}/dashboard`: a plain form with P1/P2 names and scores and Save.
-- `/r/{slug}/scoreboard`: `<ScoreboardOverlay>` inside `<Canvas>`, built-in boxes coloured by the theme, placed by the game's HUD layout, transparent background, scaled from 1920×1080 (0018). The room shows the first seeded game until game choice arrives in 05.
+- `/r/{slug}/scoreboard`: `<ScoreboardOverlay>` inside `<Canvas>`, built-in boxes colored by the theme, placed by the game's HUD layout, transparent background, scaled from 1920×1080 (0018). The room shows the first seeded game until game choice arrives in 05.
 - CI in GitHub Actions: lint, typecheck and tests on every push, with a `services: postgres` container (0023, 0039).
 
 ## Acceptance checks

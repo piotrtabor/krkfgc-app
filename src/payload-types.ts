@@ -131,11 +131,11 @@ export interface Room {
   name: string;
   createdBy?: (number | null) | User;
   themeName: string;
-  colours: {
-    boxFillCentre: string;
+  colors: {
+    boxFillCenter: string;
     boxFillMiddle: string;
     boxFillEdge: string;
-    boxFrameCentre: string;
+    boxFrameCenter: string;
     boxFrameMiddle: string;
     boxFrameEdge: string;
     titleBoxTop: string;
@@ -202,11 +202,11 @@ export interface Game {
 export interface Theme {
   id: number;
   name: string;
-  colours: {
-    boxFillCentre: string;
+  colors: {
+    boxFillCenter: string;
     boxFillMiddle: string;
     boxFillEdge: string;
-    boxFrameCentre: string;
+    boxFrameCenter: string;
     boxFrameMiddle: string;
     boxFrameEdge: string;
     titleBoxTop: string;
@@ -307,13 +307,13 @@ export interface RoomsSelect<T extends boolean = true> {
   name?: T;
   createdBy?: T;
   themeName?: T;
-  colours?:
+  colors?:
     | T
     | {
-        boxFillCentre?: T;
+        boxFillCenter?: T;
         boxFillMiddle?: T;
         boxFillEdge?: T;
-        boxFrameCentre?: T;
+        boxFrameCenter?: T;
         boxFrameMiddle?: T;
         boxFrameEdge?: T;
         titleBoxTop?: T;
@@ -356,13 +356,13 @@ export interface GamesSelect<T extends boolean = true> {
  */
 export interface ThemesSelect<T extends boolean = true> {
   name?: T;
-  colours?:
+  colors?:
     | T
     | {
-        boxFillCentre?: T;
+        boxFillCenter?: T;
         boxFillMiddle?: T;
         boxFillEdge?: T;
-        boxFrameCentre?: T;
+        boxFrameCenter?: T;
         boxFrameMiddle?: T;
         boxFrameEdge?: T;
         titleBoxTop?: T;

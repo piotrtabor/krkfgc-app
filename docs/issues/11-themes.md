@@ -18,4 +18,4 @@ Themes are named bundles of look settings that rooms copy (0022).
 - [ ] Loading krashout into a room changes its overlays; editing krashout afterwards doesn't.
 - [ ] "Save as theme" creates a theme that another room can load.
 - [ ] Deleting bijatyki in `/admin` is refused.
-- [ ] An invalid colour in `/admin` is refused with the same message as in customization.
+- [ ] An invalid color in `/admin` is refused with the same message as in customization.

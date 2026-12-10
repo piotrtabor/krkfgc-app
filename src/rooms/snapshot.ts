@@ -1,6 +1,6 @@
 import type { Game, Room } from '@/payload-types'
 import { getPayloadClient } from '@/lib/payload'
-import type { ThemeColours } from '@/themes/colours'
+import type { ThemeColors } from '@/themes/colors'
 
 export type Audience = 'overlay' | 'dashboard'
 
@@ -18,7 +18,7 @@ export type HudLayout = {
  */
 export type Snapshot = {
   slug: string
-  colours: ThemeColours
+  colors: ThemeColors
   scoreboard: {
     p1Name: string
     p2Name: string
@@ -38,7 +38,7 @@ export function toSnapshot(room: Room, _audience: Audience): Snapshot {
 
   return {
     slug: room.slug,
-    colours: { ...room.colours },
+    colors: { ...room.colors },
     scoreboard: {
       p1Name: live.p1Name ?? '',
       p2Name: live.p2Name ?? '',
