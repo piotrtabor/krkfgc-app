@@ -22,6 +22,8 @@ export default buildConfig({
   },
   collections: [Rooms, Games, Themes, Users],
   editor: lexicalEditor(),
+  // Unused: server code reads through the Local API, and /admin uses REST (0052).
+  graphQL: { disable: true },
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

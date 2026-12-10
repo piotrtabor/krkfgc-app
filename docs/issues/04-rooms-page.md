@@ -14,7 +14,7 @@ The real `/rooms` page, where a member sets up a station.
 - Rename a room (`renameRoom`); the slug never changes (0005, 0006).
 - Delete a room (`deleteRoom`), only for its creator or an admin (`canDeleteRoom`, 0005).
 - Any member opens any room's dashboard and customization (0005).
-- Rooms are written only through Room commands: Payload's REST and GraphQL APIs deny writes to rooms, and `/admin` shows rooms read-only to admins (0038).
+- Rooms are written only through Room commands: Payload's REST API denies writes to rooms (GraphQL is disabled, 0052), and `/admin` shows rooms read-only to admins (0038).
 
 ## Acceptance checks
 

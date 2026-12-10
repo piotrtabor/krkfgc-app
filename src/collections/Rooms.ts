@@ -6,7 +6,7 @@ import { colorsField } from '../themes/fields'
  * A room: one station's overlays. Rooms are changed only through Room
  * commands (`src/rooms/commands.ts`), which write with `overrideAccess`
  * after their own checks (0038). Nobody writes them through /admin or the
- * REST and GraphQL APIs.
+ * REST API.
  */
 export const Rooms: CollectionConfig = {
   slug: 'rooms',

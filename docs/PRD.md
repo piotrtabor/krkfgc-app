@@ -103,7 +103,7 @@ One app, hosted on a VPS at `krkfgc.pl`, built on Payload 3 inside Next.js with 
 - **F6** An unknown slug and a refused connection still get a 200 response with a `not-found` or `busy` event, so EventSource keeps retrying (0015, 0016).
 - **F7** At most 30 feed connections per room and 20 per IP (0016).
 - **F8** A server restart is detected by a changed boot ID; the client simply rebuilds from the next snapshot (0015).
-- **F9** Rooms can be changed only through Room commands: Payload's REST and GraphQL APIs deny writes to rooms, and `/admin` shows rooms read-only to admins (0038).
+- **F9** Rooms can be changed only through Room commands: Payload's REST API denies writes to rooms (GraphQL is disabled, 0052), and `/admin` shows rooms read-only to admins (0038).
 
 ### Operations (P)
 
