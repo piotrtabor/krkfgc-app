@@ -1,5 +1,4 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
@@ -21,7 +20,6 @@ export default buildConfig({
     },
   },
   collections: [Rooms, Games, Themes, Users],
-  editor: lexicalEditor(),
   // Unused: server code reads through the Local API, and /admin uses REST (0052).
   graphQL: { disable: true },
   secret: process.env.PAYLOAD_SECRET || '',
