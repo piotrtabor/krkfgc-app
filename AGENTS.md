@@ -15,6 +15,7 @@ Payload 3 inside Next.js, on Postgres. Hosted stream overlays for KRK FGC events
 - Room commands (`src/rooms/commands.ts`) are the only write path to a room: validate, save through Payload, then `notifyRoomsChanged` (0028, 0038). Pages and server actions are one-line adapters over a command.
 - Overlays and the overlay feed are public and read-only, and they never carry member data (0002, 0031).
 - Theme colors are strict hex only, so a color can never carry CSS (0021).
+- American English spelling (`color`, `center`), enforced by cspell in `pnpm lint` (0051). Add genuine project terms and names to `words` in `cspell.json`.
 - Real tips and other private content stay out of the public repo: they go in `seed/seed-data.local.json`, which is gitignored (0027).
 
 ## Local setup
