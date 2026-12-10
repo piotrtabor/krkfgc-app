@@ -19,7 +19,15 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 - Test hostname decided 2026-12-10: `test.krkfgc.pl` (0045). We own `krkfgc.pl`; the user adds the `A` record before the first deploy.
 - Issues 01–15 written 2026-12-10 in `docs/issues/`. Order (0049): 01 local tracer bullet with a dev member, 02 sign-in, 03 deploy to `test.krkfgc.pl`, then features, ops, load test (14) and launch (15). A script check confirmed every PRD ID appears in some issue's `Covers:` line.
 - Issues approved by the user 2026-12-10. **Issue 01 built** on branch `issue-01-scoreboard-locally`: all acceptance checks pass locally (35 unit/integration tests, the Playwright test, restart survival). CI green on GitHub; 01 marked `done`. Not merged to `main` yet: waiting for the user.
-- **Next:** issue 02 (members and sign-in).
+- **Now (stopped 2026-12-10): the user is reviewing PR #1** (https://github.com/piotrtabor/krkfgc-app/pull/1) file by file, to learn. The suggested reading order is the PR's first comment. Groups 1–3 are done (rules, data shape, writing), and in group 4 `snapshot.ts` and `broadcast.ts` are done. **Resume at `src/app/(overlay-app)/r/[slug]/feed/route.ts`**, then the browser group (`realtime/client.ts`, `overlays/`, the pages), then tests and CI.
+- Changes made during the review, all on the PR branch and green in CI:
+  - American spelling everywhere, enforced by cspell in `pnpm lint` (0051).
+  - Roadmap comments trimmed; comments explain why (rule in AGENTS.md).
+  - GraphQL, Lexical, sharp in the Payload config, and the template image pattern removed (0052).
+  - Three command tests added (same-slug race, unknown theme, unsigned save).
+  - Per-room broadcast queue fixes out-of-order snapshots (`tests/int/feed-order.int.spec.ts`).
+  - Database pool timeouts (0053).
+- After the review: the user decides on merging PR #1. Never merge without their explicit go-ahead. **Then:** issue 02 (members and sign-in).
 - M7 (redirect to `/login` and back) and D11 (dropdowns follow remote updates) and O10 (an overlay for a not-yet-created room waits silently, then starts working) confirmed 2026-12-10 (0046, 0047, 0048).
 
 ## Earlier notes (after step 6)
@@ -33,4 +41,5 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 - Record **every** decision as an ADR, as `docs/brief.md` asks, not only the decisions that pass the domain-modeling skill's three-gate test.
 - The user is learning development through this project: when reviewing a design choice, explain the concepts (with small code sketches) before asking for confirmation, and take design choices one at a time.
 - The user owns product decisions. For technical choices, recommend one option and let the user confirm.
+- PR review style that works: one file (or small group) at a time; the user asks questions, Claude explains with a small sketch, recommends one change, and asks before doing it. Each agreed change is made test first where possible (show it red, then green), then pushed with CI checked.
 - Watch context usage. Before it gets tight, update this file so a fresh session can continue.
