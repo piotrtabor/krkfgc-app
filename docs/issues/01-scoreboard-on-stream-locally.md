@@ -1,6 +1,6 @@
 # 01 Scoreboard on stream, locally
 
-Status: in progress
+Status: done
 Covers: R4 (basic), D1 (names and scores), F1 (overlay feed), F2, F4, O1 (boxes, names, scores), O6, P2 (CI part), P5, P7
 Depends on: nothing
 
@@ -30,7 +30,7 @@ The tracer bullet (0049). A member types names and scores on a plain dashboard, 
 - [x] After restarting the app, the overlay shows the last saved names and scores.
 - [x] Unit tests: `ScoreboardState`, `toSnapshot`. Integration tests against Postgres: `createRoom`, and `saveScoreboard` persists before it notifies feeds.
 - [x] One Playwright test: a save on the dashboard appears on the scoreboard overlay (0039).
-- [ ] CI is green on GitHub.
+- [x] CI is green on GitHub.
 
 ## Notes from building it
 
