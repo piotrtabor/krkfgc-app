@@ -24,3 +24,10 @@ Only members can change a room. This replaces 01's `devMember()` with the real s
 - [ ] The 11th failed login within the window is refused.
 - [ ] The overlay pages and the overlay feed still work without signing in (0002).
 - [ ] Integration tests: a save without a member returns `unauthenticated`; a member can't create users through `/api`.
+
+## Decisions
+
+Made while building this issue; too small for an ADR (`docs/adr/README.md`).
+
+- **`/login` says when an account is locked.** Only a real account can be locked, so this reveals which emails have accounts. Accepted: Payload already reveals it more cheaply (`POST /api/users/login` returns its own "locked" error, and an unknown email answers faster because no password is hashed), there are about 10 members, and a locked member typing the right password must not be told it's wrong. Rejected: one combined message (hides it on `/login` only), and closing every channel (custom security code for little gain). Revisit if self-registration ever opens.
+- **The first-admin rule applies to any first account**, including the e2e member seeded into an empty CI database. Limiting it to the create-first-user screen would mean detecting that request, for no gain outside test databases.

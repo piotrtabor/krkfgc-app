@@ -19,7 +19,7 @@ PR #1 (issue 01) is merged. **Issue 02 (members and sign-in)** is built on branc
 Decided with the user before building: saves extend the session, page loads only check it (0055); one `role` select, first account always admin (0056); login limits as Payload's lockout plus a per-IP limit on failed logins in auth hooks, proven by a POC (0057). New working rule: challenge ADR wording that is stricter than its intent.
 
 ### Questions for the user (answer by number)
-Answered 2026-12-12: 1 (the dev database had no accounts; schema pushed, the user made their admin on the create-first-user screen and it got `role: admin`), 2 (E2E variables in `.env`, e2e member seeded; Playwright passes against the dev database), 3 (keep the first-admin rule as is), 4 (keep the "locked" message, 0058).
+Answered 2026-12-12: 1 (the dev database had no accounts; schema pushed, the user made their admin on the create-first-user screen and it got `role: admin`), 2 (E2E variables in `.env`, e2e member seeded; Playwright passes against the dev database), 3 (keep the first-admin rule as is), 4 (keep the "locked" message; recorded in issue 02's `## Decisions`).
 
 5. **Sign out.** Issue 02 doesn't ask for it and there's no button yet (signing out works in `/admin`). Add a small "Sign out" link on `/rooms` in this PR? (Product decision.)
 6. **Manual check in `/admin` together:** as a member, Users is hidden; as an admin, it's shown; the create-first-user form. Tests cover the rules, but I didn't click through `/admin` in a browser.
@@ -67,7 +67,9 @@ Answered 2026-12-12: 1 (the dev database had no accounts; schema pushed, the use
 
 ## Working agreements learned in the session
 - The user answers grilling rounds with short replies per question number. In a reply, "agree" means accepting the recommendation.
-- Record **every** decision as an ADR, as `docs/brief.md` asks, not only the decisions that pass the domain-modeling skill's three-gate test.
+- ADRs only for decisions that pass the three-gate test (hard to reverse, surprising, real trade-off); smaller decisions go in the issue's `## Decisions` section. Agreed 2026-12-12, replacing "every decision is an ADR" (index: `docs/adr/README.md`).
+- Strict wording in an ADR ("every request") may state intent, not a hard rule: propose the simpler design that meets the intent.
+- The dev database may be changed freely; tell the user before anything touches production data.
 - The user is learning development through this project: when reviewing a design choice, explain the concepts (with small code sketches) before asking for confirmation, and take design choices one at a time.
 - The user owns product decisions. For technical choices, recommend one option and let the user confirm.
 - PR review style that works: one file (or small group) at a time; the user asks questions, Claude explains with a small sketch, recommends one change, and asks before doing it. Each agreed change is made test first where possible (show it red, then green), then pushed with CI checked.
