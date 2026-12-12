@@ -10,25 +10,17 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 4. Domain modeling | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary | `GLOSSARY.md`, `docs/adr/` |
 | 5. Prototype | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered) | branch `prototype/obs-sse`; result in ADR 0015 |
 | 6. Codebase design | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040) | `docs/module-map.md` |
-| 7. PRD + issues | Done 2026-12-10: 15 issues approved. Building: 01 merged; 02 built, awaiting answers | `docs/PRD.md`, `docs/issues/` (0041, 0049) |
+| 7. PRD + issues | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01 merged; 02 in review (PR #2) | `docs/PRD.md`, `docs/issues/` (0041, 0049) |
 
-## Where we stopped (2026-12-12): issue 02 built, waiting on the user's answers
+## Where we stopped (2026-12-12): PR #2 (issue 02) open for review
 
-PR #1 (issue 01) is merged. **Issue 02 (members and sign-in)** is built on branch `issue-02-members-and-sign-in`, pushed, PR not opened yet. Locally: lint, typecheck, 106 unit/integration tests and 10 Playwright tests pass. Playwright ran against a throwaway database (`krkfgc_e2e_scratch`, dropped afterwards), not the dev database.
+PR #1 (issue 01) is merged. **Issue 02 (members and sign-in)** is done on branch `issue-02-members-and-sign-in`: https://github.com/piotrtabor/krkfgc-app/pull/2, CI green. Locally: 109 unit/integration tests and 11 Playwright tests pass, the latter against the dev database (which now holds the user's admin and the seeded e2e member). The user checked `/admin` by hand as a member and as an admin.
 
-Decided with the user before building: saves extend the session, page loads only check it (0055); one `role` select, first account always admin (0056); login limits as Payload's lockout plus a per-IP limit on failed logins in auth hooks, proven by a POC (0057). New working rule: challenge ADR wording that is stricter than its intent.
+Decided with the user: saves extend the session, page loads only check it (0055); one `role` select, first account always admin (0056); login limits as Payload's lockout plus a per-IP limit on failed logins in auth hooks, proven by a POC (0057). Smaller decisions are in issue 02's `## Decisions` (the "locked" message, the first-admin rule for seeded accounts, sign out on `/rooms`). `requireMember` was renamed `currentMember`. `/` stays a 404 until issue 15 adds the Discord redirect.
 
-### Questions for the user (answer by number)
-Answered 2026-12-12: 1 (the dev database had no accounts; schema pushed, the user made their admin on the create-first-user screen and it got `role: admin`), 2 (E2E variables in `.env`, e2e member seeded; Playwright passes against the dev database), 3 (keep the first-admin rule as is), 4 (keep the "locked" message; recorded in issue 02's `## Decisions`).
+Issue 16 (members' pages look and feel) was added at the user's request: shadcn with minimal Tailwind, footer branding, dark by default with a system-theme first visit, the Bijatyki logo, DINish once issue 12 brings it. Build it after 02 or 03 and before 04.
 
-5. **Sign out.** Answered: added on `/rooms` (see issue 02's Decisions).
-6. **Manual check in `/admin`.** Done 2026-12-12: both the e2e member and the admin matched every expected result. `/` stays a 404 until issue 15 adds the Discord redirect.
-7. **Name.** Answered: `requireMember` renamed to `currentMember` (it returns null; `memberOrLogin` is the one that redirects).
-- Added 2026-12-12 at the user's request: **issue 16, members' pages look and feel** (shadcn, minimal Tailwind, footer branding; PRD U1–U4), to build after 02 or 03 and before 04. It has three open questions (light or dark, header logo, font).
-
-8. **Issue status:** every acceptance check is covered by a test. Mark 02 `done` in this PR once you're happy? It's still `todo`.
-
-### Choices I made while the user was away (overrule any)
+Choices made while the user was away, not yet discussed (raise them in the review):
 - `/login` messages: "Wrong email or password." / locked for 10 minutes, "Wait, or ask an admin to unlock it." / "Too many failed logins from this network. Try again in 15 minutes."
 - `/login` skips the form when already signed in and goes straight to `next`.
 - Members can read and edit only their own account (for their password in `/admin`); only admins delete accounts or unlock them.
@@ -37,7 +29,7 @@ Answered 2026-12-12: 1 (the dev database had no accounts; schema pushed, the use
 - Integration tests call Payload's REST handlers in-process (`tests/int/helpers.ts` `rest()`), so `/api` access rules are tested without a server.
 - `@payloadcms/next/auth`'s `login` isn't used: it doesn't pass request headers to Payload, so the per-IP limit would see no IP. Details in `docs/research/payload-v3.md` section 8.
 
-**Next:** the user answers the questions; then open the PR and review it file by file (`review-file-by-file`). Never merge without their go-ahead. Then issue 03.
+**Next:** review PR #2 file by file (`review-file-by-file`). Never merge without the user's go-ahead. Then issue 03 or 16.
 
 ## Earlier: step 7 notes (2026-12-07 to 2026-12-12)
 - `docs/PRD.md` is drafted with requirement IDs (M, R, C, T, L, D, O, F, P) and release criteria (X1–X6). Its "Open questions" section records each answer.
