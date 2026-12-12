@@ -1,7 +1,7 @@
 # 15 Launch
 
 Status: todo
-Covers: X4, X5, X6
+Covers: P6, X4, X5, X6
 Depends on: all other issues
 
 Move to `krkfgc.pl` and prepare the stations for the first event.
