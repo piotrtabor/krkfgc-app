@@ -10,7 +10,7 @@ export default async function RoomsPage() {
   const payload = await getPayloadClient()
   const { docs: rooms } = await payload.find({
     collection: 'rooms',
-    sort: 'name',
+    sort: '-createdAt', // newest first: the room just set up is on top
     depth: 0,
     limit: 200,
     overrideAccess: true,

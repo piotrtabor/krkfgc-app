@@ -8,7 +8,7 @@ The real `/rooms` page, where a member sets up a station.
 
 ## What to build
 
-- The list: every room with its name, slug, creator and theme name (0029).
+- The list: every room with its name, slug, creator and theme name (0029), newest first.
 - Per room: links to the dashboard and customization, both overlay URLs with a copy button, and the OBS hint (a browser source sized to the room's resolution).
 - Create a room: name, slug and starting theme (default bijatyki). Slug rules as in 01 (0006).
 - Rename a room (`renameRoom`); the slug never changes (0005, 0006).
