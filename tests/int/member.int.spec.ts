@@ -1,0 +1,57 @@
+import { beforeAll, describe, expect, it } from 'vitest'
+
+import { refreshedToken, requireMember } from '@/access/member'
+import { getPayloadClient } from '@/lib/payload'
+
+import { createMember, rest } from './helpers'
+import { jwtDecode } from './jwt'
+
+const cookie = (token: string) => new Headers({ cookie: `payload-token=${token}` })
+
+beforeAll(async () => {
+  await getPayloadClient()
+})
+
+describe('requireMember', () => {
+  it('is the signed-in member, from the session cookie', async () => {
+    const { user, token } = await createMember()
+    expect(await requireMember(cookie(token))).toEqual({
+      userId: user.id,
+      displayName: user.displayName,
+    })
+  })
+
+  it('is null without a session', async () => {
+    expect(await requireMember(new Headers())).toBeNull()
+  })
+
+  it('is null for a forged token', async () => {
+    expect(await requireMember(cookie('not.a.token'))).toBeNull()
+  })
+
+  it('is null once the member has signed out', async () => {
+    const { token } = await createMember()
+    expect((await rest('POST', '/users/logout', { token })).status).toBe(200)
+    // The token itself is still unexpired; the session it names is gone.
+    expect(await requireMember(cookie(token))).toBeNull()
+  })
+})
+
+describe('refreshedToken (0055)', () => {
+  it('is a new token for the same session, valid for another 3 days', async () => {
+    const { user, token } = await createMember()
+    // Token expiry has one-second precision.
+    await new Promise((resolve) => setTimeout(resolve, 1100))
+
+    const fresh = await refreshedToken(cookie(token))
+
+    expect(fresh).not.toBeNull()
+    expect(jwtDecode(fresh!.token).exp).toBeGreaterThan(jwtDecode(token).exp)
+    expect(jwtDecode(fresh!.token).sid).toBe(jwtDecode(token).sid)
+    expect(await requireMember(cookie(fresh!.token))).toMatchObject({ userId: user.id })
+  })
+
+  it('is null without a session, so a signed-out save stays signed out', async () => {
+    expect(await refreshedToken(new Headers())).toBeNull()
+  })
+})
