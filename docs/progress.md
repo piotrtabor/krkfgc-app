@@ -10,27 +10,18 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 4. Domain modeling | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary | `GLOSSARY.md`, `docs/adr/` |
 | 5. Prototype | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered) | branch `prototype/obs-sse`; result in ADR 0015 |
 | 6. Codebase design | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040) | `docs/module-map.md` |
-| 7. PRD + issues | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01 merged; 02 reviewed, waiting for merge (PR #2) | `docs/PRD.md`, `docs/issues/` (0041, 0049) |
+| 7. PRD + issues | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01 and 02 merged; 16 next | `docs/PRD.md`, `docs/issues/` (0041, 0049) |
 
-## Where we stopped (2026-12-12): PR #2 reviewed, waiting for the merge decision
+## Where we stopped (2026-12-12): PR #2 merged; issue 16 next
 
-PR #1 (issue 01) is merged. **Issue 02 (members and sign-in)** is on branch `issue-02-members-and-sign-in`: https://github.com/piotrtabor/krkfgc-app/pull/2. The file-by-file review is finished (all six groups); CI green after each push.
-
-Decided with the user before the review: saves extend the session, page loads only check it (0055); one `role` select, first account always admin (0056); login limits as Payload's lockout plus a per-IP limit on failed logins in auth hooks (0057). Smaller decisions are in issue 02's `## Decisions`.
-
-Changed during the review:
-- At least one admin always remains: one `afterOperation` hook, so bulk actions roll back as a whole; the race of two admins at the same moment is accepted, recovery `psql` in the ADR (0058). Research: `docs/research/payload-users-and-roles.md` (we match Payload's usual pattern otherwise).
+PR #1 (issue 01) and PR #2 (issue 02, members and sign-in) are merged into `main`. The file-by-file review of PR #2 is recorded in issue 02's `## Decisions` and ADR 0058. In short, the review changed these things:
+- At least one admin always remains: one `afterOperation` hook, so bulk actions roll back as a whole. The race of two admins acting at the same moment is accepted; the recovery `psql` command is in the ADR (0058). Research: `docs/research/payload-users-and-roles.md`.
 - The session cookie is always `Secure` and copies every flag from Payload's own. Phones test the dev server through a `cloudflared` HTTPS tunnel (AGENTS.md "Testing on a phone"; checked on Android Chrome).
-- `/login` keeps the email after a failed sign-in.
-- Issue 03 got checks: only Caddy's ports answer from outside; the session cookie shows `Secure`.
-- Discord login is low priority in `docs/deferred.md`; a Better Auth plugin was ruled out for now by version risk.
-- AGENTS.md: restart `pnpm dev` if local sign-in says "Too many failed logins" (in-memory counter, one shared local IP).
+- `/login` keeps the email after a failed sign-in. The user confirmed the `/login` message wording, and "Not saved: unauthenticated" on the dashboard until D8's sign-in dialog.
+- Issue 03 got two checks: only Caddy's ports answer from outside, and the session cookie shows `Secure`.
+- Discord login is low priority in `docs/deferred.md`. A Better Auth plugin was ruled out for now because of version risk.
 
-Confirmed in the review: members read and edit only their own account; `/admin` titles accounts by display name. Still to confirm with the user: the `/login` message wording, and the dashboard showing "Not saved: unauthenticated" after a session ends until D8's sign-in dialog.
-
-Issue 16 (members' pages look and feel) was added at the user's request: shadcn with minimal Tailwind, footer branding, dark by default with a system-theme first visit, the Bijatyki logo, DINish once issue 12 brings it. Build it after 02 or 03 and before 04.
-
-**Next:** the user decides on merging PR #2. Never merge without their explicit go-ahead. Then issue 03 or 16.
+**Now:** issue 16 (members' pages look and feel) on branch `issue-16-members-pages-look`. The user wants it short and sweet; scope it with them before building. Issue 03 (deploy) follows. Before the first deploy, the user adds the `A` record for `test.krkfgc.pl`.
 
 ## Earlier: step 7 notes (2026-12-07 to 2026-12-12)
 - `docs/PRD.md` is drafted with requirement IDs (M, R, C, T, L, D, O, F, P) and release criteria (X1–X6). Its "Open questions" section records each answer.
