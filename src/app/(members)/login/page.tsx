@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { currentMember } from '@/access/member'
 import { safeNext } from '@/access/next'
 
+import { MembersShell } from '../MembersShell'
 import { LoginForm } from './LoginForm'
 
 export const dynamic = 'force-dynamic'
@@ -18,10 +19,9 @@ export default async function LoginPage({
   if (await currentMember(await headers())) redirect(next)
 
   return (
-    <main className="page">
-      <h1>Sign in</h1>
-      <p>No account? Ask an admin to create one for you.</p>
+    <MembersShell title="Sign in">
+      <p className="text-muted-foreground">No account? Ask an admin to create one for you.</p>
       <LoginForm next={next} />
-    </main>
+    </MembersShell>
   )
 }

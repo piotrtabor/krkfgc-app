@@ -146,7 +146,7 @@ The module map (`docs/module-map.md`) is the design. In short:
 - **Room feed client** wraps EventSource with the watchdog, clock-offset estimation and structural sharing (0036).
 - **Dashboard draft** is a pure reducer under a React hook.
 - Live state lives on the Room document as two groups, `liveScoreboard` and `liveBreak` (0035).
-- Routes: `(overlay-app)` route group with its own root layout for `/r`, `/rooms`, `/login`; Payload's `(payload)` group for `/admin` and `/api` (0020, 0040).
+- Routes: `(overlays)` and `(members)` route groups, each with its own root layout (0059); Payload's `(payload)` group for `/admin` and `/api` (0020, 0040).
 - One Next.js app, pnpm, no monorepo (0013). No Payload localization (0032).
 
 ## Testing decisions

@@ -14,6 +14,7 @@ Payload 3 inside Next.js, on Postgres. Hosted stream overlays for KRK FGC events
 
 - Room commands (`src/rooms/commands.ts`) are the only write path to a room: validate, save through Payload, then `notifyRoomsChanged` (0028, 0038). Pages and server actions are one-line adapters over a command.
 - Overlays and the overlay feed are public and read-only, and they never carry member data (0002, 0031).
+- Members' pages use shadcn/ui components with minimal Tailwind (U1). Add a component with `pnpm dlx shadcn@latest add <name>` when a page first needs it. Overlays never load this CSS (0059).
 - Theme colors are strict hex only, so a color can never carry CSS (0021).
 - American English spelling (`color`, `center`), enforced by cspell in `pnpm lint` (0051). Add genuine project terms and names to `words` in `cspell.json`.
 - Comments say *why* the code is the way it is, or cite the ADR that decided it. Plans and history live in `docs/issues/` and git, so a comment stays true until the code changes.

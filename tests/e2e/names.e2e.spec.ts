@@ -1,6 +1,8 @@
 // cspell:ignore Warboss Dakka
 import { expect, type Page, test } from '@playwright/test'
 
+import { createRoom } from './member'
+
 const sponsored = 'Odyssey of Combat | WarbossDakkaRush (L)'
 const tooLong = 'W'.repeat(64) // the longest name the dashboard accepts
 
@@ -22,10 +24,7 @@ test('long player names fit their boxes', async ({ browser }) => {
   const slug = `e2e-names-${Date.now().toString(36)}`
 
   const dashboard = await browser.newPage()
-  await dashboard.goto('/rooms')
-  await dashboard.getByLabel('Name').fill('E2E names room')
-  await dashboard.getByLabel(/^Slug/).fill(slug)
-  await dashboard.getByRole('button', { name: 'Create room' }).click()
+  await createRoom(dashboard, 'E2E names room', slug)
   await expect(dashboard).toHaveURL(`/r/${slug}/dashboard`)
   await dashboard.getByRole('group', { name: 'P1' }).getByLabel('Name').fill(sponsored)
   await dashboard.getByRole('group', { name: 'P2' }).getByLabel('Name').fill(tooLong)

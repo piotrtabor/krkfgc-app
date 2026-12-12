@@ -1,5 +1,7 @@
 # The overlay app has its own route group; feeds live under the room's URL
 
+Narrowed by 0059: members' pages and overlays now have separate root layouts.
+
 The overlay app's pages sit in a `(overlay-app)` route group with its own root layout, next to Payload's `(payload)` group and the future webpage's group (0032). Overlays need a transparent page with nothing else on it, members' pages need normal UI styling, and the webpage will have its own look, so no group's layout can leak into another's.
 
 A room's data connections are called **feeds**, because in this community "stream" means the broadcast. Each room has two (0031):
