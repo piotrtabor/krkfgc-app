@@ -23,7 +23,8 @@ Payload 3 inside Next.js, on Postgres. Hosted stream overlays for KRK FGC events
 
 1. Node from `.nvmrc`, pnpm 10.
 2. `cp .env.example .env`, then `pnpm db:up` (Postgres 18 in Docker, on host port 5433).
-3. `pnpm seed`, then `pnpm dev`, and open `http://localhost:3000/rooms`.
+3. `pnpm seed`, then `pnpm dev`. On an empty database, `http://localhost:3000/admin` asks for the first account, which becomes the admin (0056). Then open `http://localhost:3000/rooms`.
+4. For `pnpm test:e2e`, set `E2E_MEMBER_EMAIL` and `E2E_MEMBER_PASSWORD` in `.env` and run `pnpm seed` again: it creates that member, and Playwright signs in as it.
 
 ## Tests
 
