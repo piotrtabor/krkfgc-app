@@ -1,5 +1,7 @@
 # One role field; the first account is always an admin
 
+Narrowed by 0058: at least one admin always remains.
+
 Decided while starting issue 02 (2026-12-12). It puts 0004's two roles into the users collection.
 
 Each user has a single `role` select, `admin` or `member`, defaulting to `member`. It is not copied into the session token (`saveToJWT`): Payload loads the user row on every authenticated request anyway, to check the session, so the role is always fresh.

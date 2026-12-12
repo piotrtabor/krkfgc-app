@@ -33,7 +33,7 @@ Each ADR appears once, under its main topic.
 - [0030](0030-sessions-last-three-days.md) Member sessions last 3 days and are refreshed by use (narrowed by 0055)
 - [0046](0046-login-redirects-back.md) Signed-out visitors go to /login and back
 - [0055](0055-saves-extend-the-session.md) Saves extend the session; page loads only check it
-- [0056](0056-single-role-field-and-first-admin-hook.md) One role field; the first account is always an admin
+- [0056](0056-single-role-field-and-first-admin-hook.md) One role field; the first account is always an admin (narrowed by 0058)
 - [0057](0057-login-limits-in-payload-hooks.md) Login limits: Payload's lockout plus a per-IP limit in auth hooks
 - [0058](0058-at-least-one-admin-remains.md) At least one admin remains, checked once per operation
 
