@@ -79,6 +79,13 @@ One app, hosted on a VPS at `krkfgc.pl`, built on Payload 3 inside Next.js with 
 - **D10** The dashboard and admin UI are in English (0017).
 - **D11** Dropdowns (game, title preset) follow remote updates when the tab has no draft (fixes current bug 6; 0047).
 
+### Members' pages look (U)
+
+- **U1** Members' pages (`/login`, `/rooms`, dashboard, customization) use shadcn/ui components with minimal Tailwind.
+- **U2** They share one layout: a header with the logo and page title, and a footer with links to `krkfgc.pl` and `lll@krkfgc.pl`.
+- **U3** They work on a phone (from 375 px wide) and on a laptop.
+- **U4** Overlays don't load the members' pages' CSS; their page stays transparent (0018).
+
 ### Overlays (O)
 
 - **O1** The scoreboard overlay (`/r/{slug}/scoreboard`) is public and read-only. It shows the P1 and P2 scoreboard boxes with names and scores, the title box and the scoreboard logo, placed by the current game's HUD layout, on a transparent page (0002, 0037).

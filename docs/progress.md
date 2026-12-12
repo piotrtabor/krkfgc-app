@@ -24,6 +24,8 @@ Answered 2026-12-12: 1 (the dev database had no accounts; schema pushed, the use
 5. **Sign out.** Answered: added on `/rooms` (see issue 02's Decisions).
 6. **Manual check in `/admin`.** Done 2026-12-12: both the e2e member and the admin matched every expected result. `/` stays a 404 until issue 15 adds the Discord redirect.
 7. **Name.** Answered: `requireMember` renamed to `currentMember` (it returns null; `memberOrLogin` is the one that redirects).
+- Added 2026-12-12 at the user's request: **issue 16, members' pages look and feel** (shadcn, minimal Tailwind, footer branding; PRD U1–U4), to build after 02 or 03 and before 04. It has three open questions (light or dark, header logo, font).
+
 8. **Issue status:** every acceptance check is covered by a test. Mark 02 `done` in this PR once you're happy? It's still `todo`.
 
 ### Choices I made while the user was away (overrule any)
