@@ -21,7 +21,7 @@ Decided with the user before building: saves extend the session, page loads only
 ### Questions for the user (answer by number)
 Answered 2026-12-12: 1 (the dev database had no accounts; schema pushed, the user made their admin on the create-first-user screen and it got `role: admin`), 2 (E2E variables in `.env`, e2e member seeded; Playwright passes against the dev database), 3 (keep the first-admin rule as is), 4 (keep the "locked" message; recorded in issue 02's `## Decisions`).
 
-5. **Sign out.** Issue 02 doesn't ask for it and there's no button yet (signing out works in `/admin`). Add a small "Sign out" link on `/rooms` in this PR? (Product decision.)
+5. **Sign out.** Answered: added on `/rooms` (see issue 02's Decisions).
 6. **Manual check in `/admin` together:** as a member, Users is hidden; as an admin, it's shown; the create-first-user form. Tests cover the rules, but I didn't click through `/admin` in a browser.
 7. **Name:** `requireMember` returns `null` instead of requiring anything. Rename to `currentMember`? Recommend yes, small.
 8. **Issue status:** every acceptance check is covered by a test. Mark 02 `done` in this PR once you're happy? It's still `todo`.

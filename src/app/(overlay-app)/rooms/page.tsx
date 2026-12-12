@@ -3,12 +3,13 @@ import Link from 'next/link'
 import { memberOrLogin } from '@/access/session'
 import { getPayloadClient } from '@/lib/payload'
 
+import { SignOutButton } from '../login/SignOutButton'
 import { CreateRoomForm } from './CreateRoomForm'
 
 export const dynamic = 'force-dynamic'
 
 export default async function RoomsPage() {
-  await memberOrLogin('/rooms')
+  const member = await memberOrLogin('/rooms')
   const payload = await getPayloadClient()
   const { docs: rooms } = await payload.find({
     collection: 'rooms',
@@ -20,6 +21,7 @@ export default async function RoomsPage() {
 
   return (
     <main className="page">
+      <SignOutButton displayName={member.displayName} />
       <h1>Rooms</h1>
       <ul>
         {rooms.map((room) => (

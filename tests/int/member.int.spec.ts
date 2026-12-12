@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { refreshedToken, requireMember } from '@/access/member'
+import { refreshedToken, requireMember, signOut } from '@/access/member'
 import { getPayloadClient } from '@/lib/payload'
 
 import { createMember, rest } from './helpers'
@@ -34,6 +34,25 @@ describe('requireMember', () => {
     expect((await rest('POST', '/users/logout', { token })).status).toBe(200)
     // The token itself is still unexpired; the session it names is gone.
     expect(await requireMember(cookie(token))).toBeNull()
+  })
+})
+
+describe('signOut', () => {
+  it('ends the session, so the old token no longer signs anyone in', async () => {
+    const { token } = await createMember()
+    expect(await signOut(cookie(token))).toBe(true)
+    expect(await requireMember(cookie(token))).toBeNull()
+  })
+
+  it('ends only that session: the member stays signed in elsewhere', async () => {
+    const { email, password, token: phone } = await createMember()
+    const laptop = (await rest('POST', '/users/login', { body: { email, password } })).body.token
+    await signOut(cookie(phone))
+    expect(await requireMember(cookie(laptop))).not.toBeNull()
+  })
+
+  it('does nothing without a session', async () => {
+    expect(await signOut(new Headers())).toBe(false)
   })
 })
 

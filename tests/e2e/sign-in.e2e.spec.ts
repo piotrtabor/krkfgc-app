@@ -38,3 +38,18 @@ test('a wrong password shows an error and stays on /login', async ({ page }) => 
   await expect(page.locator('form').getByRole('alert')).toHaveText('Wrong email or password.')
   await expect(page).toHaveURL('/login')
 })
+
+// Signs in fresh: signing out the shared session would sign out every
+// test that runs after this one.
+test('signing out from /rooms ends the session', async ({ page }) => {
+  await page.goto('/login')
+  await signIn(page)
+  await expect(page).toHaveURL('/rooms')
+  await expect(page.getByText('Signed in as E2E member')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page).toHaveURL('/login')
+
+  await page.goto('/rooms')
+  await expect(page).toHaveURL(`/login?next=${encodeURIComponent('/rooms')}`)
+})

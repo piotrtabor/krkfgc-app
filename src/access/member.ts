@@ -1,4 +1,4 @@
-import { createLocalReq, generatePayloadCookie, refreshOperation } from 'payload'
+import { createLocalReq, generatePayloadCookie, logoutOperation, refreshOperation } from 'payload'
 
 import { getPayloadClient } from '@/lib/payload'
 
@@ -34,7 +34,21 @@ export async function refreshedToken(headers: Headers) {
   return { token, member, cookie: await sessionCookie(token) }
 }
 
-export type SessionCookie = Awaited<ReturnType<typeof sessionCookie>>
+/**
+ * Ends the session in `headers` on the server, so its token stops working
+ * even if it was copied; the member's other devices stay signed in. False
+ * without a session.
+ */
+export async function signOut(headers: Headers): Promise<boolean> {
+  const payload = await getPayloadClient()
+  const { user } = await payload.auth({ headers })
+  if (!user) return false
+  const req = await createLocalReq({ user }, payload)
+  await logoutOperation({ collection: payload.collections.users, req })
+  return true
+}
+
+export type SessionCookie =Awaited<ReturnType<typeof sessionCookie>>
 
 /**
  * The cookie that carries a session token, with the name, lifetime and
@@ -58,4 +72,10 @@ export async function sessionCookie(token: string) {
     sameSite: 'lax' as const,
     secure: auth.cookies.secure ?? false,
   }
+}
+
+/** The session cookie's name: Payload's prefix plus `-token`. */
+export async function sessionCookieName() {
+  const payload = await getPayloadClient()
+  return `${payload.config.cookiePrefix}-token`
 }
