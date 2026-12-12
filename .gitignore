@@ -25,3 +25,4 @@ seed/seed-data.local.json
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+/playwright/.auth/

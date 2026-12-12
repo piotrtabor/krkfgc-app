@@ -15,9 +15,17 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   projects: [
+    // Signs in once as the member `pnpm seed` creates from E2E_MEMBER_EMAIL.
+    { name: 'setup', testMatch: /auth\.setup\.ts/ },
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'], channel: 'chromium' },
+      dependencies: ['setup'],
+      use: {
+        ...devices['Desktop Chrome'],
+        channel: 'chromium',
+        // Every page starts signed in; overlay pages opt out (SIGNED_OUT).
+        storageState: 'playwright/.auth/member.json',
+      },
     },
   ],
   webServer: {
