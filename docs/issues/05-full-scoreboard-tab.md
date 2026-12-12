@@ -25,3 +25,4 @@ The dashboard's scoreboard tab does everything today's dashboard does, plus a dr
 - [ ] Unit tests for the draft reducer: draft, Undo, Reset, Swap names, remote update with and without a draft.
 - [ ] Integration test: the overlay feed's snapshot contains no display name or save time.
 - [ ] The 61st save in a minute is refused with a "wait" message.
+- [ ] Clearing a score field shows the field error with no console warnings (today a cleared score becomes `NaN` in the input's value), and a failed save shows a readable message, not an error code like "invalid".

@@ -1,6 +1,6 @@
 # Current overlay app (`../overlay`): reference for v1 parity
 
-Snapshot of the existing app, read at commit `66e6c09` ("feat: add krashout theming"). It defines current behaviour. The user confirmed it on 2026-12-04. The bugs listed at the end are **not** carried into v1.
+Snapshot of the existing app, read at commit `66e6c09` ("feat: add krashout theming"). It defines current behavior. The user confirmed it on 2026-12-04. The bugs listed at the end are **not** carried into v1.
 
 ## Pages
 
@@ -13,8 +13,8 @@ Snapshot of the existing app, read at commit `66e6c09` ("feat: add krashout them
 ### `/gameScore`: score overlay
 - 1920×1080, transparent background, Bahnschrift font.
 - P1 and P2 boxes (name + score) on SVG backgrounds (`p1.svg`, `p2.svg`).
-- Title box at top centre (`titlebox.svg`).
-- Event logo (bijatyki | kusoge | krashout) in a 120×136 box, bottom centre.
+- Title box at top center (`titlebox.svg`).
+- Event logo (bijatyki | kusoge | krashout) in a 120×136 box, bottom center.
 - Per-game layout: CSS classes for each of the 7 games set the vertical offset of the boxes and the P1–P2 gap so they line up with the game HUD. UNI2 moves the logo to the top. SVG moves the title box down.
 - Theme skin: if the break config's `backgroundTheme` is `krashout`, the krashout SVGs are used.
 - Initial state comes from a server-side HTTP GET to the PartyKit room. Live updates arrive over a websocket.

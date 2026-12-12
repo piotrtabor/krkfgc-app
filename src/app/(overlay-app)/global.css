@@ -1,0 +1,41 @@
+/* Overlay pages need a transparent page, so the body has no background here.
+   Member pages draw their own background through .page. */
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+.page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 24px;
+  background: #15151c;
+  color: #eee;
+  font-family: system-ui, sans-serif;
+}
+
+.page a {
+  color: #7fc3ff;
+}
+
+.page form {
+  display: grid;
+  gap: 12px;
+  max-width: 420px;
+}
+
+.page label {
+  display: grid;
+  gap: 4px;
+}
+
+.page input,
+.page button {
+  font: inherit;
+  padding: 8px;
+}
+
+.error {
+  color: #ff8a8a;
+}

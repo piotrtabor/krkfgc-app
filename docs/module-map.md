@@ -57,8 +57,8 @@ Interface: zod schemas `ScoreboardState`, `BreakState`, their defaults, and the 
 Hides: field limits, the timer's time-zone and DST rules. Used by Room commands on the server and by Dashboard draft and Overlay renderer in the browser, so the rules exist once.
 
 ### 5. Theme (pure, shared) — `src/themes/`
-Interface: zod schema `ThemeValues` (strict hex colours, 0021; at least one marquee image; built-in boxes or three box images), `themeToRoomCopy(theme)`, `roomCopyToTheme(copy, name)`, `isSeededTheme(theme)`.
-Hides: what a theme contains (0022) and the guarantee that a colour can never carry CSS. Room commands, the customization form and the Themes collection validation all use it.
+Interface: zod schema `ThemeValues` (strict hex colors, 0021; at least one marquee image; built-in boxes or three box images), `themeToRoomCopy(theme)`, `roomCopyToTheme(copy, name)`, `isSeededTheme(theme)`.
+Hides: what a theme contains (0022) and the guarantee that a color can never carry CSS. Room commands, the customization form and the Themes collection validation all use it.
 
 ### 6. Limits (server, in-memory) — `src/limits/`
 Interface: `rateLimit(bucket, key) → { ok } | { ok: false, retryAfterS }` for the buckets `login`, `save`; `acquireFeed(slug, ip) → release | 'busy'`.
@@ -75,7 +75,7 @@ Hides: the `beforeDelete` in-use block and its message, the `afterChange` hook t
 
 ### 9. Overlay renderer (browser) — `src/overlays/`
 Interface: `<ScoreboardOverlay snapshot />`, `<BreakOverlay snapshot serverNow />`, both inside `<Canvas resolution>` which scales the 1920×1080 canvas (0018).
-Hides: HUD layout → positions, built-in boxes drawn from theme colours (0021), marquee repetition, tip rotation, countdown display. Sections (marquee, tips, scoreboard boxes, countdown) are memoized on their slice of the snapshot, so a scoreboard save never restarts the marquee or the tip rotation. Pure render from a snapshot, so OBS reloads are harmless (0015) and the dashboard's desktop preview reuses `<ScoreboardOverlay>`.
+Hides: HUD layout → positions, built-in boxes drawn from theme colors (0021), marquee repetition, tip rotation, countdown display. Sections (marquee, tips, scoreboard boxes, countdown) are memoized on their slice of the snapshot, so a scoreboard save never restarts the marquee or the tip rotation. Pure render from a snapshot, so OBS reloads are harmless (0015) and the dashboard's desktop preview reuses `<ScoreboardOverlay>`.
 
 ### 10. Room feed client (browser) — `src/realtime/client.ts`
 Interface: `useRoomFeed(slug, audience) → { snapshot, status: 'connecting' | 'live' | 'not-found' | 'busy' | 'reconnecting', serverNow() }`.

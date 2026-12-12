@@ -1,0 +1,143 @@
+import { type Audience, loadSnapshot } from '@/rooms/snapshot'
+
+/**
+ * Room broadcast: the in-process registry of open feeds (0015).
+ *
+ * A feed is a Server-Sent Events response. It gets the full snapshot when it
+ * opens and again after every change (0036).
+ */
+
+type Subscriber = {
+  audience: Audience
+  send: (chunk: string) => void
+}
+
+// Kept on globalThis so that Next.js dev reloads, and route handlers and
+// server actions bundled separately, all share one registry.
+const registryKey = Symbol.for('krkfgc.roomFeeds')
+type Registry = Map<string, Set<Subscriber>>
+const globalWithRegistry = globalThis as typeof globalThis & { [registryKey]?: Registry }
+const registry: Registry = (globalWithRegistry[registryKey] ??= new Map())
+
+// Every snapshot read-and-send for a room runs in this per-room queue, one
+// after another. Without it a slow read could finish after a newer one and
+// put stale data on stream. In order, the last message is always read after
+// the last save.
+const queuesKey = Symbol.for('krkfgc.roomFeedQueues')
+type Queues = Map<string, Promise<void>>
+const globalWithQueues = globalThis as typeof globalThis & { [queuesKey]?: Queues }
+const queues: Queues = (globalWithQueues[queuesKey] ??= new Map())
+
+function inRoomQueue(slug: string, task: () => Promise<void>): Promise<void> {
+  const run = (queues.get(slug) ?? Promise.resolve()).then(task)
+  const settled = run.catch(() => {}) // one failed task doesn't block the next
+  queues.set(slug, settled)
+  void settled.then(() => {
+    if (queues.get(slug) === settled) queues.delete(slug)
+  })
+  return run
+}
+
+const encoder = new TextEncoder()
+
+/** Formats one SSE message. `data` is a single line of JSON. */
+export function sseEvent(event: string, data: unknown): string {
+  return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`
+}
+
+async function snapshotEvent(slug: string, audience: Audience): Promise<string> {
+  const snapshot = await loadSnapshot(slug, audience)
+  // An unknown slug still gets a normal response, so EventSource keeps the
+  // connection and picks the room up once it exists (0015, 0048).
+  return snapshot ? sseEvent('snapshot', snapshot) : sseEvent('not-found', { slug })
+}
+
+export function openRoomFeed({
+  slug,
+  audience,
+  signal,
+}: {
+  slug: string
+  audience: Audience
+  signal?: AbortSignal
+}): Response {
+  let subscriber: Subscriber | undefined
+
+  const remove = () => {
+    if (!subscriber) return
+    const set = registry.get(slug)
+    set?.delete(subscriber)
+    if (set?.size === 0) registry.delete(slug)
+    subscriber = undefined
+  }
+
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      subscriber = {
+        audience,
+        send: (chunk) => {
+          try {
+            controller.enqueue(encoder.encode(chunk))
+          } catch {
+            remove() // the stream is already closed
+          }
+        },
+      }
+      const set = registry.get(slug) ?? new Set()
+      set.add(subscriber)
+      registry.set(slug, set)
+      signal?.addEventListener('abort', () => {
+        remove()
+        try {
+          controller.close()
+        } catch {
+          // already closed
+        }
+      })
+
+      await inRoomQueue(slug, async () => {
+        const event = await snapshotEvent(slug, audience)
+        subscriber?.send(event)
+      })
+    },
+    cancel: remove,
+  })
+
+  return new Response(stream, {
+    headers: {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    },
+  })
+}
+
+/**
+ * Sends a fresh snapshot to every feed open on these rooms. The snapshot is
+ * built once per room and audience, not once per connection.
+ */
+export async function notifyRoomsChanged(slugs: string[]): Promise<void> {
+  await Promise.all(
+    slugs.map((slug) =>
+      inRoomQueue(slug, async () => {
+        const subscribers = registry.get(slug)
+        if (!subscribers?.size) return
+        const byAudience = new Map<Audience, Promise<string>>()
+        for (const subscriber of [...subscribers]) {
+          let event = byAudience.get(subscriber.audience)
+          if (!event) {
+            event = snapshotEvent(slug, subscriber.audience)
+            byAudience.set(subscriber.audience, event)
+          }
+          subscriber.send(await event)
+        }
+      }),
+    ),
+  )
+}
+
+/** For tests: how many feeds are open on a room. */
+export function openFeedCount(slug: string): number {
+  return registry.get(slug)?.size ?? 0
+}

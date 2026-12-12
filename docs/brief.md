@@ -6,7 +6,7 @@ You are planning, not building. Your output is a set of planning documents in th
 
 KRK FGC is the Kraków fighting game community. We run offline events and stream them with OBS. In the long run this app will help with many tasks around those events. **v1 is a hosted rewrite of our existing overlay app.**
 
-The existing app is at `../overlay` (`C:\Users\ptrtabor\roboczy\overlay`). It defines current behaviour, so read it first. In short:
+The existing app is at `../overlay` (`C:\Users\ptrtabor\roboczy\overlay`). It defines current behavior, so read it first. In short:
 
 - It is Next.js plus PartyKit. Each streaming station runs it locally as two dev servers (`Start-Local.ps1`).
 - It has three pages: `/gameScore` (the score overlay shown during matches), `/break` (the screen shown before the event and between games) and `/dashboard` (the control panel for both). OBS shows the overlays through its built-in browser source.
@@ -73,7 +73,7 @@ Use the Matt Pocock skills in this order. Each step ends on its completion crite
 
 1. **Read `../overlay`.** Done when you can list every user-facing feature of the three pages, every field in their state, and every external dependency. Play this back to me in chat and get my confirmation.
 2. **`grilling`.** Interview me about the v1 scope and every hard spot above. Done when every hard spot and every v1 feature is either *decided* or *deferred*, with a one-line reason for each deferral.
-3. **`research`.** Use it whenever a decision depends on facts we don't have (OBS browser source behaviour, realtime and auth options, Payload's capabilities), including in the middle of step 2. Done when each such fact rests on a primary source.
+3. **`research`.** Use it whenever a decision depends on facts we don't have (OBS browser source behavior, realtime and auth options, Payload's capabilities), including in the middle of step 2. Done when each such fact rests on a primary source.
 4. **`domain-modeling`.** Write the glossary (room, customization, dashboard, overlay, break, score, member and so on) and one ADR per decision from step 2, each naming the options it rejected. Done when every decision has an ADR and every term used in the ADRs is in the glossary.
 5. **`prototype`.** Use it only for a risk that research cannot settle. The prime candidate is a hosted overlay inside an OBS browser source: it should receive live updates and recover from a dropped connection. Done when the prototype answers its question yes or no, and the answer is recorded in the ADR it informs.
 6. **`codebase-design`.** Propose the module map: deep modules, their interfaces and the seams between them. Done when every v1 feature maps to a module.

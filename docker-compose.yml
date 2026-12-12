@@ -1,0 +1,23 @@
+# Development and test database. Production compose comes in issue 03.
+# Postgres 18 here, in CI and in production (0039).
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: krkfgc
+      POSTGRES_PASSWORD: krkfgc
+      POSTGRES_DB: krkfgc
+    ports:
+      - '5433:5432' # 5433 on the host, in case another Postgres already uses 5432
+    volumes:
+      - pgdata:/var/lib/postgresql
+      # Creates the separate krkfgc_test database used by integration tests.
+      - ./ops/dev/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U krkfgc -d krkfgc']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:

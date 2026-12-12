@@ -1,0 +1,41 @@
+{
+  "games": [
+    { "name": "BB Central Fiction", "shortCode": "bbcf", "hudLayout": { "playersTop": 17, "playersGap": 335, "titleTop": 0, "logoTop": 922 } },
+    { "name": "GG XX Accent Core + R", "shortCode": "acpr", "hudLayout": { "playersTop": 12, "playersGap": 335, "titleTop": 0, "logoTop": 922 } },
+    { "name": "GG Strive", "shortCode": "strive", "hudLayout": { "playersTop": 20, "playersGap": 420, "titleTop": 0, "logoTop": 922 } },
+    { "name": "Spectral vs Generation", "shortCode": "svg", "hudLayout": { "playersTop": 80, "playersGap": 394, "titleTop": 110, "logoTop": 922 } },
+    { "name": "Street Fighter 6", "shortCode": "sf6", "hudLayout": { "playersTop": 12, "playersGap": 440, "titleTop": 0, "logoTop": 922 } },
+    { "name": "Tekken 8", "shortCode": "t8", "hudLayout": { "playersTop": 14, "playersGap": 580, "titleTop": 0, "logoTop": 922 } },
+    { "name": "Under Night In-Birth II", "shortCode": "uni2", "hudLayout": { "playersTop": 0, "playersGap": 354, "titleTop": 0, "logoTop": 168 } }
+  ],
+  "themes": [
+    {
+      "name": "bijatyki",
+      "colors": {
+        "boxFillCenter": "#272538",
+        "boxFillMiddle": "#212b5e",
+        "boxFillEdge": "#32418f",
+        "boxFrameCenter": "#b72025",
+        "boxFrameMiddle": "#1e75bb",
+        "boxFrameEdge": "#29aae1",
+        "titleBoxTop": "#8a181b",
+        "titleBoxBottom": "#b62025",
+        "text": "#ffffff"
+      }
+    },
+    {
+      "name": "krashout",
+      "colors": {
+        "boxFillCenter": "#1d1530",
+        "boxFillMiddle": "#2e1a5c",
+        "boxFillEdge": "#4b2a8f",
+        "boxFrameCenter": "#9bf377",
+        "boxFrameMiddle": "#8d50fb",
+        "boxFrameEdge": "#b88dfc",
+        "titleBoxTop": "#5a2fb0",
+        "titleBoxBottom": "#8d50fb",
+        "text": "#ffffff"
+      }
+    }
+  ]
+}

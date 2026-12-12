@@ -9,7 +9,7 @@ Researched 2026-12-04. Versions checked on npm on that date: `payload` **3.94.2*
 
 ## Answers
 
-1. **DB adapters:** Mongo (`@payloadcms/db-mongodb`), Postgres (`@payloadcms/db-postgres`, plus `db-vercel-postgres`) and SQLite (`@payloadcms/db-sqlite`) are the official adapters, and none is labelled beta. Only the Cloudflare D1 SQLite adapter is marked beta. On Postgres and SQLite, Drizzle `push` syncs the schema in dev only. Production uses `payload migrate:create` and `payload migrate`, or `prodMigrations` at startup. SQLite caveats: transactions are off by default and not recommended, so multi-step writes are not atomic. Locking is managed with `busyTimeout` and `wal`. The adapter depends on `@libsql/client` 0.14.0, which uses native `libsql` binaries. The database file comes from a `file:./x.db` URL.
+1. **DB adapters:** Mongo (`@payloadcms/db-mongodb`), Postgres (`@payloadcms/db-postgres`, plus `db-vercel-postgres`) and SQLite (`@payloadcms/db-sqlite`) are the official adapters, and none is labeled beta. Only the Cloudflare D1 SQLite adapter is marked beta. On Postgres and SQLite, Drizzle `push` syncs the schema in dev only. Production uses `payload migrate:create` and `payload migrate`, or `prodMigrations` at startup. SQLite caveats: transactions are off by default and not recommended, so multi-step writes are not atomic. Locking is managed with `busyTimeout` and `wal`. The adapter depends on `@libsql/client` 0.14.0, which uses native `libsql` binaries. The database file comes from a `file:./x.db` URL.
 2. **Auth:**
    - a. The local email/password strategy is on by default, and `disableLocalStrategy` turns it off. Self-registration is effectively off by default, because the default `create` access is "any logged-in user".
    - b. Users can be created in the admin panel. `/create-first-user` works only while there are no users. Forgot-password and verify need an email adapter (nodemailer or resend). Without one, Payload only logs a warning.
@@ -68,7 +68,7 @@ There is **no "disable registration" flag**. Registration is simply the `create`
 - If no email adapter is configured, "Payload will log a warning on startup notifying that email is not configured. A warning message will also be logged on any attempt to send an email" (https://payloadcms.com/docs/email/overview). Forgot-password and verify emails therefore **need an adapter to actually deliver**. The official adapters are `@payloadcms/email-nodemailer`, which works with any SMTP transport, and `@payloadcms/email-resend`.
 - Forgot password lives under `auth.forgotPassword` (`expiration`, `generateEmailHTML`, `generateEmailSubject`, `minRequestInterval`, default 15 s). The built-in reset page is at `${serverURL}/admin/reset/${token}` (https://payloadcms.com/docs/authentication/email).
 - The Local API `forgotPassword` accepts `disableEmail`. This is useful for creating accounts in code and sending users to your own password-setup flow (https://payloadcms.com/docs/authentication/operations). That it returns the token is implied by the doc example but not stated (UNVERIFIED).
-- Without email, an admin can also simply set a password for the user in the admin panel. This is standard behaviour; I did not find a doc page that states it (UNVERIFIED).
+- Without email, an admin can also simply set a password for the user in the admin panel. This is standard behavior; I did not find a doc page that states it (UNVERIFIED).
 
 ### c. Custom strategies and OAuth
 

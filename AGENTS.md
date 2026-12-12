@@ -1,0 +1,45 @@
+# KRK FGC overlay app
+
+Payload 3 inside Next.js, on Postgres. Hosted stream overlays for KRK FGC events: members drive a room's live state from a dashboard, and OBS shows the room's overlays, which update over Server-Sent Events.
+
+## Start here
+
+- **Progress**: read `docs/progress.md` first. It says where the work stopped and what's next.
+- **Issues**: work comes from `docs/issues/NN-*.md` (0041). The PR that finishes an issue sets its `Status:` to `done` in the same commit.
+- **Terms**: use the words in `GLOSSARY.md` in code, docs and UI (a room's data connection is a **feed**; the match display is the **scoreboard**).
+- **Design**: `docs/module-map.md` names the modules and their interfaces. `docs/PRD.md` holds the requirement IDs that issues cite.
+- **Decisions**: `docs/adr/`. Record every new decision as the next-numbered ADR, with the options it rejected.
+
+## Rules that the code doesn't show
+
+- Room commands (`src/rooms/commands.ts`) are the only write path to a room: validate, save through Payload, then `notifyRoomsChanged` (0028, 0038). Pages and server actions are one-line adapters over a command.
+- Overlays and the overlay feed are public and read-only, and they never carry member data (0002, 0031).
+- Theme colors are strict hex only, so a color can never carry CSS (0021).
+- American English spelling (`color`, `center`), enforced by cspell in `pnpm lint` (0051). Add genuine project terms and names to `words` in `cspell.json`.
+- Comments say *why* the code is the way it is, or cite the ADR that decided it. Plans and history live in `docs/issues/` and git, so a comment stays true until the code changes.
+- Real tips and other private content stay out of the public repo: they go in `seed/seed-data.local.json`, which is gitignored (0027).
+
+## Local setup
+
+1. Node from `.nvmrc`, pnpm 10.
+2. `cp .env.example .env`, then `pnpm db:up` (Postgres 18 in Docker, on host port 5433).
+3. `pnpm seed`, then `pnpm dev`, and open `http://localhost:3000/rooms`.
+
+## Tests
+
+- Unit tests sit next to their module (`*.test.ts`). Integration tests (`tests/int`) run against the real `krkfgc_test` database. No mocking Payload (0039). Each test makes its own rooms with unique slugs.
+- `pnpm test:e2e` runs Playwright against the dev server and the dev database, which must be seeded first.
+
+## Working with the user
+
+The user is a frontend developer learning backend through this project. When a design choice comes up, explain the concept with a small code sketch, take choices one at a time, and recommend one option for them to confirm. Product decisions are theirs.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
