@@ -23,4 +23,5 @@ The app from 01 and 02 runs on the VPS at `https://test.krkfgc.pl`, and an overl
 - [ ] OBS on a station PC shows the scoreboard overlay; a save from a phone appears within a second. This checks that SSE isn't buffered on the way through Caddy (Caddy should flush `text/event-stream` immediately, `docs/research/realtime-and-obs.md`).
 - [ ] Data survives `docker compose down && up -d`.
 - [ ] From outside the VPS, the app's port (3000) and Postgres's port (5432) refuse connections; only 80 and 443 answer.
+- [ ] After signing in at `https://test.krkfgc.pl/login`, the browser's dev tools show the session cookie with `Secure` and `HttpOnly`.
 - [ ] Changing the hostname setting changes all three places; there is no other copy of the hostname in the code.

@@ -16,6 +16,10 @@ export const Users: CollectionConfig = {
     tokenExpiration: 3 * 24 * 60 * 60, // seconds: 3 days (0030)
     maxLoginAttempts: 10,
     lockTime: 10 * 60 * 1000, // milliseconds: 10 minutes (0030)
+    // Never sent over plain http. Browsers make an exception for
+    // http://localhost, so development works; signing in from another
+    // device against a dev machine's http:// address doesn't.
+    cookies: { secure: true },
   },
   access: {
     // Payload lets any signed-in account create users unless told otherwise,

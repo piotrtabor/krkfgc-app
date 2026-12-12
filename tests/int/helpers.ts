@@ -75,7 +75,7 @@ export async function rest(
   })
   const slug = path.split('?')[0].split('/').filter(Boolean)
   const response = await handlers[method](request, { params: Promise.resolve({ slug }) })
-  return { status: response.status, body: await response.json() }
+  return { status: response.status, headers: response.headers, body: await response.json() }
 }
 
 /** `POST /api/users/login`: the path the /admin login screen and curl use. */

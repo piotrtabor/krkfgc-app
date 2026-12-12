@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { refreshedToken, currentMember, signOut } from '@/access/member'
+import { refreshedToken, currentMember, sessionCookie, signOut } from '@/access/member'
 import { getPayloadClient } from '@/lib/payload'
 
-import { createMember, rest } from './helpers'
+import { createMember, rest, restLogin, uniqueIp } from './helpers'
 import { jwtDecode } from './jwt'
 
 const cookie = (token: string) => new Headers({ cookie: `payload-token=${token}` })
@@ -72,5 +72,25 @@ describe('refreshedToken (0055)', () => {
 
   it('is null without a session, so a signed-out save stays signed out', async () => {
     expect(await refreshedToken(new Headers())).toBeNull()
+  })
+})
+
+describe('the session cookie', () => {
+  it('is Secure, so the browser never sends it over plain http', async () => {
+    expect(await sessionCookie('token')).toMatchObject({ secure: true })
+  })
+
+  it('has the same flags as the one /admin sets, so both share one sign-in', async () => {
+    const { email, password } = await createMember()
+    const admin = await restLogin(email, password, uniqueIp())
+    const ours = await sessionCookie('token')
+
+    const flags = admin.headers.get('set-cookie')!.split(';').slice(1)
+    const attribute = (name: string) =>
+      flags.map((flag) => flag.trim().split('=')).find(([key]) => key.toLowerCase() === name)
+    expect(attribute('secure')).toBeDefined()
+    expect(attribute('httponly')).toBeDefined()
+    expect(attribute('path')?.[1]).toBe(ours.path)
+    expect(attribute('samesite')?.[1].toLowerCase()).toBe(ours.sameSite)
   })
 })

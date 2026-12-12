@@ -63,14 +63,12 @@ export async function sessionCookie(token: string) {
     returnCookieAsObject: true,
     token,
   })
+  // Next.js takes the same flags, with a Date and lowercase SameSite.
   return {
-    name: cookie.name,
+    ...cookie,
     value: token,
     expires: cookie.expires ? new Date(cookie.expires) : undefined,
-    httpOnly: true,
-    path: '/',
-    sameSite: 'lax' as const,
-    secure: auth.cookies.secure ?? false,
+    sameSite: cookie.sameSite?.toLowerCase() as 'lax' | 'strict' | 'none' | undefined,
   }
 }
 
