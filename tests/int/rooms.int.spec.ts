@@ -125,6 +125,26 @@ describe('saveScoreboard', () => {
     expect(stored.liveScoreboard).toMatchObject(input)
   })
 
+  it("keeps the room's game, even when the input names another", async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Game', slug })
+    const payload = await getPayloadClient()
+    const other = (
+      await payload.find({ collection: 'games', where: { shortCode: { equals: 'sf6' } } })
+    ).docs[0]
+
+    // A server action takes whatever the browser sends, so the input may
+    // carry fields the form never has.
+    const input = { p1Name: 'Daigo', p2Name: 'Justin', p1Score: 1, p2Score: 0, game: other.id }
+    expect(await saveScoreboard(actor, slug, input)).toEqual({ ok: true })
+
+    const stored = (
+      await payload.find({ collection: 'rooms', where: { slug: { equals: slug } }, depth: 1 })
+    ).docs[0]
+    const game = stored.liveScoreboard.game
+    expect(typeof game === 'object' && game.shortCode).toBe('bbcf')
+  })
+
   it('rejects a negative score and changes nothing', async () => {
     const slug = uniqueSlug()
     await createRoom(actor, { name: 'Bad', slug })
