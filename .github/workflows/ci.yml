@@ -30,6 +30,8 @@ jobs:
       DATABASE_URL: postgres://krkfgc:krkfgc@localhost:5433/krkfgc
       TEST_DATABASE_URL: postgres://krkfgc:krkfgc@localhost:5433/krkfgc_test
       PAYLOAD_SECRET: ci-only-secret
+      E2E_MEMBER_EMAIL: e2e@example.com
+      E2E_MEMBER_PASSWORD: e2e-only-password
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

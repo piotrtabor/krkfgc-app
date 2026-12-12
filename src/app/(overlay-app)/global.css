@@ -39,3 +39,20 @@ body {
 .error {
   color: #ff8a8a;
 }
+
+/* One line at the top of members' pages; the button reads as a link. */
+.page form.sign-out {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  max-width: none;
+}
+
+.page form.sign-out button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #7fc3ff;
+  text-decoration: underline;
+  cursor: pointer;
+}

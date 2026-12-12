@@ -8,7 +8,7 @@ Payload 3 inside Next.js, on Postgres. Hosted stream overlays for KRK FGC events
 - **Issues**: work comes from `docs/issues/NN-*.md` (0041). The PR that finishes an issue sets its `Status:` to `done` in the same commit.
 - **Terms**: use the words in `GLOSSARY.md` in code, docs and UI (a room's data connection is a **feed**; the match display is the **scoreboard**).
 - **Design**: `docs/module-map.md` names the modules and their interfaces. `docs/PRD.md` holds the requirement IDs that issues cite.
-- **Decisions**: `docs/adr/`. Record every new decision as the next-numbered ADR, with the options it rejected.
+- **Decisions**: `docs/adr/`, indexed by topic in `docs/adr/README.md`. Write an ADR when a future reader would likely undo or re-argue the decision without knowing why; the signals (surprising, real trade-off, costly to reverse outside the code) are in that README. Other decisions go in a `## Decisions` section of the issue they were made in.
 
 ## Rules that the code doesn't show
 
@@ -23,12 +23,18 @@ Payload 3 inside Next.js, on Postgres. Hosted stream overlays for KRK FGC events
 
 1. Node from `.nvmrc`, pnpm 10.
 2. `cp .env.example .env`, then `pnpm db:up` (Postgres 18 in Docker, on host port 5433).
-3. `pnpm seed`, then `pnpm dev`, and open `http://localhost:3000/rooms`.
+3. `pnpm seed`, then `pnpm dev`. On an empty database, `http://localhost:3000/admin` asks for the first account, which becomes the admin (0056). Then open `http://localhost:3000/rooms`.
+4. For `pnpm test:e2e`, set `E2E_MEMBER_EMAIL` and `E2E_MEMBER_PASSWORD` in `.env` and run `pnpm seed` again: it creates that member, and Playwright signs in as it.
+
+## Testing on a phone
+
+The session cookie is always `Secure`, so a phone can't sign in over `http://<lan-ip>:3000`. Use an HTTPS tunnel instead: `cloudflared tunnel --url http://localhost:3000` (install with `winget install Cloudflare.cloudflared`), then open the printed `https://….trycloudflare.com` address on the phone. OBS keeps using `localhost`. `allowedDevOrigins` in `next.config.ts` lets the tunnel reach the dev server. Chrome may warn about a password used on a deceptive site: it distrusts `trycloudflare.com` addresses, so give dev accounts a password used nowhere else.
 
 ## Tests
 
 - Unit tests sit next to their module (`*.test.ts`). Integration tests (`tests/int`) run against the real `krkfgc_test` database. No mocking Payload (0039). Each test makes its own rooms with unique slugs.
 - `pnpm test:e2e` runs Playwright against the dev server and the dev database, which must be seeded first.
+- Locally every login shares one IP bucket (there's no Caddy to add `X-Forwarded-For`), and the e2e run adds one failed login. If sign-in says "Too many failed logins from this network", restart `pnpm dev`: the counter lives in memory (0057).
 
 ## Working with the user
 

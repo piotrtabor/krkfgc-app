@@ -158,6 +158,14 @@ export interface Room {
  */
 export interface User {
   id: number;
+  /**
+   * Shown to other members, such as "last saved by".
+   */
+  displayName: string;
+  /**
+   * Admins create, promote and remove members.
+   */
+  role: 'member' | 'admin';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -377,6 +385,8 @@ export interface ThemesSelect<T extends boolean = true> {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  displayName?: T;
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;

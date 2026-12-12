@@ -190,3 +190,17 @@ The pattern comes from the collection access docs (https://payloadcms.com/docs/a
   - `NOTIFY` can go through `payload.db.drizzle.execute(sql\`NOTIFY ...\`)` or `pg_notify()`.
   - Be careful with read replicas: when `readReplicas` is set, `drizzle` is wrapped with `withReplicas`.
 - There is no equivalent on SQLite. `payload.db.client` is a libsql `Client` (https://github.com/payloadcms/payload/blob/3.x/packages/db-sqlite/src/types.ts), and SQLite has no LISTEN/NOTIFY.
+
+## 8. Login limits and session refresh
+
+Added 2026-12-12 while building issue 02, against `payload` **3.95.0**. Decisions: 0055, 0057.
+
+- **No rate limiter in v3.** The v3 migration guide lists "Removal of rate-limiting": "Now only available if using custom server and using express or similar" (https://github.com/payloadcms/payload/blob/main/docs/migration-guide/v3.mdx). "Preventing Production API Abuse" (https://payloadcms.com/docs/production/preventing-abuse) offers only `maxLoginAttempts` and `lockTime` for login.
+- **Account lockout.** `maxLoginAttempts` "Automatically locks out a user from authenticating if this limit is passed. Set to `0` to disable." `lockTime` is in milliseconds (https://payloadcms.com/docs/authentication/overview). Defaults in source: 5 attempts, 10 minutes (`dist/collections/config/defaults.js`).
+- **Hooks on login.** The docs describe `beforeOperation` as for "side-effects that run before an operation begins" but don't list the operations (https://payloadcms.com/docs/hooks/collections). The source shows `loginOperation` calling it first, before the password check (`dist/auth/operations/login.js`). `beforeLogin` runs only after the password is correct; `afterLogin` runs on success.
+  - REST (`POST /api/users/login`, also used by the `/admin` login form, `@payloadcms/next/dist/views/Login/LoginForm`) and the Local API (`payload.login`) both run `loginOperation`. Verified by a proof of concept and guarded by `tests/int/users.int.spec.ts`.
+  - The collection `afterError` hook runs only from `routeError` (REST), not for Local API calls (`dist/utilities/routeError.js`).
+  - The Local API passes `req.headers` through (`dist/utilities/createLocalReq.js`), so hooks see `X-Forwarded-For`.
+- **OWASP.** "The counter of failed logins should be associated with the account itself, rather than the source IP address" (Authentication Cheat Sheet). IP blocking "should not be used as the sole or primary defense due to the ease in circumvention" (Credential Stuffing Prevention Cheat Sheet). Both favor layered defenses.
+- **Sessions.** `useSessions` defaults to true: each login adds a session to the user row, and the JWT carries its id (`sid`). The JWT strategy loads the user row on every request and rejects a token whose session is gone, so logout revokes it (`dist/auth/strategies/jwt.js`). `refreshOperation` moves the session's `expiresAt` and signs a new token for the same `sid` (`dist/auth/operations/refresh.js`).
+- **Cookies in Next.js.** A Server Component can't set cookies while it renders; server actions and route handlers can (`node_modules/next/dist/docs/01-app/03-api-reference/04-functions/cookies.md`). `@payloadcms/next/auth` has `login` and `refresh` server functions, but its `login` doesn't pass request headers to Payload, so a per-IP hook would see no client IP. We call `payload.login` with the headers ourselves (`src/access/signIn.ts`).

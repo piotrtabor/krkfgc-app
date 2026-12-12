@@ -10,9 +10,29 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 4. Domain modeling | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary | `GLOSSARY.md`, `docs/adr/` |
 | 5. Prototype | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered) | branch `prototype/obs-sse`; result in ADR 0015 |
 | 6. Codebase design | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040) | `docs/module-map.md` |
-| 7. PRD + issues | Drafted 2026-12-10: PRD open questions answered; 15 issues written, every PRD ID covered; awaiting the user's review | `docs/PRD.md`, `docs/issues/` (0041, 0049) |
+| 7. PRD + issues | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01 merged; 02 reviewed, waiting for merge (PR #2) | `docs/PRD.md`, `docs/issues/` (0041, 0049) |
 
-## Where we stopped (2026-12-07, during step 7)
+## Where we stopped (2026-12-12): PR #2 reviewed, waiting for the merge decision
+
+PR #1 (issue 01) is merged. **Issue 02 (members and sign-in)** is on branch `issue-02-members-and-sign-in`: https://github.com/piotrtabor/krkfgc-app/pull/2. The file-by-file review is finished (all six groups); CI green after each push.
+
+Decided with the user before the review: saves extend the session, page loads only check it (0055); one `role` select, first account always admin (0056); login limits as Payload's lockout plus a per-IP limit on failed logins in auth hooks (0057). Smaller decisions are in issue 02's `## Decisions`.
+
+Changed during the review:
+- At least one admin always remains: one `afterOperation` hook, so bulk actions roll back as a whole; the race of two admins at the same moment is accepted, recovery `psql` in the ADR (0058). Research: `docs/research/payload-users-and-roles.md` (we match Payload's usual pattern otherwise).
+- The session cookie is always `Secure` and copies every flag from Payload's own. Phones test the dev server through a `cloudflared` HTTPS tunnel (AGENTS.md "Testing on a phone"; checked on Android Chrome).
+- `/login` keeps the email after a failed sign-in.
+- Issue 03 got checks: only Caddy's ports answer from outside; the session cookie shows `Secure`.
+- Discord login is low priority in `docs/deferred.md`; a Better Auth plugin was ruled out for now by version risk.
+- AGENTS.md: restart `pnpm dev` if local sign-in says "Too many failed logins" (in-memory counter, one shared local IP).
+
+Confirmed in the review: members read and edit only their own account; `/admin` titles accounts by display name. Still to confirm with the user: the `/login` message wording, and the dashboard showing "Not saved: unauthenticated" after a session ends until D8's sign-in dialog.
+
+Issue 16 (members' pages look and feel) was added at the user's request: shadcn with minimal Tailwind, footer branding, dark by default with a system-theme first visit, the Bijatyki logo, DINish once issue 12 brings it. Build it after 02 or 03 and before 04.
+
+**Next:** the user decides on merging PR #2. Never merge without their explicit go-ahead. Then issue 03 or 16.
+
+## Earlier: step 7 notes (2026-12-07 to 2026-12-12)
 - `docs/PRD.md` is drafted with requirement IDs (M, R, C, T, L, D, O, F, P) and release criteria (X1–X6). Its "Open questions" section records each answer.
 - Decided in step 7: issues are Markdown files in `docs/issues/` (0041); test hostname first, then a DNS cutover of `krkfgc.pl` (0042); the VPS was rebuilt by a script (0043, done in a separate session); DINish is the font (0044, research in `docs/research/bahnschrift-fallback.md`).
 - `initialPrompt.md` moved to `docs/brief.md` (0027).
@@ -42,7 +62,9 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 
 ## Working agreements learned in the session
 - The user answers grilling rounds with short replies per question number. In a reply, "agree" means accepting the recommendation.
-- Record **every** decision as an ADR, as `docs/brief.md` asks, not only the decisions that pass the domain-modeling skill's three-gate test.
+- An ADR when a future reader would likely undo or re-argue the decision without knowing why. Surprise, a real trade-off and cost to reverse outside the code are signals, not gates: one strong signal or two weaker ones are enough. Other decisions go in the issue's `## Decisions` section. Agreed 2026-12-12 (rule and index: `docs/adr/README.md`), replacing first "every decision is an ADR", then a brief "all three must hold".
+- Strict wording in an ADR ("every request") may state intent, not a hard rule: propose the simpler design that meets the intent.
+- The dev database may be changed freely; tell the user before anything touches production data.
 - The user is learning development through this project: when reviewing a design choice, explain the concepts (with small code sketches) before asking for confirmation, and take design choices one at a time.
 - The user owns product decisions. For technical choices, recommend one option and let the user confirm.
 - PR review style that works: one file (or small group) at a time; the user asks questions, Claude explains with a small sketch, recommends one change, and asks before doing it. Each agreed change is made test first where possible (show it red, then green), then pushed with CI checked.

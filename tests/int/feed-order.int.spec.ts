@@ -1,13 +1,12 @@
 import { beforeAll, expect, it, vi } from 'vitest'
 
-import { devMember } from '@/access/actor'
 import { getPayloadClient } from '@/lib/payload'
 import { openRoomFeed } from '@/realtime/broadcast'
 import { createRoom, saveScoreboard } from '@/rooms/commands'
 import type { Snapshot } from '@/rooms/snapshot'
 import { readSeedData, seed } from '@/seed/seed'
 
-import { readEvents, uniqueSlug } from './helpers'
+import { createMember, readEvents, uniqueSlug } from './helpers'
 
 // A gate that can hold one snapshot read after it has read Postgres, to play
 // a slow query. The read itself still goes through Payload (0039).
@@ -35,7 +34,8 @@ beforeAll(async () => {
 
 it('sends snapshots in read order, so a slow first read never overwrites a newer save', async () => {
   const slug = uniqueSlug('order')
-  await createRoom(devMember(), { name: 'Order', slug })
+  const { actor } = await createMember()
+  await createRoom(actor, { name: 'Order', slug })
 
   let release!: () => void
   gate.slug = slug
@@ -46,7 +46,7 @@ it('sends snapshots in read order, so a slow first read never overwrites a newer
   const feed = readEvents(openRoomFeed({ slug, audience: 'overlay', signal: controller.signal }))
 
   // Meanwhile a member saves 3.
-  const saved = saveScoreboard(devMember(), slug, {
+  const saved = saveScoreboard(actor, slug, {
     p1Name: '',
     p2Name: '',
     p1Score: 3,

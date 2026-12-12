@@ -5,6 +5,7 @@ import { useActionState } from 'react'
 import { createRoomAction, type CreateRoomState } from './actions'
 
 const messages: Record<string, string> = {
+  unauthenticated: 'Your session has ended. Reload the page to sign in again.',
   'no-theme': 'The default theme is missing. Run `pnpm seed`.',
   'no-game': 'No games exist yet. Run `pnpm seed`.',
 }

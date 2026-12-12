@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation'
 
-import { devMember } from '@/access/actor'
+import { actingMember } from '@/access/session'
 import { type CommandResult, createRoom } from '@/rooms/commands'
 
 export type CreateRoomState = Extract<CommandResult, { ok: false }> | null
@@ -12,7 +12,7 @@ export async function createRoomAction(
   _previous: CreateRoomState,
   form: FormData,
 ): Promise<CreateRoomState> {
-  const result = await createRoom(devMember(), {
+  const result = await createRoom(await actingMember(), {
     name: form.get('name'),
     slug: form.get('slug'),
   })
