@@ -9,9 +9,9 @@ Only members can change a room. This replaces 01's `devMember()` with the real s
 ## What to build
 
 - The users collection with roles (admin, member) and a display name. `create` access checks the admin role; the first admin comes from Payload's create-first-user screen (0004). The collection is visible only to admins in `/admin` (0024).
-- Members & access: `requireMember(headers)`, which also extends the session; `adminsOnly`, `membersOnly`.
+- Members & access: `requireMember(headers)` for pages (checks only), and a variant for server actions that also extends the session (0055); `adminsOnly`, `membersOnly`.
 - `/login` with email and password. No self-registration, no email.
-- Sessions last 3 days; every dashboard or customization request extends them (0030).
+- Sessions last 3 days; every save extends them (0030, 0055).
 - Lockout: 10 failed logins lock the account for 10 minutes. Limits: the `login` bucket, 10 attempts per IP per 15 minutes (0016, 0030).
 - `/rooms`, customization and dashboard pages redirect a signed-out visitor to `/login?next=<path>` and back after login. `next` must be a local path, otherwise `/rooms` (0046).
 - Room commands use the signed-in member as the actor and return `unauthenticated` without one.

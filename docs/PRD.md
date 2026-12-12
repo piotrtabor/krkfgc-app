@@ -26,7 +26,7 @@ One app, hosted on a VPS at `krkfgc.pl`, built on Payload 3 inside Next.js with 
 - **M2** Only an admin can create, promote or remove members, in `/admin`. The users collection's `create` access checks the admin role. The first admin comes from Payload's create-first-user screen (0004).
 - **M3** Each member has a display name, set by the admin who creates the account (0009).
 - **M4** Only admins can see the Members collection in `/admin` (0024).
-- **M5** A session lasts 3 days and every dashboard or customization request extends it (0030).
+- **M5** A session lasts 3 days and every save extends it; page loads only check it (0030, 0055).
 - **M6** An account locks for 10 minutes after 10 failed logins; login attempts are also limited to 10 per IP per 15 minutes (0016, 0030).
 - **M7** Members' pages (`/rooms`, customization, dashboard) send a signed-out visitor to `/login` and back afterwards. `next` must be a local path (0046).
 
