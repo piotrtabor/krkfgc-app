@@ -1,7 +1,20 @@
 import { cookies, headers } from 'next/headers'
+import { redirect } from 'next/navigation'
 
 import type { Actor } from './actor'
-import { refreshedToken } from './member'
+import { refreshedToken, requireMember } from './member'
+import { loginPath } from './next'
+
+/**
+ * The member viewing a members' page; a signed-out visitor goes to /login
+ * and comes back to `path` afterwards (0046). It only checks the session
+ * (0055).
+ */
+export async function memberOrLogin(path: string): Promise<Actor> {
+  const member = await requireMember(await headers())
+  if (!member) redirect(loginPath(path))
+  return member
+}
 
 /**
  * The member running a server action, with their session extended by

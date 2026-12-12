@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { memberOrLogin } from '@/access/session'
 import { getPayloadClient } from '@/lib/payload'
 
 import { CreateRoomForm } from './CreateRoomForm'
@@ -7,6 +8,7 @@ import { CreateRoomForm } from './CreateRoomForm'
 export const dynamic = 'force-dynamic'
 
 export default async function RoomsPage() {
+  await memberOrLogin('/rooms')
   const payload = await getPayloadClient()
   const { docs: rooms } = await payload.find({
     collection: 'rooms',
