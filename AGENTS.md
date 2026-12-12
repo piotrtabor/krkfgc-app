@@ -34,6 +34,7 @@ The session cookie is always `Secure`, so a phone can't sign in over `http://<la
 
 - Unit tests sit next to their module (`*.test.ts`). Integration tests (`tests/int`) run against the real `krkfgc_test` database. No mocking Payload (0039). Each test makes its own rooms with unique slugs.
 - `pnpm test:e2e` runs Playwright against the dev server and the dev database, which must be seeded first.
+- Locally every login shares one IP bucket (there's no Caddy to add `X-Forwarded-For`), and the e2e run adds one failed login. If sign-in says "Too many failed logins from this network", restart `pnpm dev`: the counter lives in memory (0057).
 
 ## Working with the user
 
