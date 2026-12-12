@@ -1,7 +1,95 @@
+import config from '@payload-config'
+import { REST_DELETE, REST_GET, REST_PATCH, REST_POST } from '@payloadcms/next/routes'
 import { randomUUID } from 'node:crypto'
+
+import type { Actor } from '@/access/actor'
+import { getPayloadClient } from '@/lib/payload'
+import type { User } from '@/payload-types'
 
 /** A slug no other test uses, so tests never share rooms (0039). */
 export const uniqueSlug = (prefix = 'test') => `${prefix}-${randomUUID().slice(0, 8)}`
+
+let lastIp = 0
+/**
+ * A client IP no other test uses, because the login limit counts per IP
+ * and lives as long as the test process (0057).
+ */
+export const uniqueIp = () => {
+  lastIp += 1
+  return `10.${(lastIp >> 16) & 255}.${(lastIp >> 8) & 255}.${lastIp & 255}`
+}
+
+/**
+ * A new account of its own, signed in. `actor` is what room commands get
+ * from the signed-in member; `token` signs REST requests.
+ */
+export async function createMember({ role = 'member' }: { role?: User['role'] } = {}) {
+  const payload = await getPayloadClient()
+  const email = `member-${randomUUID().slice(0, 8)}@example.com`
+  const password = 'test-password'
+  const user = await payload.create({
+    collection: 'users',
+    data: { email, password, displayName: `Member ${email.slice(7, 11)}`, role },
+  })
+  const { token } = await payload.login({
+    collection: 'users',
+    data: { email, password },
+    req: { headers: new Headers({ 'x-forwarded-for': uniqueIp() }) },
+  })
+  const actor: Actor = { userId: user.id, displayName: user.displayName }
+  return { user, email, password, token: token!, actor }
+}
+
+const handlers = {
+  GET: REST_GET(config),
+  POST: REST_POST(config),
+  PATCH: REST_PATCH(config),
+  DELETE: REST_DELETE(config),
+}
+
+/**
+ * A request to Payload's REST API (`/api/...`), handled in this process by
+ * the same handlers the app's route uses.
+ */
+export async function rest(
+  method: keyof typeof handlers,
+  path: string,
+  { token, body, ip }: { token?: string; body?: unknown; ip?: string } = {},
+) {
+  const headers = new Headers({ 'content-type': 'application/json' })
+  if (token) headers.set('authorization', `JWT ${token}`)
+  headers.set('x-forwarded-for', ip ?? uniqueIp())
+  const request = new Request(`http://localhost:3000/api${path}`, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+  const slug = path.split('?')[0].split('/').filter(Boolean)
+  const response = await handlers[method](request, { params: Promise.resolve({ slug }) })
+  return { status: response.status, body: await response.json() }
+}
+
+/** `POST /api/users/login`: the path the /admin login screen and curl use. */
+export const restLogin = (email: string, password: string, ip: string) =>
+  rest('POST', '/users/login', { body: { email, password }, ip })
+
+/**
+ * A login through the Local API, as our /login page does. Returns 200, or
+ * the status of the error Payload threw.
+ */
+export async function localLogin(email: string, password: string, ip: string) {
+  const payload = await getPayloadClient()
+  try {
+    await payload.login({
+      collection: 'users',
+      data: { email, password },
+      req: { headers: new Headers({ 'x-forwarded-for': ip }) },
+    })
+    return 200
+  } catch (error) {
+    return (error as { status?: number }).status
+  }
+}
 
 /**
  * Reads Server-Sent Events from a feed response, one complete event at a

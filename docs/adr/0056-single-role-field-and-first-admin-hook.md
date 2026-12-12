@@ -2,7 +2,7 @@
 
 Decided while starting issue 02 (2026-12-12). It puts 0004's two roles into the users collection.
 
-Each user has a single `role` select, `admin` or `member`, defaulting to `member`. It is saved into the session token (`saveToJWT`), so access checks don't need a database read.
+Each user has a single `role` select, `admin` or `member`, defaulting to `member`. It is not copied into the session token (`saveToJWT`): Payload loads the user row on every authenticated request anyway, to check the session, so the role is always fresh.
 
 Two rules keep it safe:
 
