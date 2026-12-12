@@ -2,13 +2,15 @@
 
 ## When to write an ADR
 
-Write one only when the decision is all three:
+Write an ADR when a future reader, a person or an agent, would likely undo or re-argue the decision without knowing why it was made. Signals that point toward one:
 
-1. **Hard to reverse**: changing your mind later costs something real.
-2. **Surprising without context**: a future reader would ask "why like this?"
-3. **A real trade-off**: there were genuine alternatives, and one was picked for stated reasons.
+1. **Surprising without context** (the strongest signal): someone reading the code would ask "why like this?" or "this looks wrong". Examples: 0057 (login limits in Payload hooks, not a documented pattern), 0055 (page loads don't extend the session).
+2. **A real trade-off**: there were genuine alternatives, and the reasons for rejecting them are worth keeping, so the same options aren't explored twice.
+3. **Costly to reverse**, measured by what it touches outside the code, not by how much code it touches. Rewriting code is cheap. What stays expensive: production data (a schema or format already holding real data), things others depend on (overlay URLs saved in OBS, DNS, the public repo's history), and people's habits (how members work at an event). Example: 0006 (immutable room slugs), because overlay URLs live in OBS on every station.
 
-Name the rejected options. Smaller decisions go in a `## Decisions` section of the issue they were made in (`docs/issues/`), one or two lines each with the reason. Don't renumber or merge ADRs: code and docs cite them by number. When a later decision changes one, write a new ADR that narrows or replaces it, and say so in both.
+One strong signal is enough, and so are two weaker ones. With none, the decision goes in a `## Decisions` section of the issue it was made in (`docs/issues/`), one or two lines each with the reason. In doubt, ask: "Would someone undo this by accident if it weren't written down?"
+
+An ADR names the options it rejected. Don't renumber or merge ADRs: code and docs cite them by number. When a later decision changes one, write a new ADR that narrows or replaces it, and say so in both.
 
 ## Index
 

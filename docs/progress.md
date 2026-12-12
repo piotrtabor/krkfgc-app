@@ -61,7 +61,7 @@ Choices made while the user was away, not yet discussed (raise them in the revie
 
 ## Working agreements learned in the session
 - The user answers grilling rounds with short replies per question number. In a reply, "agree" means accepting the recommendation.
-- ADRs only for decisions that pass the three-gate test (hard to reverse, surprising, real trade-off); smaller decisions go in the issue's `## Decisions` section. Agreed 2026-12-12, replacing "every decision is an ADR" (index: `docs/adr/README.md`).
+- An ADR when a future reader would likely undo or re-argue the decision without knowing why. Surprise, a real trade-off and cost to reverse outside the code are signals, not gates: one strong signal or two weaker ones are enough. Other decisions go in the issue's `## Decisions` section. Agreed 2026-12-12 (rule and index: `docs/adr/README.md`), replacing first "every decision is an ADR", then a brief "all three must hold".
 - Strict wording in an ADR ("every request") may state intent, not a hard rule: propose the simpler design that meets the intent.
 - The dev database may be changed freely; tell the user before anything touches production data.
 - The user is learning development through this project: when reviewing a design choice, explain the concepts (with small code sketches) before asking for confirmation, and take design choices one at a time.
