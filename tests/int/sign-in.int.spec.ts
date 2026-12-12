@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { requireMember } from '@/access/member'
+import { currentMember } from '@/access/member'
 import { signIn } from '@/access/signIn'
 import { getPayloadClient } from '@/lib/payload'
 
@@ -23,7 +23,7 @@ describe('signIn', () => {
     const daysLeft = (result.cookie.expires!.getTime() - Date.now()) / 86_400_000
     expect(daysLeft).toBeCloseTo(3, 1)
     const headers = new Headers({ cookie: `${result.cookie.name}=${result.cookie.value}` })
-    expect(await requireMember(headers)).toMatchObject({ userId: user.id })
+    expect(await currentMember(headers)).toMatchObject({ userId: user.id })
   })
 
   it('accepts the email in any case, with stray spaces', async () => {

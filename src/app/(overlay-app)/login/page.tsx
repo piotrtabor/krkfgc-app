@@ -1,7 +1,7 @@
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
-import { requireMember } from '@/access/member'
+import { currentMember } from '@/access/member'
 import { safeNext } from '@/access/next'
 
 import { LoginForm } from './LoginForm'
@@ -15,7 +15,7 @@ export default async function LoginPage({
 }) {
   const next = safeNext((await searchParams).next)
   // Already signed in, such as from a second tab: skip the form.
-  if (await requireMember(await headers())) redirect(next)
+  if (await currentMember(await headers())) redirect(next)
 
   return (
     <main className="page">

@@ -9,7 +9,7 @@ import type { Actor } from './actor'
  * set cookies while they render, so extending the session belongs to
  * server actions (0055).
  */
-export async function requireMember(headers: Headers): Promise<Actor | null> {
+export async function currentMember(headers: Headers): Promise<Actor | null> {
   const payload = await getPayloadClient()
   const { user } = await payload.auth({ headers })
   return user ? { userId: user.id, displayName: user.displayName } : null

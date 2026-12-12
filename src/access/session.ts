@@ -2,7 +2,7 @@ import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
 import type { Actor } from './actor'
-import { refreshedToken, requireMember } from './member'
+import { refreshedToken, currentMember } from './member'
 import { loginPath } from './next'
 
 /**
@@ -11,7 +11,7 @@ import { loginPath } from './next'
  * (0055).
  */
 export async function memberOrLogin(path: string): Promise<Actor> {
-  const member = await requireMember(await headers())
+  const member = await currentMember(await headers())
   if (!member) redirect(loginPath(path))
   return member
 }
@@ -19,7 +19,7 @@ export async function memberOrLogin(path: string): Promise<Actor> {
 /**
  * The member running a server action, with their session extended by
  * another 3 days (0055). Only server actions and route handlers may set
- * cookies, so pages use `requireMember` instead.
+ * cookies, so pages use `currentMember` instead.
  */
 export async function actingMember(): Promise<Actor | null> {
   const fresh = await refreshedToken(await headers())

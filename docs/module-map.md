@@ -65,7 +65,7 @@ Interface: `rateLimit(bucket, key) → { ok } | { ok: false, retryAfterS }` for 
 Hides: the numbers in 0016, the sliding windows and the counters. One process, so memory is the store (0015).
 
 ### 7. Members & access (server) — `src/access/`
-Interface: `requireMember(headers) → Actor | null` (checks only); for pages `memberOrLogin(path)`, which redirects a signed-out visitor to `/login?next=` (0046); for server actions `actingMember()`, which also extends the session (0030, 0055); `signIn(credentials, headers)` behind `/login`; `safeNext(next)`; collection access functions `adminsOnly`, `membersOnly`, `publicRead`; `canDeleteRoom(member, room)`.
+Interface: `currentMember(headers) → Actor | null` (checks only); for pages `memberOrLogin(path)`, which redirects a signed-out visitor to `/login?next=` (0046); for server actions `actingMember()`, which also extends the session (0030, 0055); `signIn(credentials, headers)` behind `/login`; `safeNext(next)`; collection access functions `adminsOnly`, `membersOnly`, `publicRead`; `canDeleteRoom(member, room)`.
 Hides: Payload auth calls, roles (0004), the users-collection `create` trap, lockout settings, session refresh.
 
 ### 8. Library (Payload collections + hooks) — `src/collections/library/`
