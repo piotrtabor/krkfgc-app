@@ -19,7 +19,7 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 - Test hostname decided 2026-12-10: `test.krkfgc.pl` (0045). We own `krkfgc.pl`; the user adds the `A` record before the first deploy.
 - Issues 01–15 written 2026-12-10 in `docs/issues/`. Order (0049): 01 local tracer bullet with a dev member, 02 sign-in, 03 deploy to `test.krkfgc.pl`, then features, ops, load test (14) and launch (15). A script check confirmed every PRD ID appears in some issue's `Covers:` line.
 - Issues approved by the user 2026-12-10. **Issue 01 built** on branch `issue-01-scoreboard-locally`: all acceptance checks pass locally (35 unit/integration tests, the Playwright test, restart survival). CI green on GitHub; 01 marked `done`. Not merged to `main` yet: waiting for the user.
-- **Now (stopped 2026-12-10): the user is reviewing PR #1** (https://github.com/piotrtabor/krkfgc-app/pull/1) file by file, to learn. The suggested reading order is the PR's first comment. Groups 1–3 are done (rules, data shape, writing), and in group 4 `snapshot.ts` and `broadcast.ts` are done. **Resume at `src/app/(overlay-app)/r/[slug]/feed/route.ts`**, then the browser group (`realtime/client.ts`, `overlays/`, the pages), then tests and CI.
+- **Now (2026-12-12): the user is reviewing PR #1** (https://github.com/piotrtabor/krkfgc-app/pull/1) file by file, to learn. The suggested reading order is the PR's first comment. Groups 1–4 and the browser group (`realtime/client.ts`, `overlays/`, the pages) are done, and in the tests group `tests/int/helpers.ts` and `vitest.setup.ts` are done. **Resume at `tests/int/rooms.int.spec.ts`**, then `feed-order.int.spec.ts`, `database.int.spec.ts`, the e2e tests and `.github/workflows/ci.yml`.
 - Changes made during the review, all on the PR branch and green in CI:
   - American spelling everywhere, enforced by cspell in `pnpm lint` (0051).
   - Roadmap comments trimmed; comments explain why (rule in AGENTS.md).
@@ -27,6 +27,9 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
   - Three command tests added (same-slug race, unknown theme, unsigned save).
   - Per-room broadcast queue fixes out-of-order snapshots (`tests/int/feed-order.int.spec.ts`).
   - Database pool timeouts (0053).
+  - 2026-12-12: the overlay canvas is scaled by a `<head>` script before the first paint, not by a layout effect (720p OBS showed a cropped overlay until React loaded). `useRoomFeed` keeps its `useEffect`: switch to `useSyncExternalStore` only if two components read one feed.
+  - 2026-12-12: long player names shrink to fit the visible 340px of the box, down to 16px, then end in an ellipsis; sized from an Arial width table (`src/overlays/fitText.ts`) that issue 12 replaces with DINish's.
+  - 2026-12-12: the rooms list sorts newest first; `vitest.setup.ts` throws without `TEST_DATABASE_URL`. Deferred: rooms list pagination, search, sorting, and an "unused for 3 months" label. Issue 05 got a check for the cleared-score `NaN` warnings.
 - After the review: the user decides on merging PR #1. Never merge without their explicit go-ahead. **Then:** issue 02 (members and sign-in).
 - M7 (redirect to `/login` and back) and D11 (dropdowns follow remote updates) and O10 (an overlay for a not-yet-created room waits silently, then starts working) confirmed 2026-12-10 (0046, 0047, 0048).
 
