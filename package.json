@@ -15,7 +15,7 @@
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint . && pnpm spell",
     "spell": "cspell --no-progress --show-suggestions .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "pnpm run test:int && pnpm run test:e2e",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts"
