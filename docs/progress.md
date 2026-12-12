@@ -10,9 +10,9 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 4. Domain modeling | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary | `GLOSSARY.md`, `docs/adr/` |
 | 5. Prototype | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered) | branch `prototype/obs-sse`; result in ADR 0015 |
 | 6. Codebase design | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040) | `docs/module-map.md` |
-| 7. PRD + issues | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01 and 02 merged; 16 built, in review | `docs/PRD.md`, `docs/issues/` (0041, 0049) |
+| 7. PRD + issues | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02 and 16 merged; 03 next | `docs/PRD.md`, `docs/issues/` (0041, 0049) |
 
-## Where we stopped (2026-12-12): PR #2 merged; issue 16 built
+## Where we stopped (2026-12-13): issues 01, 02 and 16 merged; 03 next
 
 PR #1 (issue 01) and PR #2 (issue 02, members and sign-in) are merged into `main`. The file-by-file review of PR #2 is recorded in issue 02's `## Decisions` and ADR 0058. In short, the review changed these things:
 - At least one admin always remains: one `afterOperation` hook, so bulk actions roll back as a whole. The race of two admins acting at the same moment is accepted; the recovery `psql` command is in the ADR (0058). Research: `docs/research/payload-users-and-roles.md`.
@@ -23,7 +23,9 @@ PR #1 (issue 01) and PR #2 (issue 02, members and sign-in) are merged into `main
 
 **Issue 16 (members' pages look and feel)** is in PR #3 (https://github.com/piotrtabor/krkfgc-app/pull/3, CI green), branch `issue-16-members-pages-look`. Built short, as the user asked: shadcn's current defaults (`init -d`, `next-themes` following the system theme), one shared shell, separate root layouts for members' pages and overlays (0059). After the user's first look (2026-12-13): the rooms list is a table with icon actions (Dashboard primary, Preview overlay outline), New room is a "+" that opens a dialog, Sign out is an icon, and `/rooms?q=` searches by name or slug. Sorting, pagination and the theme switch are deferred. The user checked dark and light; light didn't show at first because the old app had left a `theme` key in `localhost:3000`'s localStorage.
 
-**Next:** the user decides whether PR #3 needs a file-by-file review, then whether to merge. Never merge without their go-ahead. Then issue 03 (deploy); before the first deploy the user adds the `A` record for `test.krkfgc.pl`.
+PR #3 was merged 2026-12-13 after the user's check in the browser. Then issues were tidied: issue 04 trimmed to what 16 didn't build, and the Discord redirect (P6) moved from 13 to 15. Rough sizes of the remaining issues: 03 M, 04 S–M, 05 L, 06 M, 07 L, 08 M–L, 09 M, 10 L, 11 S–M, 12 M, 13 S–M, 14 M, 15 S.
+
+**Next:** issue 03 (deploy), best in a fresh session. Before the first deploy the user adds the `A` record for `test.krkfgc.pl`.
 
 ## Earlier: step 7 notes (2026-12-07 to 2026-12-12)
 - `docs/PRD.md` is drafted with requirement IDs (M, R, C, T, L, D, O, F, P) and release criteria (X1–X6). Its "Open questions" section records each answer.

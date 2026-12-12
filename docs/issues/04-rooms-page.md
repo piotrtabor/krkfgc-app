@@ -6,11 +6,13 @@ Depends on: 02
 
 The real `/rooms` page, where a member sets up a station.
 
+**Already built in issue 16:** the rooms table (name, slug, newest first), search, the Dashboard and Preview overlay icon buttons, and the "+" dialog that creates a room from a name and slug. Build on those; don't rebuild them.
+
 ## What to build
 
-- The list: every room with its name, slug, creator and theme name (0029), newest first.
-- Per room: links to the dashboard and customization, both overlay URLs with a copy button, and the OBS hint (a browser source sized to the room's resolution).
-- Create a room: name, slug and starting theme (default bijatyki). Slug rules as in 01 (0006).
+- Table columns for each room's creator and theme name (0029).
+- Per room: both overlay URLs with a copy button, and the OBS hint (a browser source sized to the room's resolution). The customization link comes with its page in issue 10.
+- The create dialog gets a starting theme (default bijatyki).
 - Rename a room (`renameRoom`); the slug never changes (0005, 0006).
 - Delete a room (`deleteRoom`), only for its creator or an admin (`canDeleteRoom`, 0005).
 - Any member opens any room's dashboard and customization (0005).
