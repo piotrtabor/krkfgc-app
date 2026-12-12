@@ -5,7 +5,7 @@ Each item has a one-line reason and the ADR that records it.
 | Feature | Why deferred | ADR |
 | --- | --- | --- |
 | Music player (hosted, in-browser) | Today's Beefweb integration needs setup on every station, which v1 exists to remove. | 0003 |
-| Discord login | Payload has no official OAuth/Discord plugin; admin-created accounts are enough for about 10 members. | 0004 |
+| Discord login (low priority) | Payload has no official OAuth/Discord plugin; admin-created accounts are enough for about 10 members. If revisited, consider a Better Auth plugin for Payload (community-made, several competing, all beta in 2026-12), but check its version support for our Payload, Next.js and Better Auth first: that risk ruled it out in 2026-12. | 0004 |
 | Email (invites, password reset) | Another provider and secret to run for a small member list. | 0004 |
 | Rejecting saves based on stale state | Collisions are rare; a "someone else changed this" indicator is enough for now. | 0009 |
 | Event entity | Nothing in v1 needs it; rooms must not depend on it. | 0011 |
