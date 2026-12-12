@@ -2,8 +2,8 @@ import { expect, it } from 'vitest'
 
 import { getPayloadClient } from '@/lib/payload'
 
-// The parts of node-postgres's Pool these tests use. `pg` comes in through
-// Payload's Postgres adapter and isn't a direct dependency.
+// The parts of node-postgres's Pool these tests use: Payload's pool is typed
+// loosely, so the tests name what they read.
 type Query = (sql: string) => Promise<{ rows: Record<string, unknown>[] }>
 type Pool = {
   query: Query
