@@ -59,7 +59,8 @@ Each ADR appears once, under its main topic.
 - [0016](0016-caddy-and-in-app-limits.md) Caddy in front; abuse limits live in the app
 - [0031](0031-public-and-member-feeds.md) Overlays and dashboards use separate feeds
 - [0036](0036-full-snapshots-with-structural-sharing.md) Feeds send full snapshots; the client keeps unchanged parts and memoizes sections
-- [0040](0040-overlay-app-routes-and-feeds.md) The overlay app has its own route group; feeds live under the room's URL
+- [0040](0040-overlay-app-routes-and-feeds.md) The overlay app has its own route group; feeds live under the room's URL (narrowed by 0059)
+- [0059](0059-members-pages-own-root-layout.md) Members' pages and overlays have separate root layouts
 - [0048](0048-unknown-slug-waits-for-the-room.md) An overlay for an unknown slug waits silently for the room
 
 ### Overlays and language

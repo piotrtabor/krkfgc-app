@@ -1,0 +1,7 @@
+/* Overlay pages need a transparent page, so the body has no background
+   here (0018). Members' pages have their own root layout and CSS (0059). */
+html,
+body {
+  margin: 0;
+  padding: 0;
+}

@@ -10,9 +10,9 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 4. Domain modeling | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary | `GLOSSARY.md`, `docs/adr/` |
 | 5. Prototype | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered) | branch `prototype/obs-sse`; result in ADR 0015 |
 | 6. Codebase design | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040) | `docs/module-map.md` |
-| 7. PRD + issues | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01 and 02 merged; 16 next | `docs/PRD.md`, `docs/issues/` (0041, 0049) |
+| 7. PRD + issues | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01 and 02 merged; 16 built, in review | `docs/PRD.md`, `docs/issues/` (0041, 0049) |
 
-## Where we stopped (2026-12-12): PR #2 merged; issue 16 next
+## Where we stopped (2026-12-12): PR #2 merged; issue 16 built
 
 PR #1 (issue 01) and PR #2 (issue 02, members and sign-in) are merged into `main`. The file-by-file review of PR #2 is recorded in issue 02's `## Decisions` and ADR 0058. In short, the review changed these things:
 - At least one admin always remains: one `afterOperation` hook, so bulk actions roll back as a whole. The race of two admins acting at the same moment is accepted; the recovery `psql` command is in the ADR (0058). Research: `docs/research/payload-users-and-roles.md`.
@@ -21,7 +21,9 @@ PR #1 (issue 01) and PR #2 (issue 02, members and sign-in) are merged into `main
 - Issue 03 got two checks: only Caddy's ports answer from outside, and the session cookie shows `Secure`.
 - Discord login is low priority in `docs/deferred.md`. A Better Auth plugin was ruled out for now because of version risk.
 
-**Now:** issue 16 (members' pages look and feel) on branch `issue-16-members-pages-look`. The user wants it short and sweet; scope it with them before building. Issue 03 (deploy) follows. Before the first deploy, the user adds the `A` record for `test.krkfgc.pl`.
+**Issue 16 (members' pages look and feel)** is built on branch `issue-16-members-pages-look`, short as the user asked: shadcn's current defaults (`init -d`, `next-themes`, system theme), only Button, Card, Input and Label, one shared shell (logo, title, sign-out, footer links), separate root layouts for members' pages and overlays (0059). The theme switch is deferred. All tests pass (116 unit/integration, 16 Playwright).
+
+**Next:** the user reviews the PR (file by file if they want). Never merge without their go-ahead. Then issue 03 (deploy); before the first deploy the user adds the `A` record for `test.krkfgc.pl`.
 
 ## Earlier: step 7 notes (2026-12-07 to 2026-12-12)
 - `docs/PRD.md` is drafted with requirement IDs (M, R, C, T, L, D, O, F, P) and release criteria (X1–X6). Its "Open questions" section records each answer.

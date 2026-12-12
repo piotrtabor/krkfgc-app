@@ -86,7 +86,7 @@ Interface: `useRoomDraft(tab, feed) → { draft, edit, save, undo, reset, swapNa
 Hides: the draft that incoming updates never overwrite (0009), the toast/highlight trigger, mapping command errors (rate-limited, invalid), and keeping the draft through an expired session with the sign-in dialog (0030). A pure reducer underneath carries the rules and the tests.
 
 ### Thin parts (no rules of their own)
-- **Pages and routes** — `src/app/`: `(overlay-app)` group with its own root layout: `/r/[slug]/scoreboard`, `/r/[slug]/break`, `/r/[slug]/dashboard`, `/r/[slug]/feed` (overlay), `/r/[slug]/dashboard/feed` (dashboard), `/rooms`, `/rooms/[slug]/customize`, `/login`. `(payload)` group: `/admin`, `/api`. `/api/health`. `/` redirects to Discord (0020, 0032).
+- **Pages and routes** — `src/app/`: `(overlays)` group with its own root layout: `/r/[slug]/scoreboard`, `/r/[slug]/break`, `/r/[slug]/feed` (overlay). `(members)` group with its own root layout, Tailwind and shadcn (0059): `/r/[slug]/dashboard`, `/r/[slug]/dashboard/feed` (dashboard), `/rooms`, `/rooms/[slug]/customize`, `/login`. `(payload)` group: `/admin`, `/api`. `/api/health`. `/` redirects to Discord (0020, 0032).
 - **Rooms collection** — `src/collections/Rooms.ts`: slug, name, createdBy, resolution, theme copy, room-only settings, scoreboard and break live state, last saved by/at per tab. Access: read by members only; writes only through Room commands (`overrideAccess` inside them).
 - **Themes collection** — `src/collections/Themes.ts`: validated by Theme; seeded themes can't be deleted.
 - **Upload headers** — the `CSP: sandbox` and `nosniff` headers on every upload file response (0021).
