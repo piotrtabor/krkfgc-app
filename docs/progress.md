@@ -31,7 +31,9 @@ Choices made while the user was away, not yet discussed (raise them in the revie
 
 **Review of PR #2 in progress.** Order: (1) `Users.ts` + `roles.ts`, (2) `src/limits/*`, (3) `src/access/*`, (4) `/login` UI and rooms and dashboard changes, (5) seed and tests, (6) docs. Group 1 done 2026-12-12: the user confirmed the two choices about members' own accounts and display-name titles (the first two bullets above). Research in `docs/research/payload-users-and-roles.md` found that we match Payload's usual pattern, but Payload has no built-in guard for the last admin, so we added the "at least one admin remains" guard (0058, commit c29edbf, CI green).
 
-**Next:** group 2 (`src/limits/*`). Never merge without the user's go-ahead. Then issue 03 or 16.
+Groups 2 and 3 done: issue 03 got checks that only Caddy is reachable and that the session cookie is `Secure`; the cookie is now always `Secure` and copies every flag from Payload's own (CI green). Discord login is marked low priority in `docs/deferred.md` (Better Auth plugin: version risk).
+
+**Next:** group 4 (`/login` UI, rooms and dashboard changes). Never merge without the user's go-ahead. Then issue 03 or 16.
 
 ## Earlier: step 7 notes (2026-12-07 to 2026-12-12)
 - `docs/PRD.md` is drafted with requirement IDs (M, R, C, T, L, D, O, F, P) and release criteria (X1–X6). Its "Open questions" section records each answer.
