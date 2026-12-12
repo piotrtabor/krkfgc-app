@@ -29,3 +29,27 @@ test('the rooms list shows the newest room first', async ({ page }) => {
   await newest.getByRole('link', { name: 'Dashboard' }).click()
   await expect(page).toHaveURL(`/r/e2e-newer-${stamp}/dashboard`)
 })
+
+// At an event, a member finds a station's room by typing part of its name
+// or slug. The search lives in the URL, so it can be bookmarked.
+test('searching the rooms list by name or slug', async ({ page }) => {
+  const stamp = Date.now().toString(36)
+  await createRoom(page, `Stacja ${stamp}`, `stacja-${stamp}`)
+  await createRoom(page, `Finals ${stamp}`, `finals-${stamp}`)
+
+  await page.goto('/rooms')
+  await page.getByRole('searchbox', { name: 'Search rooms' }).fill(`stacja-${stamp}`)
+  await page.getByRole('searchbox', { name: 'Search rooms' }).press('Enter')
+  await expect(page).toHaveURL(`/rooms?q=stacja-${stamp}`)
+  // The header row plus one room.
+  await expect(page.getByRole('row')).toHaveCount(2)
+  await expect(page.getByRole('row').nth(1)).toContainText(`stacja-${stamp}`)
+
+  // By name, in any case.
+  await page.goto(`/rooms?q=FINALS ${stamp}`)
+  await expect(page.getByRole('row')).toHaveCount(2)
+  await expect(page.getByRole('row').nth(1)).toContainText(`finals-${stamp}`)
+
+  await page.goto(`/rooms?q=nothing-${stamp}`)
+  await expect(page.getByText('No rooms match')).toBeVisible()
+})

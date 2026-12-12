@@ -3,6 +3,7 @@ import Link from 'next/link'
 
 import { memberOrLogin } from '@/access/session'
 import { buttonVariants } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import {
   Table,
   TableBody,
@@ -18,11 +19,19 @@ import { NewRoomDialog } from './NewRoomDialog'
 
 export const dynamic = 'force-dynamic'
 
-export default async function RoomsPage() {
+export default async function RoomsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string | string[] }>
+}) {
   const member = await memberOrLogin('/rooms')
+  const { q: raw } = await searchParams
+  const q = (typeof raw === 'string' ? raw : '').trim().slice(0, 100)
   const payload = await getPayloadClient()
   const { docs: rooms } = await payload.find({
     collection: 'rooms',
+    // `like` ignores case and matches every word anywhere in the field.
+    where: q ? { or: [{ name: { like: q } }, { slug: { like: q } }] } : undefined,
     sort: '-createdAt', // newest first: the room just set up is on top
     depth: 0,
     limit: 200,
@@ -31,6 +40,17 @@ export default async function RoomsPage() {
 
   return (
     <MembersShell title="Rooms" member={member} actions={<NewRoomDialog />}>
+      {/* A plain GET form: the search lives in the URL and needs no JavaScript. */}
+      <form method="get" action="/rooms" role="search">
+        <Input
+          type="search"
+          name="q"
+          defaultValue={q}
+          placeholder="Search by name or slug"
+          aria-label="Search rooms"
+        />
+      </form>
+      {q && rooms.length === 0 && <p className="text-muted-foreground">No rooms match “{q}”.</p>}
       <Table>
         <TableHeader>
           <TableRow>
