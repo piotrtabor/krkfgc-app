@@ -7,6 +7,9 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  // Testing on a phone in development goes through an HTTPS tunnel,
+  // because the session cookie is always Secure (AGENTS.md).
+  allowedDevOrigins: ['*.trycloudflare.com'],
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],

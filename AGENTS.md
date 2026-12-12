@@ -26,6 +26,10 @@ Payload 3 inside Next.js, on Postgres. Hosted stream overlays for KRK FGC events
 3. `pnpm seed`, then `pnpm dev`. On an empty database, `http://localhost:3000/admin` asks for the first account, which becomes the admin (0056). Then open `http://localhost:3000/rooms`.
 4. For `pnpm test:e2e`, set `E2E_MEMBER_EMAIL` and `E2E_MEMBER_PASSWORD` in `.env` and run `pnpm seed` again: it creates that member, and Playwright signs in as it.
 
+## Testing on a phone
+
+The session cookie is always `Secure`, so a phone can't sign in over `http://<lan-ip>:3000`. Use an HTTPS tunnel instead: `cloudflared tunnel --url http://localhost:3000` (install with `winget install Cloudflare.cloudflared`), then open the printed `https://….trycloudflare.com` address on the phone. OBS keeps using `localhost`. `allowedDevOrigins` in `next.config.ts` lets the tunnel reach the dev server. Chrome may warn about a password used on a deceptive site: it distrusts `trycloudflare.com` addresses, so give dev accounts a password used nowhere else.
+
 ## Tests
 
 - Unit tests sit next to their module (`*.test.ts`). Integration tests (`tests/int`) run against the real `krkfgc_test` database. No mocking Payload (0039). Each test makes its own rooms with unique slugs.
