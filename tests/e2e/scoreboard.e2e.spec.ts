@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { SIGNED_OUT } from './member'
+import { createRoom, SIGNED_OUT } from './member'
 
 // The tracer bullet (0039): a save on the dashboard appears on the
 // scoreboard overlay, live, without reloading the overlay.
@@ -8,10 +8,7 @@ test('a dashboard save appears on the scoreboard overlay', async ({ browser }) =
   const slug = `e2e-${Date.now().toString(36)}`
 
   const dashboard = await browser.newPage()
-  await dashboard.goto('/rooms')
-  await dashboard.getByLabel('Name').fill('E2E room')
-  await dashboard.getByLabel(/^Slug/).fill(slug)
-  await dashboard.getByRole('button', { name: 'Create room' }).click()
+  await createRoom(dashboard, 'E2E room', slug)
   await expect(dashboard).toHaveURL(`/r/${slug}/dashboard`)
 
   // Signed out, like OBS: overlays are public (0002).

@@ -1,5 +1,7 @@
 import { type BrowserContext, expect, test } from '@playwright/test'
 
+import { createRoom } from './member'
+
 async function sessionExpires(context: BrowserContext) {
   const cookie = (await context.cookies()).find((c) => c.name === 'payload-token')
   return cookie?.expires ?? 0
@@ -8,10 +10,7 @@ async function sessionExpires(context: BrowserContext) {
 // Saves keep a busy member signed in; page loads only check (0055).
 test('a save extends the session cookie by another 3 days', async ({ page, context }) => {
   const slug = `e2e-session-${Date.now().toString(36)}`
-  await page.goto('/rooms')
-  await page.getByLabel('Name').fill('E2E session room')
-  await page.getByLabel(/^Slug/).fill(slug)
-  await page.getByRole('button', { name: 'Create room' }).click()
+  await createRoom(page, 'E2E session room', slug)
   await expect(page).toHaveURL(`/r/${slug}/dashboard`)
 
   const before = await sessionExpires(context)

@@ -30,6 +30,12 @@ for (const width of [375, 1280]) {
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
       )
       expect(overflows, `${path} scrolls sideways`).toBe(false)
+      if (path === '/rooms') {
+        // The table scrolls inside its own box, so check the row's actions directly.
+        const firstRoom = page.getByRole('row').nth(1)
+        await expect(firstRoom.getByRole('link', { name: 'Dashboard' })).toBeInViewport()
+        await expect(firstRoom.getByRole('link', { name: 'Preview overlay' })).toBeInViewport()
+      }
     }
   })
 }

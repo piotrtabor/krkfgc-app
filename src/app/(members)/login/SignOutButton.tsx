@@ -1,14 +1,15 @@
+import { LogOut } from 'lucide-react'
+
 import { Button } from '@/components/ui/button'
 
 import { signOutAction } from './actions'
 
-/** "Signed in as …" with a sign-out button that looks like a link. */
-export function SignOutButton({ displayName }: { displayName: string }) {
+/** A form that POSTs, never a link: Next.js prefetches links (issue 02). */
+export function SignOutButton() {
   return (
-    <form action={signOutAction} className="ml-auto flex items-center gap-1 text-sm">
-      <span className="text-muted-foreground">Signed in as {displayName}</span>
-      <Button type="submit" variant="link" size="sm">
-        Sign out
+    <form action={signOutAction}>
+      <Button type="submit" variant="outline" size="icon" aria-label="Sign out" title="Sign out">
+        <LogOut />
       </Button>
     </form>
   )

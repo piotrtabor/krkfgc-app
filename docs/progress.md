@@ -21,7 +21,7 @@ PR #1 (issue 01) and PR #2 (issue 02, members and sign-in) are merged into `main
 - Issue 03 got two checks: only Caddy's ports answer from outside, and the session cookie shows `Secure`.
 - Discord login is low priority in `docs/deferred.md`. A Better Auth plugin was ruled out for now because of version risk.
 
-**Issue 16 (members' pages look and feel)** is built on branch `issue-16-members-pages-look`, short as the user asked: shadcn's current defaults (`init -d`, `next-themes`, system theme), only Button, Card, Input and Label, one shared shell (logo, title, sign-out, footer links), separate root layouts for members' pages and overlays (0059). The theme switch is deferred. All tests pass (116 unit/integration, 16 Playwright).
+**Issue 16 (members' pages look and feel)** is built (PR #3, CI green) on branch `issue-16-members-pages-look`, short as the user asked: shadcn's current defaults (`init -d`, `next-themes`, system theme), only the components pages use, one shared shell (logo, title, sign-out, footer links), separate root layouts for members' pages and overlays (0059). The theme switch is deferred. All tests pass (116 unit/integration, 16 Playwright).
 
 **Next:** the user reviews the PR (file by file if they want). Never merge without their go-ahead. Then issue 03 (deploy); before the first deploy the user adds the `A` record for `test.krkfgc.pl`.
 

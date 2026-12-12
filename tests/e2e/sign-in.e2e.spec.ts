@@ -1,18 +1,18 @@
 import { expect, test } from '@playwright/test'
 
-import { MEMBER_SESSION, SIGNED_OUT, memberCredentials, signIn } from './member'
+import { createRoom, MEMBER_SESSION, memberCredentials, SIGNED_OUT, signIn } from './member'
 
 test.use({ storageState: SIGNED_OUT })
 
 // A bookmarked dashboard works in one step: sign in, and you're back (0046).
-test('a signed-out visitor to a dashboard signs in and lands back on it', async ({ browser, page }) => {
+test('a signed-out visitor to a dashboard signs in and lands back on it', async ({
+  browser,
+  page,
+}) => {
   const slug = `e2e-login-${Date.now().toString(36)}`
   const member = await browser.newContext({ storageState: MEMBER_SESSION })
   const setup = await member.newPage()
-  await setup.goto('/rooms')
-  await setup.getByLabel('Name').fill('E2E login room')
-  await setup.getByLabel(/^Slug/).fill(slug)
-  await setup.getByRole('button', { name: 'Create room' }).click()
+  await createRoom(setup, 'E2E login room', slug)
   await expect(setup).toHaveURL(`/r/${slug}/dashboard`)
   await member.close()
 

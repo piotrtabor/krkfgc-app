@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { createRoom } from './member'
+
 // OBS paints the server HTML before React loads. If the canvas were scaled
 // only by React, a 720p source would first show the overlay at 1920×1080,
 // cropped, on stream (0018).
@@ -7,10 +9,7 @@ test('the overlay canvas is scaled before React loads', async ({ browser }) => {
   const slug = `e2e-canvas-${Date.now().toString(36)}`
 
   const dashboard = await browser.newPage()
-  await dashboard.goto('/rooms')
-  await dashboard.getByLabel('Name').fill('E2E canvas room')
-  await dashboard.getByLabel(/^Slug/).fill(slug)
-  await dashboard.getByRole('button', { name: 'Create room' }).click()
+  await createRoom(dashboard, 'E2E canvas room', slug)
   await expect(dashboard).toHaveURL(`/r/${slug}/dashboard`)
 
   const overlay = await browser.newPage({ viewport: { width: 1280, height: 720 } })
@@ -38,10 +37,7 @@ test('the overlay canvas is scaled after a client-side navigation, without hydra
     if (message.type() === 'error') errors.push(message.text())
   })
 
-  await page.goto('/rooms')
-  await page.getByLabel('Name').fill('E2E canvas nav room')
-  await page.getByLabel(/^Slug/).fill(slug)
-  await page.getByRole('button', { name: 'Create room' }).click()
+  await createRoom(page, 'E2E canvas nav room', slug)
   await expect(page).toHaveURL(`/r/${slug}/dashboard`)
 
   // The dashboard's overlay link navigates without a full page load.

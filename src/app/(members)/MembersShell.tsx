@@ -12,15 +12,18 @@ import { SignOutButton } from './login/SignOutButton'
 
 /**
  * The frame of every members' page: the logo and title, the page in one
- * card (edge to edge on a phone), and the KRK FGC links (U2).
+ * card (edge to edge on a phone), and the KRK FGC links (U2). `actions` are
+ * the page's own buttons, next to sign-out.
  */
 export function MembersShell({
   title,
   member,
+  actions,
   children,
 }: {
   title: string
   member?: Actor
+  actions?: ReactNode
   children: ReactNode
 }) {
   return (
@@ -29,7 +32,15 @@ export function MembersShell({
         <header className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-secondary p-4">
           <Image src={bijatykiLogo} alt="Bijatyki w Krakowie" className="h-auto w-16" priority />
           <h1 className="text-2xl font-semibold">{title}</h1>
-          {member && <SignOutButton displayName={member.displayName} />}
+          {member && (
+            <div className="ml-auto flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">
+                Signed in as {member.displayName}
+              </span>
+              {actions}
+              <SignOutButton />
+            </div>
+          )}
         </header>
         <main className="flex flex-col gap-6 p-4">{children}</main>
         <footer className="flex flex-wrap gap-2 bg-secondary p-2">

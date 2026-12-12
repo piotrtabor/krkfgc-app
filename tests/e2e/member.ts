@@ -11,7 +11,9 @@ export function memberCredentials() {
   const email = process.env.E2E_MEMBER_EMAIL
   const password = process.env.E2E_MEMBER_PASSWORD
   if (!email || !password) {
-    throw new Error('Set E2E_MEMBER_EMAIL and E2E_MEMBER_PASSWORD (see .env.example), then pnpm seed')
+    throw new Error(
+      'Set E2E_MEMBER_EMAIL and E2E_MEMBER_PASSWORD (see .env.example), then pnpm seed',
+    )
   }
   return { email, password }
 }
@@ -21,4 +23,14 @@ export async function signIn(page: Page, password = memberCredentials().password
   await page.getByLabel('Email').fill(memberCredentials().email)
   await page.getByLabel('Password').fill(password)
   await page.getByRole('button', { name: 'Sign in' }).click()
+}
+
+/** Creates a room from /rooms through the "New room" dialog. */
+export async function createRoom(page: Page, name: string, slug: string) {
+  await page.goto('/rooms')
+  await page.getByRole('button', { name: 'New room' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Name').fill(name)
+  await dialog.getByLabel(/^Slug/).fill(slug)
+  await dialog.getByRole('button', { name: 'Create room' }).click()
 }

@@ -1,10 +1,20 @@
+import { ScanEye, Settings } from 'lucide-react'
 import Link from 'next/link'
 
 import { memberOrLogin } from '@/access/session'
+import { buttonVariants } from '@/components/ui/button'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import { getPayloadClient } from '@/lib/payload'
 
 import { MembersShell } from '../MembersShell'
-import { CreateRoomForm } from './CreateRoomForm'
+import { NewRoomDialog } from './NewRoomDialog'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,27 +30,52 @@ export default async function RoomsPage() {
   })
 
   return (
-    <MembersShell title="Rooms" member={member}>
-      <ul className="divide-y">
-        {rooms.map((room) => (
-          <li key={room.id} className="flex flex-wrap items-baseline gap-x-3 py-2">
-            <span className="font-medium">{room.name}</span>
-            <code className="text-muted-foreground">{room.slug}</code>
-            <span className="flex gap-3">
-              <Link className="underline" href={`/r/${room.slug}/dashboard`}>
-                dashboard
-              </Link>
-              <Link className="underline" href={`/r/${room.slug}/scoreboard`}>
-                scoreboard overlay
-              </Link>
-            </span>
-          </li>
-        ))}
-      </ul>
-      <section className="grid gap-4">
-        <h2 className="text-lg font-semibold">New room</h2>
-        <CreateRoomForm />
-      </section>
+    <MembersShell title="Rooms" member={member} actions={<NewRoomDialog />}>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Name</TableHead>
+            <TableHead className="hidden sm:table-cell">Slug</TableHead>
+            <TableHead className="text-right">
+              <span className="sr-only">Actions</span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rooms.map((room) => (
+            <TableRow key={room.id}>
+              {/* On a phone the slug moves under the name, so the actions stay in view. */}
+              <TableCell className="whitespace-normal">
+                <div className="font-medium">{room.name}</div>
+                <code className="text-xs text-muted-foreground sm:hidden">{room.slug}</code>
+              </TableCell>
+              <TableCell className="hidden text-muted-foreground sm:table-cell">
+                <code>{room.slug}</code>
+              </TableCell>
+              <TableCell>
+                <div className="flex justify-end gap-2">
+                  <Link
+                    href={`/r/${room.slug}/dashboard`}
+                    className={buttonVariants({ size: 'icon' })}
+                    aria-label="Dashboard"
+                    title="Dashboard"
+                  >
+                    <Settings />
+                  </Link>
+                  <Link
+                    href={`/r/${room.slug}/scoreboard`}
+                    className={buttonVariants({ variant: 'outline', size: 'icon' })}
+                    aria-label="Preview overlay"
+                    title="Preview overlay"
+                  >
+                    <ScanEye />
+                  </Link>
+                </div>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </MembersShell>
   )
 }
