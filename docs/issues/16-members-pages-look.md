@@ -22,15 +22,18 @@ The members' pages (`/login`, `/rooms`, the dashboard, later customization) look
 - `Socials.tsx`: the footer band, link buttons for `krkfgc.pl` (Discord logo) and `lll@krkfgc.pl` (mail icon).
 - The dashboard uses Tabs ("Game Score", "Break").
 
-## Open questions (answer before building)
+## Decisions
 
-- Light or dark? The old app is light (slate); today's members' pages are dark.
-- Header logo: the Bijatyki logo from the old app, or another KRK FGC logo?
-- Font on members' pages: the system font, or DINish like the overlays (0044)?
+Answered by the user 2026-12-12.
+
+- **Dark by default.** The app is being refreshed, so the whole feel is too. Nice to have: a theme switch (light/dark). On a first visit the page follows the system's preferred theme (`prefers-color-scheme`); with no preference it is dark. A member's own choice overrides both.
+- **The Bijatyki logo stays** in the header: it is part of KRK FGC's visual identity. Copy it from `../overlay/src/assets/bijatyki.png`.
+- **DINish on members' pages too**, like the overlays (0044). Issue 12 brings the font; until then members' pages use the system font, and issue 12 switches them.
 
 ## Acceptance checks
 
 - [ ] `/login`, `/rooms` and the dashboard use the shared layout, with the footer links to `https://krkfgc.pl` and `mailto:lll@krkfgc.pl`.
 - [ ] The pages are usable at 375 px wide and at 1280 px wide (checked in Playwright at both sizes).
+- [ ] With no system preference the pages are dark; with a light system preference they are light (Playwright's `colorScheme`). If the theme switch is built: a member's choice survives a reload.
 - [ ] An overlay page loads no Tailwind or shadcn CSS, and its background stays transparent.
 - [ ] The existing e2e tests pass unchanged, apart from selectors the new markup needs.

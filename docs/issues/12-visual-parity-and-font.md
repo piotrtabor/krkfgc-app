@@ -9,6 +9,7 @@ The overlays look like today's, on every device.
 ## What to build
 
 - DINish (OFL), self-hosted, tuned in width and weight to match Bahnschrift. No Windows font is shipped (0044, `docs/research/bahnschrift-fallback.md`).
+- Members' pages switch to DINish too, once it works here (issue 16 decided it; they use the system font until then).
 - Replace the character-width table that shrinks long player names to fit (built for the temporary Arial in issue 01) with DINish's widths, at the tuned width and weight. Otherwise long names are sized for the wrong font.
 - Fix any layout, color, position or animation differences found in the check below, except the fixed bugs and the removed music widget (0019).
 

@@ -1,6 +1,6 @@
 # 02 Members and sign-in
 
-Status: todo
+Status: done
 Covers: M1, M2, M3, M4, M5, M6, M7
 Depends on: 01
 
@@ -18,12 +18,12 @@ Only members can change a room. This replaces 01's `devMember()` with the real s
 
 ## Acceptance checks
 
-- [ ] A signed-out visitor to `/r/{slug}/dashboard` lands on `/login`, signs in, and is back on that dashboard.
-- [ ] `/login?next=https://example.com` lands on `/rooms` after login.
-- [ ] A member who isn't an admin can't see or create members in `/admin`; an admin can.
-- [ ] The 11th failed login within the window is refused.
-- [ ] The overlay pages and the overlay feed still work without signing in (0002).
-- [ ] Integration tests: a save without a member returns `unauthenticated`; a member can't create users through `/api`.
+- [x] A signed-out visitor to `/r/{slug}/dashboard` lands on `/login`, signs in, and is back on that dashboard.
+- [x] `/login?next=https://example.com` lands on `/rooms` after login.
+- [x] A member who isn't an admin can't see or create members in `/admin`; an admin can.
+- [x] The 11th failed login within the window is refused.
+- [x] The overlay pages and the overlay feed still work without signing in (0002).
+- [x] Integration tests: a save without a member returns `unauthenticated`; a member can't create users through `/api`.
 
 ## Decisions
 

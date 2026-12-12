@@ -82,7 +82,7 @@ One app, hosted on a VPS at `krkfgc.pl`, built on Payload 3 inside Next.js with 
 ### Members' pages look (U)
 
 - **U1** Members' pages (`/login`, `/rooms`, dashboard, customization) use shadcn/ui components with minimal Tailwind.
-- **U2** They share one layout: a header with the logo and page title, and a footer with links to `krkfgc.pl` and `lll@krkfgc.pl`.
+- **U2** They share one layout: a header with the logo and page title, and a footer with links to `krkfgc.pl` and `lll@krkfgc.pl`. Dark by default; a first visit follows the system theme (issue 16).
 - **U3** They work on a phone (from 375 px wide) and on a laptop.
 - **U4** Overlays don't load the members' pages' CSS; their page stays transparent (0018).
 
