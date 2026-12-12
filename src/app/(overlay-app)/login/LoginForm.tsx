@@ -21,7 +21,13 @@ export function LoginForm({ next }: { next: string }) {
       <input type="hidden" name="next" value={next} />
       <label>
         Email
-        <input name="email" type="email" required autoComplete="username" />
+        <input
+          name="email"
+          type="email"
+          required
+          autoComplete="username"
+          defaultValue={state?.email}
+        />
       </label>
       <label>
         Password

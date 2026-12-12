@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { MEMBER_SESSION, SIGNED_OUT, signIn } from './member'
+import { MEMBER_SESSION, SIGNED_OUT, memberCredentials, signIn } from './member'
 
 test.use({ storageState: SIGNED_OUT })
 
@@ -37,6 +37,9 @@ test('a wrong password shows an error and stays on /login', async ({ page }) => 
   // Scoped to the form: Next.js adds its own role="alert" route announcer.
   await expect(page.locator('form').getByRole('alert')).toHaveText('Wrong email or password.')
   await expect(page).toHaveURL('/login')
+  // Only the password is typed again.
+  await expect(page.getByLabel('Email')).toHaveValue(memberCredentials().email)
+  await expect(page.getByLabel('Password')).toHaveValue('')
 })
 
 // Signs in fresh: signing out the shared session would sign out every

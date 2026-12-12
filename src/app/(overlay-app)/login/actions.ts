@@ -7,7 +7,9 @@ import { sessionCookieName, signOut } from '@/access/member'
 import { safeNext } from '@/access/next'
 import { type SignInError, signIn } from '@/access/signIn'
 
-export type LoginState = { error: SignInError } | null
+// The email comes back so the form can show it again: React resets a form
+// after its action runs.
+export type LoginState = { error: SignInError; email: string } | null
 
 // A thin adapter over signIn: set the cookie, then go back where the
 // member came from (0046).
@@ -16,7 +18,7 @@ export async function loginAction(_previous: LoginState, form: FormData): Promis
     { email: form.get('email'), password: form.get('password') },
     await headers(),
   )
-  if (!result.ok) return { error: result.error }
+  if (!result.ok) return { error: result.error, email: String(form.get('email') ?? '') }
   ;(await cookies()).set(result.cookie)
   redirect(safeNext(form.get('next')))
 }
