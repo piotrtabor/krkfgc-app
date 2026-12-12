@@ -47,6 +47,22 @@ export const Users: CollectionConfig = {
         refund('login', clientIp(req.headers))
       },
     ],
+    // At least one admin remains (0058). It runs once per operation, inside
+    // its transaction, so a bulk delete or update is undone as a whole;
+    // per-document hooks would let a bulk action through.
+    afterOperation: [
+      async ({ operation, req }) => {
+        if (!['delete', 'deleteByID', 'update', 'updateByID'].includes(operation)) return
+        const { totalDocs } = await req.payload.count({
+          collection: 'users',
+          where: { role: { equals: 'admin' } },
+          req,
+        })
+        if (totalDocs === 0) {
+          throw new APIError('At least one admin must remain.', 400, null, true)
+        }
+      },
+    ],
     beforeChange: [
       async ({ operation, data, req }) => {
         if (operation !== 'create') return data

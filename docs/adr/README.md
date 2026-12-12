@@ -35,6 +35,7 @@ Each ADR appears once, under its main topic.
 - [0055](0055-saves-extend-the-session.md) Saves extend the session; page loads only check it
 - [0056](0056-single-role-field-and-first-admin-hook.md) One role field; the first account is always an admin
 - [0057](0057-login-limits-in-payload-hooks.md) Login limits: Payload's lockout plus a per-IP limit in auth hooks
+- [0058](0058-at-least-one-admin-remains.md) At least one admin remains, checked once per operation
 
 ### Rooms and live state
 - [0006](0006-readable-immutable-room-slugs.md) Rooms are addressed by a readable, immutable slug

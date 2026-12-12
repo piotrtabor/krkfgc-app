@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { Users } from '@/collections/Users'
 import { getPayloadClient } from '@/lib/payload'
 
-import { createMember, localLogin, rest, restLogin, uniqueIp } from './helpers'
+import { createMember, deleteAllUsers, localLogin, rest, restLogin, uniqueIp } from './helpers'
 
 beforeAll(async () => {
   await getPayloadClient()
@@ -13,7 +13,7 @@ describe('the first account', () => {
   it('is an admin, even when the create-first-user form asks for a member (0056)', async () => {
     const payload = await getPayloadClient()
     // The create-first-user screen only works on an empty collection.
-    await payload.delete({ collection: 'users', where: { id: { exists: true } } })
+    await deleteAllUsers()
 
     const response = await rest('POST', '/users/first-register', {
       body: {
@@ -97,6 +97,60 @@ describe('who can manage members (0004, 0056)', () => {
     const hidden = Users.admin?.hidden as (args: { user: unknown }) => boolean
     expect(hidden({ user: (await createMember()).user })).toBe(true)
     expect(hidden({ user: (await createMember({ role: 'admin' })).user })).toBe(false)
+  })
+})
+
+describe('at least one admin remains', () => {
+  /** The only admin there is, signed in. */
+  async function soleAdmin() {
+    await deleteAllUsers()
+    return createMember({ role: 'admin' })
+  }
+
+  const roleOf = async (id: number) => {
+    const payload = await getPayloadClient()
+    return (await payload.findByID({ collection: 'users', id })).role
+  }
+
+  it('the last admin cannot demote themselves', async () => {
+    const { user, token } = await soleAdmin()
+    const response = await rest('PATCH', `/users/${user.id}`, { token, body: { role: 'member' } })
+    expect(response.status).toBe(400)
+    expect(await roleOf(user.id)).toBe('admin')
+  })
+
+  it('the last admin cannot delete their own account', async () => {
+    const { user, token } = await soleAdmin()
+    const response = await rest('DELETE', `/users/${user.id}`, { token })
+    expect(response.status).toBe(400)
+    expect(await roleOf(user.id)).toBe('admin')
+  })
+
+  it('a bulk delete of every admin is undone as a whole', async () => {
+    const { user, token } = await soleAdmin()
+    const other = await createMember({ role: 'admin' })
+    await rest('DELETE', '/users?where[role][equals]=admin', { token })
+    expect(await roleOf(user.id)).toBe('admin')
+    expect(await roleOf(other.user.id)).toBe('admin')
+  })
+
+  it('the Local API cannot remove the last admin either', async () => {
+    const { user } = await soleAdmin()
+    const payload = await getPayloadClient()
+    await expect(payload.delete({ collection: 'users', id: user.id })).rejects.toThrow(
+      /At least one admin/,
+    )
+  })
+
+  it('an admin can demote another admin while one remains', async () => {
+    const { token } = await soleAdmin()
+    const other = await createMember({ role: 'admin' })
+    const response = await rest('PATCH', `/users/${other.user.id}`, {
+      token,
+      body: { role: 'member' },
+    })
+    expect(response.status).toBe(200)
+    expect(await roleOf(other.user.id)).toBe('member')
   })
 })
 

@@ -40,6 +40,15 @@ export async function createMember({ role = 'member' }: { role?: User['role'] } 
   return { user, email, password, token: token!, actor }
 }
 
+/**
+ * Empties the users collection straight in the database: Payload's own
+ * delete runs the hook that keeps one admin, so it would refuse.
+ */
+export async function deleteAllUsers() {
+  const payload = await getPayloadClient()
+  await payload.db.deleteMany({ collection: 'users', where: {} })
+}
+
 const handlers = {
   GET: REST_GET(config),
   POST: REST_POST(config),
