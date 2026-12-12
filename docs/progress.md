@@ -21,9 +21,9 @@ PR #1 (issue 01) and PR #2 (issue 02, members and sign-in) are merged into `main
 - Issue 03 got two checks: only Caddy's ports answer from outside, and the session cookie shows `Secure`.
 - Discord login is low priority in `docs/deferred.md`. A Better Auth plugin was ruled out for now because of version risk.
 
-**Issue 16 (members' pages look and feel)** is built (PR #3, CI green) on branch `issue-16-members-pages-look`, short as the user asked: shadcn's current defaults (`init -d`, `next-themes`, system theme), only the components pages use, one shared shell (logo, title, sign-out, footer links), separate root layouts for members' pages and overlays (0059). The theme switch is deferred. All tests pass (116 unit/integration, 16 Playwright).
+**Issue 16 (members' pages look and feel)** is in PR #3 (https://github.com/piotrtabor/krkfgc-app/pull/3, CI green), branch `issue-16-members-pages-look`. Built short, as the user asked: shadcn's current defaults (`init -d`, `next-themes` following the system theme), one shared shell, separate root layouts for members' pages and overlays (0059). After the user's first look (2026-12-13): the rooms list is a table with icon actions (Dashboard primary, Preview overlay outline), New room is a "+" that opens a dialog, Sign out is an icon, and `/rooms?q=` searches by name or slug. Sorting, pagination and the theme switch are deferred. The user checked dark and light; light didn't show at first because the old app had left a `theme` key in `localhost:3000`'s localStorage.
 
-**Next:** the user reviews the PR (file by file if they want). Never merge without their go-ahead. Then issue 03 (deploy); before the first deploy the user adds the `A` record for `test.krkfgc.pl`.
+**Next:** the user decides whether PR #3 needs a file-by-file review, then whether to merge. Never merge without their go-ahead. Then issue 03 (deploy); before the first deploy the user adds the `A` record for `test.krkfgc.pl`.
 
 ## Earlier: step 7 notes (2026-12-07 to 2026-12-12)
 - `docs/PRD.md` is drafted with requirement IDs (M, R, C, T, L, D, O, F, P) and release criteria (X1–X6). Its "Open questions" section records each answer.
