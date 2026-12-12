@@ -1,13 +1,84 @@
-import type { CollectionConfig } from 'payload'
+import { APIError, type CollectionConfig } from 'payload'
 
+import { adminsOnly, adminsOnlyField, adminsOrSelf, isAdmin, membersOnly } from '@/access/roles'
+import { clientIp, rateLimit, refund } from '@/limits'
+
+/** Members, who sign in to run rooms (0004). */
 export const Users: CollectionConfig = {
   slug: 'users',
   admin: {
-    useAsTitle: 'email',
+    useAsTitle: 'displayName',
+    defaultColumns: ['displayName', 'email', 'role'],
+    // Only admins manage members (0024).
+    hidden: ({ user }) => !isAdmin(user),
   },
-  auth: true,
+  auth: {
+    tokenExpiration: 3 * 24 * 60 * 60, // seconds: 3 days (0030)
+    maxLoginAttempts: 10,
+    lockTime: 10 * 60 * 1000, // milliseconds: 10 minutes (0030)
+  },
+  access: {
+    // Payload lets any signed-in account create users unless told otherwise,
+    // and has no "disable registration" switch (0004).
+    create: adminsOnly,
+    read: adminsOrSelf,
+    // Members edit their own account, for their password; the role field
+    // below keeps them from promoting themselves (0056).
+    update: adminsOrSelf,
+    delete: adminsOnly,
+    unlock: adminsOnly,
+    admin: membersOnly,
+  },
+  hooks: {
+    // Runs first on every login path: /login, /admin and /api (0057).
+    beforeOperation: [
+      ({ operation, req }) => {
+        if (operation !== 'login') return
+        const verdict = rateLimit('login', clientIp(req.headers))
+        if (!verdict.ok) {
+          throw new APIError('Too many failed logins. Try again later.', 429, null, true)
+        }
+      },
+    ],
+    // Only failures count toward the per-IP limit, so members signing in
+    // together from one venue never block each other (0057).
+    afterLogin: [
+      ({ req }) => {
+        refund('login', clientIp(req.headers))
+      },
+    ],
+    beforeChange: [
+      async ({ operation, data, req }) => {
+        if (operation !== 'create') return data
+        // Payload's create-first-user screen skips access rules and the
+        // role would default to member: then nobody could add members (0056).
+        const { totalDocs } = await req.payload.count({ collection: 'users', req })
+        return totalDocs === 0 ? { ...data, role: 'admin' } : data
+      },
+    ],
+  },
   fields: [
-    // Email added by default
-    // Add more fields as needed
+    {
+      name: 'displayName',
+      type: 'text',
+      required: true,
+      maxLength: 40,
+      admin: { description: 'Shown to other members, such as "last saved by".' },
+    },
+    {
+      name: 'role',
+      type: 'select',
+      required: true,
+      defaultValue: 'member',
+      options: [
+        { label: 'Member', value: 'member' },
+        { label: 'Admin', value: 'admin' },
+      ],
+      access: {
+        create: adminsOnlyField,
+        update: adminsOnlyField,
+      },
+      admin: { description: 'Admins create, promote and remove members.' },
+    },
   ],
 }

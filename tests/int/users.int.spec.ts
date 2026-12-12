@@ -1,0 +1,163 @@
+import { beforeAll, describe, expect, it } from 'vitest'
+
+import { Users } from '@/collections/Users'
+import { getPayloadClient } from '@/lib/payload'
+
+import { createMember, localLogin, rest, restLogin, uniqueIp } from './helpers'
+
+beforeAll(async () => {
+  await getPayloadClient()
+})
+
+describe('the first account', () => {
+  it('is an admin, even when the create-first-user form asks for a member (0056)', async () => {
+    const payload = await getPayloadClient()
+    // The create-first-user screen only works on an empty collection.
+    await payload.delete({ collection: 'users', where: { id: { exists: true } } })
+
+    const response = await rest('POST', '/users/first-register', {
+      body: {
+        email: 'first@example.com',
+        password: 'first-password',
+        displayName: 'First',
+        role: 'member',
+      },
+    })
+
+    expect(response.status).toBe(200)
+    const [first] = (await payload.find({ collection: 'users' })).docs
+    expect(first).toMatchObject({ email: 'first@example.com', role: 'admin' })
+  })
+
+  it('only the first one: later accounts default to member', async () => {
+    const { user } = await createMember()
+    expect(user.role).toBe('member')
+  })
+})
+
+describe('who can manage members (0004, 0056)', () => {
+  it('a member cannot create users through /api', async () => {
+    const { token } = await createMember()
+    const response = await rest('POST', '/users', {
+      token,
+      body: { email: `x-${Date.now()}@example.com`, password: 'password', displayName: 'X' },
+    })
+    expect(response.status).toBe(403)
+  })
+
+  it('a signed-out visitor cannot create users through /api', async () => {
+    const response = await rest('POST', '/users', {
+      body: { email: `y-${Date.now()}@example.com`, password: 'password', displayName: 'Y' },
+    })
+    expect(response.status).toBe(403)
+  })
+
+  it('an admin can create a member through /api', async () => {
+    const { token } = await createMember({ role: 'admin' })
+    const response = await rest('POST', '/users', {
+      token,
+      body: { email: `z-${Date.now()}@example.com`, password: 'password', displayName: 'Z' },
+    })
+    expect(response.status).toBe(201)
+    expect(response.body.doc.role).toBe('member')
+  })
+
+  it('a member cannot make themselves an admin', async () => {
+    const { user, token } = await createMember()
+    await rest('PATCH', `/users/${user.id}`, { token, body: { role: 'admin' } })
+    const payload = await getPayloadClient()
+    expect((await payload.findByID({ collection: 'users', id: user.id })).role).toBe('member')
+  })
+
+  it('a member can change their own display name', async () => {
+    const { user, token } = await createMember()
+    const response = await rest('PATCH', `/users/${user.id}`, {
+      token,
+      body: { displayName: 'Renamed' },
+    })
+    expect(response.status).toBe(200)
+    expect(response.body.doc.displayName).toBe('Renamed')
+  })
+
+  it('a member sees only their own account', async () => {
+    await createMember()
+    const { user, token } = await createMember()
+    const response = await rest('GET', '/users', { token })
+    expect(response.body.docs.map((doc: { id: number }) => doc.id)).toEqual([user.id])
+  })
+
+  it('a member cannot delete another account', async () => {
+    const other = await createMember()
+    const { token } = await createMember()
+    const response = await rest('DELETE', `/users/${other.user.id}`, { token })
+    expect(response.status).toBe(403)
+  })
+
+  it('the collection is hidden from members in /admin, shown to admins (0024)', async () => {
+    const hidden = Users.admin?.hidden as (args: { user: unknown }) => boolean
+    expect(hidden({ user: (await createMember()).user })).toBe(true)
+    expect(hidden({ user: (await createMember({ role: 'admin' })).user })).toBe(false)
+  })
+})
+
+describe('sessions (0030)', () => {
+  it('last 3 days', async () => {
+    const { email, password } = await createMember()
+    const response = await restLogin(email, password, uniqueIp())
+    const secondsLeft = response.body.exp - Date.now() / 1000
+    expect(secondsLeft).toBeGreaterThan(3 * 24 * 3600 - 60)
+    expect(secondsLeft).toBeLessThanOrEqual(3 * 24 * 3600)
+  })
+})
+
+describe('login limits (0057)', () => {
+  it('REST: the 11th failed login from one IP is refused, even with the right password', async () => {
+    const ip = uniqueIp()
+    const statuses: number[] = []
+    // Ten different accounts, so the account lockout can't be what refuses.
+    for (let i = 0; i < 10; i++) {
+      const { email } = await createMember()
+      statuses.push((await restLogin(email, 'wrong', ip)).status)
+    }
+    const { email, password } = await createMember()
+    const eleventh = await restLogin(email, password, ip)
+
+    expect(statuses).toEqual(Array(10).fill(401))
+    expect(eleventh.status).toBe(429)
+  })
+
+  it('Local API (our /login page): the 11th failed login from one IP is refused', async () => {
+    const ip = uniqueIp()
+    for (let i = 0; i < 10; i++) {
+      const { email } = await createMember()
+      expect(await localLogin(email, 'wrong', ip)).toBe(401)
+    }
+    const { email, password } = await createMember()
+    expect(await localLogin(email, password, ip)).toBe(429)
+  })
+
+  it('successful logins do not count, so members at one venue never block each other', async () => {
+    const ip = uniqueIp()
+    for (let i = 0; i < 12; i++) {
+      const { email, password } = await createMember()
+      expect((await restLogin(email, password, ip)).status).toBe(200)
+    }
+    const { email } = await createMember()
+    expect((await restLogin(email, 'wrong', ip)).status).toBe(401)
+  })
+
+  it('a faked earlier X-Forwarded-For entry does not dodge the limit', async () => {
+    const ip = uniqueIp()
+    const { email, password } = await createMember()
+    for (let i = 0; i < 10; i++) await restLogin(email, 'wrong', `198.51.100.${i}, ${ip}`)
+    expect((await restLogin(email, password, `192.0.2.1, ${ip}`)).status).toBe(429)
+  })
+
+  it('10 failed logins from different IPs lock the account for everyone', async () => {
+    const { email, password } = await createMember()
+    for (let i = 0; i < 10; i++) await restLogin(email, 'wrong', uniqueIp())
+    const response = await restLogin(email, password, uniqueIp())
+    expect(response.status).toBe(401)
+    expect(response.body.errors[0].message).toMatch(/locked/)
+  })
+})

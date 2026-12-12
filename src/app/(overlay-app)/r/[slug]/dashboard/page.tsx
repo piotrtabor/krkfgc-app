@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { memberOrLogin } from '@/access/session'
 import { loadSnapshot } from '@/rooms/snapshot'
 
 import { ScoreboardForm } from './ScoreboardForm'
@@ -9,6 +10,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function DashboardPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
+  await memberOrLogin(`/r/${slug}/dashboard`)
   const snapshot = await loadSnapshot(slug, 'dashboard')
   if (!snapshot) notFound()
 

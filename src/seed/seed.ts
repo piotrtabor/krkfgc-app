@@ -67,3 +67,28 @@ export async function seed(payload: Payload, data: SeedData) {
 
   return created
 }
+
+type MemberSeed = { email: string; password: string; displayName: string }
+
+/**
+ * The account end-to-end tests sign in with, named by `E2E_MEMBER_EMAIL`
+ * and `E2E_MEMBER_PASSWORD`. Null unless both are set: they belong in a
+ * local `.env` and in CI, never in production.
+ */
+export function e2eMemberFromEnv(env: Record<string, string | undefined>): MemberSeed | null {
+  const email = env.E2E_MEMBER_EMAIL
+  const password = env.E2E_MEMBER_PASSWORD
+  if (!email || !password) return null
+  return { email, password, displayName: 'E2E member' }
+}
+
+/** Creates the member unless the email is taken; true if it did. */
+export async function ensureMember(payload: Payload, member: MemberSeed) {
+  const found = await payload.count({
+    collection: 'users',
+    where: { email: { equals: member.email } },
+  })
+  if (found.totalDocs > 0) return false
+  await payload.create({ collection: 'users', data: { ...member, role: 'member' } })
+  return true
+}

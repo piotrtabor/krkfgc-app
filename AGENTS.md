@@ -8,7 +8,7 @@ Payload 3 inside Next.js, on Postgres. Hosted stream overlays for KRK FGC events
 - **Issues**: work comes from `docs/issues/NN-*.md` (0041). The PR that finishes an issue sets its `Status:` to `done` in the same commit.
 - **Terms**: use the words in `GLOSSARY.md` in code, docs and UI (a room's data connection is a **feed**; the match display is the **scoreboard**).
 - **Design**: `docs/module-map.md` names the modules and their interfaces. `docs/PRD.md` holds the requirement IDs that issues cite.
-- **Decisions**: `docs/adr/`. Record every new decision as the next-numbered ADR, with the options it rejected.
+- **Decisions**: `docs/adr/`, indexed by topic in `docs/adr/README.md`. Write an ADR when a future reader would likely undo or re-argue the decision without knowing why; the signals (surprising, real trade-off, costly to reverse outside the code) are in that README. Other decisions go in a `## Decisions` section of the issue they were made in.
 
 ## Rules that the code doesn't show
 
@@ -23,7 +23,8 @@ Payload 3 inside Next.js, on Postgres. Hosted stream overlays for KRK FGC events
 
 1. Node from `.nvmrc`, pnpm 10.
 2. `cp .env.example .env`, then `pnpm db:up` (Postgres 18 in Docker, on host port 5433).
-3. `pnpm seed`, then `pnpm dev`, and open `http://localhost:3000/rooms`.
+3. `pnpm seed`, then `pnpm dev`. On an empty database, `http://localhost:3000/admin` asks for the first account, which becomes the admin (0056). Then open `http://localhost:3000/rooms`.
+4. For `pnpm test:e2e`, set `E2E_MEMBER_EMAIL` and `E2E_MEMBER_PASSWORD` in `.env` and run `pnpm seed` again: it creates that member, and Playwright signs in as it.
 
 ## Tests
 

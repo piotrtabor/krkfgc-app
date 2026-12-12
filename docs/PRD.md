@@ -26,7 +26,7 @@ One app, hosted on a VPS at `krkfgc.pl`, built on Payload 3 inside Next.js with 
 - **M2** Only an admin can create, promote or remove members, in `/admin`. The users collection's `create` access checks the admin role. The first admin comes from Payload's create-first-user screen (0004).
 - **M3** Each member has a display name, set by the admin who creates the account (0009).
 - **M4** Only admins can see the Members collection in `/admin` (0024).
-- **M5** A session lasts 3 days and every dashboard or customization request extends it (0030).
+- **M5** A session lasts 3 days and every save extends it; page loads only check it (0030, 0055).
 - **M6** An account locks for 10 minutes after 10 failed logins; login attempts are also limited to 10 per IP per 15 minutes (0016, 0030).
 - **M7** Members' pages (`/rooms`, customization, dashboard) send a signed-out visitor to `/login` and back afterwards. `next` must be a local path (0046).
 
@@ -78,6 +78,13 @@ One app, hosted on a VPS at `krkfgc.pl`, built on Payload 3 inside Next.js with 
 - **D9** A member makes at most 60 saves per minute; a rejected save tells the member to wait (0016).
 - **D10** The dashboard and admin UI are in English (0017).
 - **D11** Dropdowns (game, title preset) follow remote updates when the tab has no draft (fixes current bug 6; 0047).
+
+### Members' pages look (U)
+
+- **U1** Members' pages (`/login`, `/rooms`, dashboard, customization) use shadcn/ui components with minimal Tailwind.
+- **U2** They share one layout: a header with the logo and page title, and a footer with links to `krkfgc.pl` and `lll@krkfgc.pl`. Dark by default; a first visit follows the system theme (issue 16).
+- **U3** They work on a phone (from 375 px wide) and on a laptop.
+- **U4** Overlays don't load the members' pages' CSS; their page stays transparent (0018).
 
 ### Overlays (O)
 

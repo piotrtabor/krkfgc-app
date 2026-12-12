@@ -1,15 +1,15 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 
-import { devMember } from '@/access/actor'
+import type { Actor } from '@/access/actor'
 import { getPayloadClient } from '@/lib/payload'
 import { openFeedCount, openRoomFeed } from '@/realtime/broadcast'
 import { createRoom, saveScoreboard } from '@/rooms/commands'
 import type { Snapshot } from '@/rooms/snapshot'
 import { readSeedData, seed } from '@/seed/seed'
 
-import { readEvents, uniqueSlug } from './helpers'
+import { createMember, readEvents, uniqueSlug } from './helpers'
 
-const actor = devMember()
+let actor: Actor
 const open: { close: () => Promise<void> }[] = []
 
 function openFeed(slug: string) {
@@ -27,6 +27,7 @@ function openFeed(slug: string) {
 beforeAll(async () => {
   const payload = await getPayloadClient()
   await seed(payload, readSeedData().data)
+  actor = (await createMember()).actor
 })
 
 afterEach(async () => {
@@ -42,6 +43,7 @@ describe('createRoom', () => {
     const room = (
       await payload.find({ collection: 'rooms', where: { slug: { equals: slug } }, depth: 1 })
     ).docs[0]
+    expect(room.createdBy).toMatchObject({ id: actor.userId })
     expect(room.themeName).toBe('bijatyki')
     expect(room.colors.boxFrameCenter).toBe('#b72025')
     expect(typeof room.liveScoreboard.game === 'object' && room.liveScoreboard.game.shortCode).toBe(

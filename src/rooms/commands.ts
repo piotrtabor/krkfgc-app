@@ -78,7 +78,7 @@ export async function createRoom(
       data: {
         slug,
         name,
-        createdBy: actor.userId ?? undefined,
+        createdBy: actor.userId,
         themeName: theme.name,
         colors: { ...theme.colors },
         liveScoreboard: { game: game.id, p1Name: '', p2Name: '', p1Score: 0, p2Score: 0 },
