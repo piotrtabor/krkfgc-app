@@ -22,3 +22,7 @@ The break screen: marquee, logo, message, tips, and a countdown timer controlled
 - [ ] A timer set on the dashboard counts down on the overlay even when the overlay PC's clock is a minute off.
 - [ ] Renderer test: a score-only change doesn't restart the tips or the marquee (0036).
 - [ ] Tips cross-fade every 20 s.
+
+## Decisions
+
+- **No marquee images and a fixed main logo until issue 09** (2026-12-14). The image collections (Logos, MarqueeImages) come in 09, after this issue. The snapshot already has the shape 09 fills: `marquee` is an empty list, and `mainLogo` is the committed `bijatyki.png` for every room. The renderer and its "doesn't restart" test use fake image URLs. The fields that aren't images (gradient, overlay texts, tips) join the theme now. Rejected: the old app's marquee art (`1.png`–`6.png`) as local-only placeholders in a gitignored folder. It can't be committed (private repo, game art), and a local-only stand-in wasn't worth the setup for the short gap until 09.
