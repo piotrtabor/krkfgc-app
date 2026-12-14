@@ -29,3 +29,14 @@ export type CreateRoomInput = z.infer<typeof CreateRoomInput>
 
 /** The theme a new room starts from when none is picked (R4). */
 export const DEFAULT_THEME_NAME = 'bijatyki'
+
+/** The title presets a new room offers: KRK FGC's event titles. */
+export const DEFAULT_TITLE_PRESETS = [
+  'KRK FGC Exhibitions',
+  'KRK FGC SF6 Swiss',
+  'KRK FGC UNI2 Swiss',
+  'KRK FGC T8 Swiss',
+  'KRK FGC GGAC+R Swiss',
+  'KRK FGC BBCF Swiss',
+  'KRK FGC GBVSR Swiss',
+] as const

@@ -1,4 +1,6 @@
-import type { Game, Room } from '@/payload-types'
+import { relationId } from '@/lib/relationId'
+import type { ScoreboardInput } from '@/live-state/scoreboard'
+import type { Game, Room, User } from '@/payload-types'
 import { getPayloadClient } from '@/lib/payload'
 import type { ThemeColors } from '@/themes/colors'
 
@@ -19,6 +21,7 @@ export type Snapshot = {
   slug: string
   colors: ThemeColors
   scoreboard: {
+    title: string
     p1Name: string
     p2Name: string
     p1Score: number
@@ -27,18 +30,51 @@ export type Snapshot = {
   }
 }
 
+/** Who saved a tab last, and when. Dashboard only (0009, 0031). */
+export type LastSave = {
+  /** The saver's display name, or "a removed member". */
+  by: string
+  /** ISO time; the saving tab knows its own saves by it. */
+  at: string
+}
+
+/**
+ * The members-only dashboard feed's message: the overlay's snapshot plus
+ * what only the dashboard needs. The saved tab is in input form, so the
+ * draft can start from it (`game` is an id).
+ */
+export type DashboardSnapshot = Snapshot & {
+  dashboard: {
+    scoreboard: ScoreboardInput
+    lastSave: LastSave | null
+    games: { id: number; name: string; shortCode: string }[]
+    titlePresets: string[]
+  }
+}
+
+function lastSave(savedBy: number | User | null | undefined, savedAt: string | null | undefined) {
+  if (!savedAt) return null
+  // A deleted user's id is set to null by the foreign key.
+  const user = savedBy && typeof savedBy === 'object' ? savedBy : null
+  return { by: user?.displayName ?? 'a removed member', at: savedAt }
+}
+
 /**
  * Pure projection from a Room document (read with depth ≥ 1, so the game is
  * populated) to what a feed sends. Most snapshot tests go here.
  */
-export function toSnapshot(room: Room, _audience: Audience): Snapshot {
+export function toSnapshot(room: Room, audience: 'overlay'): Snapshot
+export function toSnapshot(room: Room, audience: 'dashboard'): DashboardSnapshot
+export function toSnapshot(room: Room, audience: Audience): Snapshot | DashboardSnapshot
+export function toSnapshot(room: Room, audience: Audience): Snapshot | DashboardSnapshot {
   const live = room.liveScoreboard
   const game = typeof live.game === 'object' ? (live.game as Game) : null
 
-  return {
+  const snapshot: Snapshot = {
     slug: room.slug,
     colors: { ...room.colors },
     scoreboard: {
+      title: live.title ?? '',
       p1Name: live.p1Name ?? '',
       p2Name: live.p2Name ?? '',
       p1Score: live.p1Score,
@@ -52,10 +88,36 @@ export function toSnapshot(room: Room, _audience: Audience): Snapshot {
         : null,
     },
   }
+  if (audience === 'overlay') return snapshot
+
+  const { title, p1Name, p2Name, p1Score, p2Score } = snapshot.scoreboard
+  return {
+    ...snapshot,
+    dashboard: {
+      scoreboard: { game: relationId(live.game), title, p1Name, p2Name, p1Score, p2Score },
+      lastSave: lastSave(live.savedBy, live.savedAt),
+      games: (room.roomSettings?.games ?? [])
+        .filter((item): item is Game => typeof item === 'object')
+        .map(({ id, name, shortCode }) => ({ id, name, shortCode })),
+      titlePresets: (room.roomSettings?.titlePresets ?? []).map((preset) => preset.text),
+    },
+  }
 }
 
 /** One read of the room with its related items, then the projection. */
-export async function loadSnapshot(slug: string, audience: Audience): Promise<Snapshot | null> {
+export async function loadSnapshot(slug: string, audience: 'overlay'): Promise<Snapshot | null>
+export async function loadSnapshot(
+  slug: string,
+  audience: 'dashboard',
+): Promise<DashboardSnapshot | null>
+export async function loadSnapshot(
+  slug: string,
+  audience: Audience,
+): Promise<Snapshot | DashboardSnapshot | null>
+export async function loadSnapshot(
+  slug: string,
+  audience: Audience,
+): Promise<Snapshot | DashboardSnapshot | null> {
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
     collection: 'rooms',

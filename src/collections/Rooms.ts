@@ -26,6 +26,20 @@ export const Rooms: CollectionConfig = {
     // The room's own copy of the theme (0022).
     colorsField,
     {
+      // Room-only settings: what the dashboard offers this station (0008).
+      // `createRoom` fills them with defaults.
+      name: 'roomSettings',
+      type: 'group',
+      fields: [
+        { name: 'games', type: 'relationship', relationTo: 'games', hasMany: true },
+        {
+          name: 'titlePresets',
+          type: 'array',
+          fields: [{ name: 'text', type: 'text', required: true }],
+        },
+      ],
+    },
+    {
       name: 'liveScoreboard',
       type: 'group',
       fields: [
@@ -34,6 +48,10 @@ export const Rooms: CollectionConfig = {
         { name: 'p2Name', type: 'text', defaultValue: '' },
         { name: 'p1Score', type: 'number', required: true, defaultValue: 0 },
         { name: 'p2Score', type: 'number', required: true, defaultValue: 0 },
+        { name: 'title', type: 'text', defaultValue: '' },
+        // Who saved last and when, for the dashboard only (0009, 0031).
+        { name: 'savedBy', type: 'relationship', relationTo: 'users' },
+        { name: 'savedAt', type: 'date' },
       ],
     },
   ],

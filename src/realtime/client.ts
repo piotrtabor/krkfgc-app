@@ -1,36 +1,49 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 
-import type { Audience, Snapshot } from '@/rooms/snapshot'
+import type { Audience, DashboardSnapshot, Snapshot } from '@/rooms/snapshot'
 
-export type FeedStatus = 'connecting' | 'live' | 'not-found' | 'reconnecting'
+export type FeedStatus = 'connecting' | 'live' | 'not-found' | 'reconnecting' | 'closed'
+
+type SnapshotFor<A extends Audience> = A extends 'dashboard' ? DashboardSnapshot : Snapshot
 
 /**
  * Room feed client: keeps the latest snapshot of a room from its SSE feed.
- * EventSource reconnects on its own after a dropped connection.
+ * EventSource reconnects on its own after a dropped connection. It stops
+ * only on a non-200 answer, such as the dashboard feed's 401 for a
+ * signed-out member: then the status is `closed`.
+ *
+ * `onSnapshot` runs for every snapshot message, like an event handler, with
+ * the snapshot it replaces.
  */
-export function useRoomFeed(
+export function useRoomFeed<A extends Audience>(
   slug: string,
-  audience: Audience,
-  initial: Snapshot | null = null,
-): { snapshot: Snapshot | null; status: FeedStatus } {
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(initial)
+  audience: A,
+  initial: SnapshotFor<A> | null = null,
+  onSnapshot?: (next: SnapshotFor<A>, previous: SnapshotFor<A> | null) => void,
+): { snapshot: SnapshotFor<A> | null; status: FeedStatus } {
+  const [snapshot, setSnapshot] = useState<SnapshotFor<A> | null>(initial)
   const [status, setStatus] = useState<FeedStatus>('connecting')
+  const handleSnapshot = useEffectEvent((next: SnapshotFor<A>) => {
+    onSnapshot?.(next, snapshot)
+    setSnapshot(next)
+    setStatus('live')
+  })
 
   useEffect(() => {
     const path = audience === 'overlay' ? `/r/${slug}/feed` : `/r/${slug}/dashboard/feed`
     const source = new EventSource(path)
 
     source.addEventListener('snapshot', (event) => {
-      setSnapshot(JSON.parse((event as MessageEvent<string>).data) as Snapshot)
-      setStatus('live')
+      handleSnapshot(JSON.parse((event as MessageEvent<string>).data) as SnapshotFor<A>)
     })
     source.addEventListener('not-found', () => {
       setSnapshot(null)
       setStatus('not-found')
     })
-    source.onerror = () => setStatus('reconnecting')
+    source.onerror = () =>
+      setStatus(source.readyState === EventSource.CLOSED ? 'closed' : 'reconnecting')
 
     return () => source.close()
   }, [slug, audience])

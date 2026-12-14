@@ -32,7 +32,15 @@ const room = (liveGame: Room['liveScoreboard']['game']): Room => ({
   createdBy: 3,
   themeName: 'bijatyki',
   colors,
-  liveScoreboard: { game: liveGame, p1Name: 'A', p2Name: null, p1Score: 1, p2Score: 2 },
+  roomSettings: {},
+  liveScoreboard: {
+    game: liveGame,
+    title: 'Top 8',
+    p1Name: 'A',
+    p2Name: null,
+    p1Score: 1,
+    p2Score: 2,
+  },
   createdAt: '',
   updatedAt: '',
 })
@@ -43,6 +51,7 @@ describe('toSnapshot', () => {
       slug: 'stacja-1',
       colors,
       scoreboard: {
+        title: 'Top 8',
         p1Name: 'A',
         p2Name: '',
         p1Score: 1,

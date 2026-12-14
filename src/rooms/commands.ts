@@ -1,9 +1,11 @@
 import type { Actor } from '@/access/actor'
 import { getPayloadClient } from '@/lib/payload'
+import { relationId } from '@/lib/relationId'
+import { rateLimit } from '@/limits'
 import { ScoreboardInput } from '@/live-state/scoreboard'
 import { notifyRoomsChanged } from '@/realtime/broadcast'
 
-import { CreateRoomInput, DEFAULT_THEME_NAME } from './rules'
+import { CreateRoomInput, DEFAULT_THEME_NAME, DEFAULT_TITLE_PRESETS } from './rules'
 
 /**
  * Room commands: the only way to change a room (0038). Each one checks the
@@ -19,10 +21,11 @@ export type CommandError =
   | 'slug-taken'
   | 'no-theme'
   | 'no-game'
+  | 'rate-limited'
 
 export type CommandResult<T = object> =
   | ({ ok: true } & T)
-  | { ok: false; error: CommandError; details?: Record<string, string> }
+  | { ok: false; error: CommandError; details?: Record<string, string>; retryAfterS?: number }
 
 /** Turns zod issues into `{ field: message }` for the form. */
 function fieldErrors(issues: { path: PropertyKey[]; message: string }[]) {
@@ -65,10 +68,17 @@ export async function createRoom(
   ).docs[0]
   if (!theme) return { ok: false, error: 'no-theme', details: { themeName } }
 
-  // A new room starts on the first seeded game.
-  const game = (
-    await payload.find({ collection: 'games', sort: 'createdAt', limit: 1, overrideAccess: true })
-  ).docs[0]
+  // A new room offers every game and starts on the first seeded one.
+  const games = (
+    await payload.find({
+      collection: 'games',
+      sort: 'createdAt',
+      pagination: false,
+      depth: 0,
+      overrideAccess: true,
+    })
+  ).docs
+  const game = games[0]
   if (!game) return { ok: false, error: 'no-game' }
 
   try {
@@ -81,7 +91,18 @@ export async function createRoom(
         createdBy: actor.userId,
         themeName: theme.name,
         colors: { ...theme.colors },
-        liveScoreboard: { game: game.id, p1Name: '', p2Name: '', p1Score: 0, p2Score: 0 },
+        roomSettings: {
+          games: games.map(({ id }) => id),
+          titlePresets: DEFAULT_TITLE_PRESETS.map((text) => ({ text })),
+        },
+        liveScoreboard: {
+          game: game.id,
+          title: '',
+          p1Name: '',
+          p2Name: '',
+          p1Score: 0,
+          p2Score: 0,
+        },
       },
     })
   } catch (error) {
@@ -103,12 +124,17 @@ export async function createRoom(
   return { ok: true, slug }
 }
 
+export type SaveScoreboardResult = CommandResult<{ saved: ScoreboardInput; savedAt: string }>
+
 export async function saveScoreboard(
   actor: Actor | null,
   slug: string,
   input: unknown,
-): Promise<CommandResult> {
+): Promise<SaveScoreboardResult> {
   if (!actor) return { ok: false, error: 'unauthenticated' }
+  // Every attempt counts, valid or not (0016; issue 05, Decisions).
+  const verdict = rateLimit('save', String(actor.userId))
+  if (!verdict.ok) return { ok: false, error: 'rate-limited', retryAfterS: verdict.retryAfterS }
   const parsed = ScoreboardInput.safeParse(input)
   if (!parsed.success) {
     return { ok: false, error: 'invalid', details: fieldErrors(parsed.error.issues) }
@@ -126,17 +152,33 @@ export async function saveScoreboard(
   ).docs[0]
   if (!room) return { ok: false, error: 'not-found' }
 
-  // A save replaces the whole scoreboard group (0009), keeping its game.
+  const offered = (room.roomSettings?.games ?? []).map(relationId)
+  if (!offered.includes(parsed.data.game)) {
+    return {
+      ok: false,
+      error: 'invalid',
+      details: { game: "This room doesn't offer that game" },
+    }
+  }
+
+  // A save replaces the whole scoreboard group; the last save wins (0009).
+  const savedAt = new Date().toISOString()
   await payload.update({
     collection: 'rooms',
     id: room.id,
     overrideAccess: true,
     data: {
-      liveScoreboard: { ...parsed.data, game: room.liveScoreboard.game },
+      liveScoreboard: {
+        ...parsed.data,
+        savedBy: actor.userId,
+        savedAt,
+      },
     },
   })
 
   // Written to Postgres first, broadcast second (0028).
   await notifyRoomsChanged([slug])
-  return { ok: true }
+  // As stored (trimmed), so the dashboard's draft closes on exactly these.
+  // `savedAt` lets the tab tell its own save from anyone else's (issue 05).
+  return { ok: true, saved: parsed.data, savedAt }
 }

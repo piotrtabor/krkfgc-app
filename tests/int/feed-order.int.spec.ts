@@ -46,7 +46,16 @@ it('sends snapshots in read order, so a slow first read never overwrites a newer
   const feed = readEvents(openRoomFeed({ slug, audience: 'overlay', signal: controller.signal }))
 
   // Meanwhile a member saves 3.
+  const room = (
+    await (await getPayloadClient()).find({
+      collection: 'rooms',
+      where: { slug: { equals: slug } },
+      depth: 0,
+    })
+  ).docs[0]
   const saved = saveScoreboard(actor, slug, {
+    game: room.liveScoreboard.game,
+    title: '',
     p1Name: '',
     p2Name: '',
     p1Score: 3,

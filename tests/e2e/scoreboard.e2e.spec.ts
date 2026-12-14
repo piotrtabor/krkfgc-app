@@ -19,6 +19,10 @@ test('a dashboard save appears on the scoreboard overlay', async ({ browser }) =
   await overlay.goto(`/r/${slug}/scoreboard`)
   await expect(overlay.getByTestId('p1-score')).toHaveText('0')
 
+  await dashboard.getByRole('combobox', { name: 'Title preset' }).click()
+  await dashboard.getByRole('option', { name: 'KRK FGC SF6 Swiss' }).click()
+  await expect(dashboard.getByLabel('Title', { exact: true })).toHaveValue('KRK FGC SF6 Swiss')
+
   const p1 = dashboard.getByRole('group', { name: 'P1' })
   const p2 = dashboard.getByRole('group', { name: 'P2' })
   await p1.getByLabel('Name').fill('Daigo')
@@ -28,6 +32,7 @@ test('a dashboard save appears on the scoreboard overlay', async ({ browser }) =
   await dashboard.getByRole('button', { name: 'Save' }).click()
   await expect(dashboard.getByRole('status')).toHaveText('Saved')
 
+  await expect(overlay.getByTestId('title')).toHaveText('KRK FGC SF6 Swiss')
   await expect(overlay.getByTestId('p1-name')).toHaveText('Daigo')
   await expect(overlay.getByTestId('p1-score')).toHaveText('2')
   await expect(overlay.getByTestId('p2-name')).toHaveText('Justin')

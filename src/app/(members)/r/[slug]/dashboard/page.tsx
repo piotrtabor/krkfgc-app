@@ -18,7 +18,6 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
   const snapshot = await loadSnapshot(slug, 'dashboard')
   if (!snapshot) notFound()
 
-  const { p1Name, p2Name, p1Score, p2Score } = snapshot.scoreboard
   const overlayUrl = siteUrl(`/r/${slug}/scoreboard`)
   return (
     <MembersShell title={`Dashboard: ${slug}`} member={member}>
@@ -31,7 +30,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
           <code>{overlayUrl}</code>
         </CopyButton>
       </p>
-      <ScoreboardForm slug={slug} initial={{ p1Name, p2Name, p1Score, p2Score }} />
+      <ScoreboardForm slug={slug} initial={snapshot} />
     </MembersShell>
   )
 }
