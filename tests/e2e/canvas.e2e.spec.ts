@@ -40,8 +40,9 @@ test('the overlay canvas is scaled after a client-side navigation, without hydra
   await createRoom(page, 'E2E canvas nav room', slug)
   await expect(page).toHaveURL(`/r/${slug}/dashboard`)
 
-  // The dashboard's overlay link navigates without a full page load.
-  await page.getByRole('link', { name: `/r/${slug}/scoreboard` }).click()
+  // The rooms list's preview link navigates without a full page load.
+  await page.goto(`/rooms?q=${slug}`)
+  await page.getByRole('row').nth(1).getByRole('link', { name: 'Preview overlay' }).click()
   await expect(page).toHaveURL(`/r/${slug}/scoreboard`)
 
   const canvas = page.getByTestId('overlay-canvas')

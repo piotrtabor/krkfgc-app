@@ -13,12 +13,12 @@ import {
 
 import { CreateRoomForm } from './CreateRoomForm'
 
-/** The header's "+" button, which opens the new room form. */
+/** The "New room" button above the search, which opens the new room form. */
 export function NewRoomDialog() {
   return (
     <Dialog>
-      <DialogTrigger render={<Button size="icon" aria-label="New room" title="New room" />}>
-        <Plus />
+      <DialogTrigger render={<Button className="self-start" />}>
+        <Plus /> New room
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

@@ -12,18 +12,16 @@ import { SignOutButton } from './login/SignOutButton'
 
 /**
  * The frame of every members' page: the logo and title, the page in one
- * card (edge to edge on a phone), and the KRK FGC links (U2). `actions` are
- * the page's own buttons, next to sign-out.
+ * card (edge to edge on a phone), and the KRK FGC links (U2). The header's
+ * right side is the member's own area; page actions go in the page.
  */
 export function MembersShell({
   title,
   member,
-  actions,
   children,
 }: {
   title: string
   member?: Actor
-  actions?: ReactNode
   children: ReactNode
 }) {
   return (
@@ -37,7 +35,6 @@ export function MembersShell({
               <span className="text-sm text-muted-foreground">
                 Signed in as {member.displayName}
               </span>
-              {actions}
               <SignOutButton />
             </div>
           )}

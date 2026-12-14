@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { memberOrLogin } from '@/access/session'
+import { CopyButton } from '@/components/CopyButton'
+import { siteUrl } from '@/lib/siteUrl'
 import { loadSnapshot } from '@/rooms/snapshot'
 
 import { MembersShell } from '../../../MembersShell'
@@ -17,6 +19,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
   if (!snapshot) notFound()
 
   const { p1Name, p2Name, p1Score, p2Score } = snapshot.scoreboard
+  const overlayUrl = siteUrl(`/r/${slug}/scoreboard`)
   return (
     <MembersShell title={`Dashboard: ${slug}`} member={member}>
       <Link href="/rooms" className="flex items-center gap-1 text-sm underline">
@@ -24,9 +27,9 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
       </Link>
       <p className="text-sm">
         Scoreboard overlay:{' '}
-        <Link className="underline" href={`/r/${slug}/scoreboard`}>
-          /r/{slug}/scoreboard
-        </Link>
+        <CopyButton value={overlayUrl} label="Copy scoreboard URL">
+          <code>{overlayUrl}</code>
+        </CopyButton>
       </p>
       <ScoreboardForm slug={slug} initial={{ p1Name, p2Name, p1Score, p2Score }} />
     </MembersShell>

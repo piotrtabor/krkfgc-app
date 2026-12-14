@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
 /** Where the signed-in session is saved for the tests that reuse it. */
 export const MEMBER_SESSION = 'playwright/.auth/member.json'
@@ -28,8 +28,13 @@ export async function signIn(page: Page, password = memberCredentials().password
 /** Creates a room from /rooms through the "New room" dialog. */
 export async function createRoom(page: Page, name: string, slug: string) {
   await page.goto('/rooms')
-  await page.getByRole('button', { name: 'New room' }).click()
   const dialog = page.getByRole('dialog')
+  // A click before React has hydrated the page does nothing (the dev server
+  // may still be compiling it), so click until the dialog opens.
+  await expect(async () => {
+    await page.getByRole('button', { name: 'New room' }).click()
+    await expect(dialog).toBeVisible({ timeout: 1_000 })
+  }).toPass()
   await dialog.getByLabel('Name').fill(name)
   await dialog.getByLabel(/^Slug/).fill(slug)
   await dialog.getByRole('button', { name: 'Create room' }).click()
