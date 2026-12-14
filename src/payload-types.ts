@@ -142,12 +142,24 @@ export interface Room {
     titleBoxBottom: string;
     text: string;
   };
+  roomSettings?: {
+    games?: (number | Game)[] | null;
+    titlePresets?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
   liveScoreboard: {
     game: number | Game;
     p1Name?: string | null;
     p2Name?: string | null;
     p1Score: number;
     p2Score: number;
+    title?: string | null;
+    savedBy?: (number | null) | User;
+    savedAt?: string | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -328,6 +340,17 @@ export interface RoomsSelect<T extends boolean = true> {
         titleBoxBottom?: T;
         text?: T;
       };
+  roomSettings?:
+    | T
+    | {
+        games?: T;
+        titlePresets?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+      };
   liveScoreboard?:
     | T
     | {
@@ -336,6 +359,9 @@ export interface RoomsSelect<T extends boolean = true> {
         p2Name?: T;
         p1Score?: T;
         p2Score?: T;
+        title?: T;
+        savedBy?: T;
+        savedAt?: T;
       };
   updatedAt?: T;
   createdAt?: T;
