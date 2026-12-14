@@ -75,8 +75,6 @@ test('without a draft, the fields and dropdowns follow a save from another tab',
 test('a cleared score shows the field error, with no console warnings', async ({ page }) => {
   const warnings: string[] = []
   page.on('console', (message) => {
-    // Members' pages have no favicon yet; the browser's request for one isn't this page's.
-    if (message.location().url.endsWith('/favicon.ico')) return
     if (['warning', 'error'].includes(message.type()))
       warnings.push(`${message.text()} ${message.location().url}`)
   })
