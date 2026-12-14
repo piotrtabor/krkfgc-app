@@ -1,5 +1,6 @@
 'use client'
 
+import { Save } from 'lucide-react'
 import { useState, useTransition } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -70,7 +71,7 @@ export function ScoreboardForm({ slug, initial }: { slug: string; initial: Score
       </div>
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={pending}>
-          Save
+          <Save /> Save
         </Button>
         <p role="status" className="text-sm text-muted-foreground">
           {status}

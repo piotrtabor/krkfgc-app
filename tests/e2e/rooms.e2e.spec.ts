@@ -53,3 +53,26 @@ test('searching the rooms list by name or slug', async ({ page }) => {
   await page.goto(`/rooms?q=nothing-${stamp}`)
   await expect(page.getByText('No rooms match')).toBeVisible()
 })
+
+// Members paste a slug or an overlay URL into OBS or a chat, so both copy
+// with one click (the full https URL, ready for an OBS browser source).
+test('the slug and the scoreboard URL copy with one click', async ({ page, context, baseURL }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const slug = `e2e-copy-${Date.now().toString(36)}`
+  await createRoom(page, 'E2E copy room', slug)
+  await expect(page).toHaveURL(`/r/${slug}/dashboard`)
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
+  const overlayUrl = `${baseURL}/r/${slug}/scoreboard`
+
+  await page.goto(`/rooms?q=${slug}`)
+  const row = page.getByRole('row').nth(1)
+  await row.getByRole('button', { name: `Copy slug ${slug}` }).click()
+  await expect.poll(clipboard).toBe(slug)
+  await row.getByRole('button', { name: 'Copy scoreboard URL' }).click()
+  await expect.poll(clipboard).toBe(overlayUrl)
+
+  await page.goto(`/r/${slug}/dashboard`)
+  await page.evaluate(() => navigator.clipboard.writeText(''))
+  await page.getByRole('button', { name: 'Copy scoreboard URL' }).click()
+  await expect.poll(clipboard).toBe(overlayUrl)
+})

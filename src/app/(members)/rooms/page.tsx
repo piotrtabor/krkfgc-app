@@ -2,6 +2,7 @@ import { ScanEye, Settings } from 'lucide-react'
 import Link from 'next/link'
 
 import { memberOrLogin } from '@/access/session'
+import { CopyButton } from '@/components/CopyButton'
 import { buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -13,6 +14,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { getPayloadClient } from '@/lib/payload'
+import { siteUrl } from '@/lib/siteUrl'
 
 import { MembersShell } from '../MembersShell'
 import { NewRoomDialog } from './NewRoomDialog'
@@ -39,7 +41,8 @@ export default async function RoomsPage({
   })
 
   return (
-    <MembersShell title="Rooms" member={member} actions={<NewRoomDialog />}>
+    <MembersShell title="Rooms" member={member}>
+      <NewRoomDialog />
       {/* A plain GET form: the search lives in the URL and needs no JavaScript. */}
       <form method="get" action="/rooms" role="search">
         <Input
@@ -67,10 +70,18 @@ export default async function RoomsPage({
               {/* On a phone the slug moves under the name, so the actions stay in view. */}
               <TableCell className="whitespace-normal">
                 <div className="font-medium">{room.name}</div>
-                <code className="text-xs text-muted-foreground sm:hidden">{room.slug}</code>
+                <CopyButton
+                  value={room.slug}
+                  label={`Copy slug ${room.slug}`}
+                  className="text-xs text-muted-foreground sm:hidden"
+                >
+                  <code>{room.slug}</code>
+                </CopyButton>
               </TableCell>
               <TableCell className="hidden text-muted-foreground sm:table-cell">
-                <code>{room.slug}</code>
+                <CopyButton value={room.slug} label={`Copy slug ${room.slug}`}>
+                  <code>{room.slug}</code>
+                </CopyButton>
               </TableCell>
               <TableCell>
                 <div className="flex justify-end gap-2">
@@ -90,6 +101,10 @@ export default async function RoomsPage({
                   >
                     <ScanEye />
                   </Link>
+                  <CopyButton
+                    value={siteUrl(`/r/${room.slug}/scoreboard`)}
+                    label="Copy scoreboard URL"
+                  />
                 </div>
               </TableCell>
             </TableRow>
