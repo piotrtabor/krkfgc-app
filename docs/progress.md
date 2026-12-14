@@ -10,9 +10,24 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 4. Domain modeling | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary | `GLOSSARY.md`, `docs/adr/` |
 | 5. Prototype | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered) | branch `prototype/obs-sse`; result in ADR 0015 |
 | 6. Codebase design | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040) | `docs/module-map.md` |
-| 7. PRD + issues | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03 and 16 done; 05 next (order below) | `docs/PRD.md`, `docs/issues/` (0041, 0049) |
+| 7. PRD + issues | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03, 05 and 16 done; 07 next (order below) | `docs/PRD.md`, `docs/issues/` (0041, 0049) |
 
-## Where we stopped (2026-12-14): issue 03 done, the app is live on https://test.krkfgc.pl
+## Where we stopped (2026-12-14, evening): issue 05 built, PR open
+
+Issue 05 (full scoreboard tab) is built on `issue-05-full-scoreboard-tab`, every acceptance check is verified by tests, and the PR is waiting for the user's review. Ten design choices are in issue 05's `## Decisions`. The ones a later issue builds on:
+- The scoreboard logo moved to issue 09, which builds Logos.
+- The draft is a pure reducer (`src/dashboard/draft.ts`) under `useRoomDraft`. DRAFT! shows only while the draft differs from the save. Feed messages reach it through the feed's `onSnapshot` handler (`useEffectEvent`), not an effect. The break tab (07) can follow the same shape.
+- "Someone else saved" means another tab: saves return their `savedAt`, and the dashboard snapshot's `lastSave` is `{ by, at }`.
+- The dashboard feed answers a signed-out request with a 401, and the page says live updates stopped. Issue 08's sign-in dialog re-opens it.
+- The save limit (`save` bucket, 60/min per member) is checked inside the command, so 07's break save gets it too.
+- Shared clock: `useNow()` (`useSyncExternalStore`), for any "time ago" or countdown text.
+- The migration `scoreboard_tab` backfills existing rooms (all games, the 7 title presets); it was tried on a scratch database.
+
+Small things noticed, not fixed: members' pages have no favicon (the browser's `/favicon.ico` request is a 404). `pnpm migrate:check` fails on Windows because `cmd.exe` has no `test`; its steps pass one by one, and CI (Linux) runs it as written.
+
+**Next:** after the user merges PR for 05, issue 07 (break tab and overlay).
+
+## Earlier (2026-12-14): issue 03 done, the app is live on https://test.krkfgc.pl
 
 PR #5 merged; the first deploy ran through `deploy.yml` with the user's approval. Every acceptance check passed, including the user's: OBS on a station PC updated from a phone save, and the session cookie shows `Secure` and `HttpOnly`. Six design choices are in issue 03's `## Decisions`.
 
@@ -32,7 +47,7 @@ Decided and dropped 2026-12-14: lowercasing capitals typed into the slug field. 
 
 Small UI changes merged 2026-12-14 (PR #7): copy buttons for the slug and the full scoreboard URL (`CopyButton`, `siteUrl()`), "+ New room" above the search, a Save icon.
 
-**Next:** issue 05 (full scoreboard tab), on branch `issue-05-full-scoreboard-tab`.
+Then issue 05 was built (above).
 
 ## Earlier (2026-12-13): issues 01, 02 and 16 merged
 

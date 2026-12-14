@@ -1,6 +1,6 @@
 # 05 Full scoreboard tab
 
-Status: todo
+Status: done
 Covers: D1 (without the logo), D4, D5, D6, D9, D10, D11, F1 (dashboard feed), F3, O1 (without the logo)
 Depends on: 02
 
@@ -20,12 +20,12 @@ The dashboard's scoreboard tab does everything today's dashboard does, plus a dr
 
 ## Acceptance checks
 
-- [ ] Two browsers on one dashboard: B has a draft, A saves; B's draft stays, B sees the toast, and B's dropdowns don't jump.
-- [ ] Without a draft, B's fields and dropdowns show A's save.
-- [ ] Unit tests for the draft reducer: draft, Undo, Reset, Swap names, remote update with and without a draft.
-- [ ] Integration test: the overlay feed's snapshot contains no display name or save time.
-- [ ] The 61st save in a minute is refused with a "wait" message.
-- [ ] Clearing a score field shows the field error with no console warnings (today a cleared score becomes `NaN` in the input's value), and a failed save shows a readable message, not an error code like "invalid".
+- [x] Two browsers on one dashboard: B has a draft, A saves; B's draft stays, B sees the toast, and B's dropdowns don't jump.
+- [x] Without a draft, B's fields and dropdowns show A's save.
+- [x] Unit tests for the draft reducer: draft, Undo, Reset, Swap names, remote update with and without a draft.
+- [x] Integration test: the overlay feed's snapshot contains no display name or save time.
+- [x] The 61st save in a minute is refused with a "wait" message.
+- [x] Clearing a score field shows the field error with no console warnings (today a cleared score becomes `NaN` in the input's value), and a failed save shows a readable message, not an error code like "invalid".
 
 ## Decisions
 
@@ -38,3 +38,4 @@ The dashboard's scoreboard tab does everything today's dashboard does, plus a dr
 - **The save limit is checked inside the room command** (2026-12-14), right after the actor check: `rateLimit('save', userId)`. A refusal is the value `{ ok: false, error: 'rate-limited', retryAfterS }`, shown as "Too many saves. Wait {n} s and try again." Every attempt by a signed-in member counts, valid or not. Commands are the only write path (0038), so the break tab's save (07) gets the limit too. A check in the server action would make it more than a one-line adapter.
 - **A signed-out dashboard feed request gets a `401`** (2026-12-14). EventSource stops retrying on a non-200 answer, and the dashboard says to sign in again; issue 08's sign-in dialog re-opens the feed after signing in. The 200-plus-event pattern of "busy" (0016) and "not-found" (0048) fits states that fix themselves; a signed-out tab can only wait for the member, so retrying would only add load.
 - **"Someone else saved" means a save from another tab** (2026-12-14). The command returns its `savedAt`; the tab remembers it, and any other `lastSave.at` that arrives while the dashboard is open highlights the line and shows the toast. The same member on a phone and a laptop gets the notice too, which is what it is for (0009: what you see may have been replaced). Comparing member ids would miss that, and `lastSave` no longer carries an id.
+- **Reset clears names and scores, not the game or title** (2026-12-14), as in the old app. Reset happens between matches, and the game and title belong to the event, not the match; clearing the title would mean re-picking it after every match.
