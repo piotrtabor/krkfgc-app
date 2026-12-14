@@ -1,0 +1,86 @@
+name: Deploy
+
+# Manual only, never during an event (P2, 0023). Runs the image CI built for
+# a commit; nothing is built on the VPS. The `production` environment holds
+# the secrets and asks its reviewer to approve each run (issue 03).
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: 'Commit to deploy, for a rollback. Empty: the newest commit on main.'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      VPS: deploy@${{ secrets.VPS_HOST }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit || 'main' }}
+
+      # The compose file and Caddyfile come from the same commit as the image.
+      - name: Name the image
+        run: echo "IMAGE_TAG=sha-$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check that CI built this commit's image
+        run: docker manifest inspect "ghcr.io/${{ github.repository }}:$IMAGE_TAG" > /dev/null
+
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          # The VPS's host key is pinned, so a deploy can't be sent to an impostor.
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Copy ops/prod to the VPS
+        run: |
+          ssh "$VPS" 'mkdir -p krkfgc/seed'
+          scp ops/prod/docker-compose.yml ops/prod/Caddyfile "$VPS:krkfgc/"
+          scp seed/seed-data.example.json "$VPS:krkfgc/seed/"
+
+      - name: Pull and start
+        run: |
+          ssh "$VPS" "IMAGE_TAG=$IMAGE_TAG bash -s" <<'EOF'
+          set -euo pipefail
+          cd krkfgc
+          test -f .env || { echo "Missing krkfgc/.env: see ops/prod/.env.example" >&2; exit 1; }
+          # Kept in .env, so a manual `docker compose up -d` here runs the same version.
+          sed -i '/^IMAGE_TAG=/d' .env
+          echo "IMAGE_TAG=$IMAGE_TAG" >> .env
+          docker compose pull --quiet
+          docker compose up -d --remove-orphans
+          docker image prune -f > /dev/null
+          EOF
+
+      # The first request starts Payload, which runs pending migrations, so
+      # this also proves they passed. It goes through Caddy and its certificate.
+      - name: Check the site answers
+        run: |
+          ssh "$VPS" 'bash -s' <<'EOF'
+          set -euo pipefail
+          host=$(sed -n 's/^SITE_HOSTNAME=//p' krkfgc/.env)
+          curl -fsS -o /dev/null --retry 20 --retry-delay 3 --retry-all-errors "https://$host/login"
+          echo "https://$host is up"
+          EOF

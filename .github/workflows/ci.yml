@@ -1,7 +1,7 @@
 name: CI
 
-# Lint, typecheck and tests on every push (P2, 0023). Image builds and
-# deploys arrive in issue 03.
+# Lint, typecheck and tests on every push; on `main`, then the production
+# image (P2, 0023). Deploys are a separate, manual workflow (deploy.yml).
 on:
   push:
   pull_request:
@@ -44,7 +44,36 @@ jobs:
         run: PGPASSWORD=krkfgc psql -h localhost -p 5433 -U krkfgc -d krkfgc -c "CREATE DATABASE krkfgc_test"
       - run: pnpm lint
       - run: pnpm typecheck
+      # A collection change must come with its migration: production only
+      # migrates, it never pushes the schema (issue 03).
+      - run: pnpm migrate:check
       - run: pnpm test:int
       - run: pnpm seed
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+
+  # Every push to main that passes the checks becomes an image, tagged with
+  # its commit so a deploy or a rollback names exactly what runs (issue 03).
+  image:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/${{ github.repository }}:sha-${{ github.sha }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

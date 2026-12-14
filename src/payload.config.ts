@@ -7,6 +7,9 @@ import { Games } from './collections/Games'
 import { Rooms } from './collections/Rooms'
 import { Themes } from './collections/Themes'
 import { Users } from './collections/Users'
+import { serverUrl } from './lib/siteUrl'
+import { migrations } from './migrations'
+import { seedOnStartup } from './seed/startup'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -18,6 +21,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
+  serverURL: serverUrl(),
   collections: [Rooms, Games, Themes, Users],
   // Unused: server code reads through the Local API, and /admin uses REST (0052).
   graphQL: { disable: true },
@@ -34,6 +38,16 @@ export default buildConfig({
       statement_timeout: 10_000,
       query_timeout: 15_000,
     },
+    // Development pushes the schema; production runs these migrations at
+    // startup, before serving (issue 03). `pnpm migrate:check` in CI catches
+    // a collection change without its migration.
+    prodMigrations: migrations,
   }),
+  // After the migrations. Only in production, where the same condition
+  // runs prodMigrations: dev and test databases are seeded by `pnpm seed`
+  // and by the tests themselves.
+  onInit: async (payload) => {
+    if (process.env.NODE_ENV === 'production') await seedOnStartup(payload, process.env)
+  },
   plugins: [],
 })

@@ -2,7 +2,15 @@
   "version": "0.2",
   "language": "en-US",
   "useGitignore": true,
-  "ignorePaths": ["cspell.json", "pnpm-lock.yaml", "src/payload-types.ts", "src/app/(payload)/**", "**/*.svg", "**/*.woff2"],
+  "ignorePaths": [
+    "cspell.json",
+    "pnpm-lock.yaml",
+    "src/payload-types.ts",
+    "src/app/(payload)/**",
+    "src/migrations/**",
+    "**/*.svg",
+    "**/*.woff2"
+  ],
   "flagWords": [
     "centre",
     "centres",
@@ -21,6 +29,9 @@
     "dialogue"
   ],
   "words": [
+    "ĄĆĘŁŃÓŚŹŻ",
+    "ąćęłńóśźż",
+    "ąćęłńśźż",
     "acpr",
     "adduser",
     "Alte",
@@ -46,12 +57,12 @@
     "dotenv",
     "fvar",
     "GAMESCORE",
-    "grayscale",
     "Gitignoring",
+    "główna",
+    "grayscale",
     "grotesk",
     "Grzegorz",
     "GSUB",
-    "główna",
     "healthcheck",
     "healthchecks",
     "hhea",
@@ -92,6 +103,7 @@
     "partysocket",
     "payloadcms",
     "pgdata",
+    "piotrtabor",
     "playbeing",
     "pnum",
     "Pocock",
@@ -132,9 +144,6 @@
     "wslview",
     "xcaddy",
     "Zaraz",
-    "ĄĆĘŁŃÓŚŹŻ",
-    "ąćęłńóśźż",
-    "ąćęłńśźż",
     "ŻÓŁTA"
   ]
 }

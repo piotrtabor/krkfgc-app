@@ -16,6 +16,8 @@ Payload 3 inside Next.js, on Postgres. Hosted stream overlays for KRK FGC events
 - Overlays and the overlay feed are public and read-only, and they never carry member data (0002, 0031).
 - Members' pages use shadcn/ui components with minimal Tailwind (U1). Add a component with `pnpm dlx shadcn@latest add <name>` when a page first needs it. Overlays never load this CSS (0059).
 - Theme colors are strict hex only, so a color can never carry CSS (0021).
+- A change to a collection's fields needs a migration: `pnpm payload migrate:create <name>`, committed with the change. Development pushes the schema; production only runs migrations, at startup. `pnpm migrate:check` (in CI) fails without one.
+- The public hostname lives only in `SITE_HOSTNAME` on the VPS (0042). Build absolute URLs with `siteUrl()`; never read the hostname in `next.config.ts` or a `NEXT_PUBLIC_` var, which are frozen at build time.
 - American English spelling (`color`, `center`), enforced by cspell in `pnpm lint` (0051). Add genuine project terms and names to `words` in `cspell.json`.
 - Comments say *why* the code is the way it is, or cite the ADR that decided it. Plans and history live in `docs/issues/` and git, so a comment stays true until the code changes.
 - Real tips and other private content stay out of the public repo: they go in `seed/seed-data.local.json`, which is gitignored (0027).
@@ -35,6 +37,7 @@ The session cookie is always `Secure`, so a phone can't sign in over `http://<la
 
 - Unit tests sit next to their module (`*.test.ts`). Integration tests (`tests/int`) run against the real `krkfgc_test` database. No mocking Payload (0039). Each test makes its own rooms with unique slugs.
 - `pnpm test:e2e` runs Playwright against the dev server and the dev database, which must be seeded first.
+- To test the production image locally: `docker build -t ghcr.io/piotrtabor/krkfgc-app:local .`, copy `ops/prod/` and `seed/seed-data.example.json` (into `seed/`) to a scratch folder with a `.env` from `ops/prod/.env.example` (`SITE_HOSTNAME=localhost`, `IMAGE_TAG=local`), then `docker compose up -d --pull missing`. Create the e2e member through `/api/users` as the first admin, and run `E2E_BASE_URL=https://localhost pnpm test:e2e`.
 - Locally every login shares one IP bucket (there's no Caddy to add `X-Forwarded-For`), and the e2e run adds one failed login. If sign-in says "Too many failed logins from this network", restart `pnpm dev`: the counter lives in memory (0057).
 
 ## Working with the user

@@ -7,6 +7,8 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  // The Docker image runs .next/standalone/server.js (issue 03).
+  output: 'standalone',
   // Testing on a phone in development goes through an HTTPS tunnel,
   // because the session cookie is always Secure (AGENTS.md).
   allowedDevOrigins: ['*.trycloudflare.com'],
