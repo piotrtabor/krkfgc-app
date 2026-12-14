@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { colorsField } from '../themes/fields'
+import { colorsField, overlayTextsField, tipsField } from '../themes/fields'
 
 /**
  * A room: one station's overlays. Rooms are changed only through Room
@@ -25,6 +25,8 @@ export const Rooms: CollectionConfig = {
     { name: 'themeName', type: 'text', required: true },
     // The room's own copy of the theme (0022).
     colorsField,
+    overlayTextsField,
+    tipsField,
     {
       // Room-only settings: what the dashboard offers this station (0008).
       // `createRoom` fills them with defaults.
@@ -50,6 +52,27 @@ export const Rooms: CollectionConfig = {
         { name: 'p2Score', type: 'number', required: true, defaultValue: 0 },
         { name: 'title', type: 'text', defaultValue: '' },
         // Who saved last and when, for the dashboard only (0009, 0031).
+        { name: 'savedBy', type: 'relationship', relationTo: 'users' },
+        { name: 'savedAt', type: 'date' },
+      ],
+    },
+    {
+      name: 'liveBreak',
+      type: 'group',
+      fields: [
+        { name: 'showMessage', type: 'checkbox', required: true, defaultValue: true },
+        {
+          name: 'messageType',
+          type: 'select',
+          required: true,
+          defaultValue: 'default',
+          options: ['default', 'custom', 'timer'],
+        },
+        { name: 'customAbove', type: 'text', defaultValue: '' },
+        { name: 'customText', type: 'text', defaultValue: '' },
+        // An absolute instant, never HH:MM (0010).
+        { name: 'timerTarget', type: 'date' },
+        { name: 'showTips', type: 'checkbox', required: true, defaultValue: true },
         { name: 'savedBy', type: 'relationship', relationTo: 'users' },
         { name: 'savedAt', type: 'date' },
       ],

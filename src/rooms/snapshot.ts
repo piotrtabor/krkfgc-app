@@ -1,8 +1,10 @@
 import { relationId } from '@/lib/relationId'
+import type { BreakState } from '@/live-state/break'
 import type { ScoreboardInput } from '@/live-state/scoreboard'
 import type { Game, Room, User } from '@/payload-types'
 import { getPayloadClient } from '@/lib/payload'
 import type { ThemeColors } from '@/themes/colors'
+import type { OverlayTexts } from '@/themes/texts'
 
 export type Audience = 'overlay' | 'dashboard'
 
@@ -28,6 +30,14 @@ export type Snapshot = {
     p2Score: number
     game: { name: string; shortCode: string; hudLayout: HudLayout } | null
   }
+  break: BreakState & {
+    texts: OverlayTexts
+    tips: string[]
+    /** Null until issue 09 adds Logos: the overlay draws the bundled logo. */
+    mainLogo: { url: string } | null
+    /** Empty until issue 09 adds MarqueeImages (issue 07, Decisions). */
+    marquee: { url: string; width: number; height: number }[]
+  }
 }
 
 /** Who saved a tab last, and when. Dashboard only (0009, 0031). */
@@ -38,15 +48,19 @@ export type LastSave = {
   at: string
 }
 
+/** One dashboard tab as saved, and who saved it last. */
+export type SavedTab<T> = { saved: T; lastSave: LastSave | null }
+
 /**
  * The members-only dashboard feed's message: the overlay's snapshot plus
- * what only the dashboard needs. The saved tab is in input form, so the
- * draft can start from it (`game` is an id).
+ * what only the dashboard needs. Each saved tab is in the form its draft
+ * starts from (the scoreboard's `game` is an id; the break's timer is its
+ * target, which the tab turns into HH:MM).
  */
 export type DashboardSnapshot = Snapshot & {
   dashboard: {
-    scoreboard: ScoreboardInput
-    lastSave: LastSave | null
+    scoreboard: SavedTab<ScoreboardInput>
+    break: SavedTab<BreakState>
     games: { id: number; name: string; shortCode: string }[]
     titlePresets: string[]
   }
@@ -68,6 +82,7 @@ export function toSnapshot(room: Room, audience: 'dashboard'): DashboardSnapshot
 export function toSnapshot(room: Room, audience: Audience): Snapshot | DashboardSnapshot
 export function toSnapshot(room: Room, audience: Audience): Snapshot | DashboardSnapshot {
   const live = room.liveScoreboard
+  const liveBreak = room.liveBreak
   const game = typeof live.game === 'object' ? (live.game as Game) : null
 
   const snapshot: Snapshot = {
@@ -87,15 +102,41 @@ export function toSnapshot(room: Room, audience: Audience): Snapshot | Dashboard
           }
         : null,
     },
+    break: {
+      // A room made before the break tab has no saved break yet.
+      showMessage: liveBreak?.showMessage ?? true,
+      messageType: liveBreak?.messageType ?? 'default',
+      customAbove: liveBreak?.customAbove ?? '',
+      customText: liveBreak?.customText ?? '',
+      timerTarget: liveBreak?.timerTarget ?? null,
+      showTips: liveBreak?.showTips ?? true,
+      texts: { ...room.overlayTexts },
+      tips: (room.tips ?? []).map((tip) => tip.text),
+      mainLogo: null,
+      marquee: [],
+    },
   }
   if (audience === 'overlay') return snapshot
+  const {
+    texts: _texts,
+    tips: _tips,
+    mainLogo: _logo,
+    marquee: _marquee,
+    ...savedBreak
+  } = snapshot.break
 
   const { title, p1Name, p2Name, p1Score, p2Score } = snapshot.scoreboard
   return {
     ...snapshot,
     dashboard: {
-      scoreboard: { game: relationId(live.game), title, p1Name, p2Name, p1Score, p2Score },
-      lastSave: lastSave(live.savedBy, live.savedAt),
+      scoreboard: {
+        saved: { game: relationId(live.game), title, p1Name, p2Name, p1Score, p2Score },
+        lastSave: lastSave(live.savedBy, live.savedAt),
+      },
+      break: {
+        saved: savedBreak,
+        lastSave: lastSave(room.liveBreak?.savedBy, room.liveBreak?.savedAt),
+      },
       games: (room.roomSettings?.games ?? [])
         .filter((item): item is Game => typeof item === 'object')
         .map(({ id, name, shortCode }) => ({ id, name, shortCode })),

@@ -45,11 +45,19 @@ export function sseEvent(event: string, data: unknown): string {
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`
 }
 
+/**
+ * A feed's `snapshot` message. `serverTime` lets an overlay correct its
+ * clock for the countdown (0010; issue 07, Decisions).
+ */
+export type FeedMessage<S> = { snapshot: S; serverTime: number }
+
 async function snapshotEvent(slug: string, audience: Audience): Promise<string> {
   const snapshot = await loadSnapshot(slug, audience)
   // An unknown slug still gets a normal response, so EventSource keeps the
   // connection and picks the room up once it exists (0015, 0048).
-  return snapshot ? sseEvent('snapshot', snapshot) : sseEvent('not-found', { slug })
+  if (!snapshot) return sseEvent('not-found', { slug })
+  const message: FeedMessage<typeof snapshot> = { snapshot, serverTime: Date.now() }
+  return sseEvent('snapshot', message)
 }
 
 export function openRoomFeed({

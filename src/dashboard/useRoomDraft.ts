@@ -18,8 +18,8 @@ export type SaveScoreboard = (values: ScoreboardDraft) => Promise<SaveScoreboard
  */
 export function useRoomDraft(slug: string, initial: DashboardSnapshot, save: SaveScoreboard) {
   const [state, dispatch] = useReducer(draftReducer, {
-    saved: initial.dashboard.scoreboard,
-    savedAt: initial.dashboard.lastSave?.at ?? null,
+    saved: initial.dashboard.scoreboard.saved,
+    savedAt: initial.dashboard.scoreboard.lastSave?.at ?? null,
     draft: null,
   })
   // The time of a save from another tab that arrived while this one was open.
@@ -43,11 +43,11 @@ export function useRoomDraft(slug: string, initial: DashboardSnapshot, save: Sav
   const { snapshot, status } = useRoomFeed(slug, 'dashboard', initial, (next, previousSnapshot) => {
     dispatch({
       type: 'remote',
-      saved: next.dashboard.scoreboard,
-      at: next.dashboard.lastSave?.at ?? null,
+      saved: next.dashboard.scoreboard.saved,
+      at: next.dashboard.scoreboard.lastSave?.at ?? null,
     })
-    const last = next.dashboard.lastSave
-    const previous = (previousSnapshot ?? initial).dashboard.lastSave
+    const last = next.dashboard.scoreboard.lastSave
+    const previous = (previousSnapshot ?? initial).dashboard.scoreboard.lastSave
     if (!last || last.at === previous?.at || ownSaveTimes.current.has(last.at)) return
     if (saving.current) savesDuringOwnSave.current.push(last)
     else notice(last)
@@ -87,9 +87,9 @@ export function useRoomDraft(slug: string, initial: DashboardSnapshot, save: Sav
     pending,
     errors,
     message,
-    lastSave: current.dashboard.lastSave,
+    lastSave: current.dashboard.scoreboard.lastSave,
     lastSaveIsNew:
-      highlightedSaveAt !== null && current.dashboard.lastSave?.at === highlightedSaveAt,
+      highlightedSaveAt !== null && current.dashboard.scoreboard.lastSave?.at === highlightedSaveAt,
     games: current.dashboard.games,
     titlePresets: current.dashboard.titlePresets,
     status,

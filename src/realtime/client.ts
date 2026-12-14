@@ -4,6 +4,8 @@ import { useEffect, useEffectEvent, useState } from 'react'
 
 import type { Audience, DashboardSnapshot, Snapshot } from '@/rooms/snapshot'
 
+import type { FeedMessage } from './broadcast'
+
 export type FeedStatus = 'connecting' | 'live' | 'not-found' | 'reconnecting' | 'closed'
 
 type SnapshotFor<A extends Audience> = A extends 'dashboard' ? DashboardSnapshot : Snapshot
@@ -36,7 +38,10 @@ export function useRoomFeed<A extends Audience>(
     const source = new EventSource(path)
 
     source.addEventListener('snapshot', (event) => {
-      handleSnapshot(JSON.parse((event as MessageEvent<string>).data) as SnapshotFor<A>)
+      const message = JSON.parse((event as MessageEvent<string>).data) as FeedMessage<
+        SnapshotFor<A>
+      >
+      handleSnapshot(message.snapshot)
     })
     source.addEventListener('not-found', () => {
       setSnapshot(null)

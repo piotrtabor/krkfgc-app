@@ -62,7 +62,8 @@ function wallTime(instant: number): WallTime {
 const asUtc = (t: WallTime) => Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute)
 
 /** Warsaw's offset from UTC at an instant, in ms. */
-const offsetAt = (instant: number) => asUtc(wallTime(instant)) - Math.floor(instant / 60_000) * 60_000
+const offsetAt = (instant: number) =>
+  asUtc(wallTime(instant)) - Math.floor(instant / 60_000) * 60_000
 
 /**
  * The instant a Warsaw wall time names. A time in the spring gap moves
@@ -131,7 +132,11 @@ export function toBreakState(
   const target = timerTarget(timer, now)
   if (rest.messageType === 'timer' && new Date(target).getTime() <= now) {
     const time = hhmm(timer)
-    return { ok: false, field: 'timer', message: `${time} has passed. Tick "tomorrow" for ${time} tomorrow.` }
+    return {
+      ok: false,
+      field: 'timer',
+      message: `${time} has passed. Tick "tomorrow" for ${time} tomorrow.`,
+    }
   }
   return { ok: true, state: { ...rest, timerTarget: target } }
 }
