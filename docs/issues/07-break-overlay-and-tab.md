@@ -14,6 +14,7 @@ The break screen: marquee, logo, message, tips, and a countdown timer controlled
 - The countdown corrects for the clock offset between the overlay and the server; at zero it falls back to the default message.
 - Tips rotate every 20 s with a cross-fade (fixes current bug 5).
 - Overlay sections are memoized on their slice of the snapshot, and the feed client shares unchanged objects, so a score-only save doesn't restart the marquee or the tips (0036).
+- Tips join the seed schema (`SeedData` in `src/seed/seed.ts`). `seed/seed-data.local.json` gets the 12 real tips and the "Czy wiesz, że..." heading from the old app (`../overlay/src/app/(overlays)/break/Tips.tsx`); the example file gets placeholders (0027). The startup seed only fills an empty library, so `test.krkfgc.pl` gets them when its database is emptied before the cutover (issue 15).
 
 ## Acceptance checks
 
