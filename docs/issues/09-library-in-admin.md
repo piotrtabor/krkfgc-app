@@ -16,6 +16,7 @@ Members manage games, logos, marquee images and box images in `/admin`, without 
 - Uploads are at most 10 MB; SVG is allowed (0016, 0021).
 - Every uploaded file is served with `Content-Security-Policy: sandbox` and `X-Content-Type-Options: nosniff` (0021).
 - Open question: sharp is not in the Payload config (0052). Check whether Payload still records an image's width and height without it, and whether the library wants thumbnails (for example of game screenshots). Add sharp back only if either needs it.
+- Decide how the library's starting images get in: the bijatyki, kusoge and krashout logos, the 6 marquee images and the box SVGs in the old app's `src/assets/` (a private repo). They can't be committed to this public repo: either a gitignored seed folder next to `seed-data.local.json`, or one upload in `/admin` after the cutover.
 
 ## Acceptance checks
 
