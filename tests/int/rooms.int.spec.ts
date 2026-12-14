@@ -4,7 +4,7 @@ import type { Actor } from '@/access/actor'
 import { getPayloadClient } from '@/lib/payload'
 import { openFeedCount, openRoomFeed } from '@/realtime/broadcast'
 import { createRoom, saveScoreboard } from '@/rooms/commands'
-import type { Snapshot } from '@/rooms/snapshot'
+import type { DashboardSnapshot, Snapshot } from '@/rooms/snapshot'
 import { DEFAULT_TITLE_PRESETS } from '@/rooms/rules'
 import { readSeedData, seed } from '@/seed/seed'
 
@@ -32,9 +32,9 @@ async function storedRoom(slug: string) {
 }
 const open: { close: () => Promise<void> }[] = []
 
-function openFeed(slug: string) {
+function openFeed(slug: string, audience: 'overlay' | 'dashboard' = 'overlay') {
   const controller = new AbortController()
-  const events = readEvents(openRoomFeed({ slug, audience: 'overlay', signal: controller.signal }))
+  const events = readEvents(openRoomFeed({ slug, audience, signal: controller.signal }))
   open.push({
     close: async () => {
       controller.abort()
@@ -77,8 +77,8 @@ describe('createRoom', () => {
     const slug = uniqueSlug()
     await createRoom(actor, { name: 'Lists', slug })
     const room = await storedRoom(slug)
-    expect(room.roomSettings.games).toEqual(games.map((game) => game.id))
-    expect(room.roomSettings.titlePresets?.map((preset) => preset.text)).toEqual([
+    expect(room.roomSettings?.games).toEqual(games.map((game) => game.id))
+    expect(room.roomSettings?.titlePresets?.map((preset) => preset.text)).toEqual([
       ...DEFAULT_TITLE_PRESETS,
     ])
     expect(DEFAULT_TITLE_PRESETS).toContain('KRK FGC SF6 Swiss')
@@ -245,6 +245,58 @@ describe('saveScoreboard', () => {
 })
 
 describe('room feed', () => {
+  it('gives the overlay the title, but never a display name or a save time (F3)', async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Public', slug })
+    await saveScoreboard(actor, slug, scoreboard({ title: 'Grand Finals', p1Name: 'Daigo' }))
+    const savedAt = (await storedRoom(slug)).liveScoreboard.savedAt!
+
+    const { event, data } = await openFeed(slug).next()
+    expect(event).toBe('snapshot')
+    expect((data as Snapshot).scoreboard).toMatchObject({ title: 'Grand Finals', p1Name: 'Daigo' })
+    const json = JSON.stringify(data)
+    expect(json).not.toContain(actor.displayName)
+    expect(json).not.toContain(savedAt)
+    expect(json).not.toContain(savedAt.slice(0, 16))
+    expect(data).not.toHaveProperty('dashboard')
+  })
+
+  it('gives the dashboard who saved when, and the room\'s games and title presets', async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Members', slug })
+    const before = await openFeed(slug, 'dashboard').next()
+    expect((before.data as DashboardSnapshot).dashboard.lastSave).toBeNull()
+
+    const input = scoreboard({ game: gameId('sf6'), title: 'Top 8', p1Score: 2 })
+    await saveScoreboard(actor, slug, input)
+    const { data } = await openFeed(slug, 'dashboard').next()
+    const { dashboard } = data as DashboardSnapshot
+    expect(dashboard.scoreboard).toEqual(input)
+    expect(dashboard.lastSave).toEqual({
+      by: actor.displayName,
+      byId: actor.userId,
+      at: (await storedRoom(slug)).liveScoreboard.savedAt,
+    })
+    expect(dashboard.games.map((game) => game.shortCode)).toEqual(games.map((g) => g.shortCode))
+    expect(dashboard.games[0]).toEqual({ id: games[0].id, name: expect.any(String), shortCode: games[0].shortCode })
+    expect(dashboard.titlePresets).toEqual([...DEFAULT_TITLE_PRESETS])
+  })
+
+  it('names a deleted member "a removed member"', async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Gone', slug })
+    const { actor: leaving, user } = await createMember()
+    await saveScoreboard(leaving, slug, scoreboard())
+    const payload = await getPayloadClient()
+    await payload.delete({ collection: 'users', id: user.id, overrideAccess: true })
+
+    const { data } = await openFeed(slug, 'dashboard').next()
+    expect((data as DashboardSnapshot).dashboard.lastSave).toMatchObject({
+      by: 'a removed member',
+      byId: null,
+    })
+  })
+
   it('tells a feed for an unknown slug "not-found", then sends the room once it is created (0048)', async () => {
     const slug = uniqueSlug('later')
     const feed = openFeed(slug)
