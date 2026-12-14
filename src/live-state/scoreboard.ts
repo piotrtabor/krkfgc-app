@@ -7,18 +7,13 @@ const Score = z
   .min(0, 'A score cannot be negative')
   .max(999, 'A score is at most 999')
 
-/** What a member saves from the scoreboard tab. */
+/** What a member saves from the scoreboard tab. `game` is a Games id. */
 export const ScoreboardInput = z.object({
+  game: z.number({ error: 'Pick a game' }).int().positive(),
+  title: z.string().trim().max(64, 'A title is at most 64 characters'),
   p1Name: PlayerName,
   p2Name: PlayerName,
   p1Score: Score,
   p2Score: Score,
 })
 export type ScoreboardInput = z.infer<typeof ScoreboardInput>
-
-export const defaultScoreboard: ScoreboardInput = {
-  p1Name: '',
-  p2Name: '',
-  p1Score: 0,
-  p2Score: 0,
-}
