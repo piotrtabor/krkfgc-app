@@ -10,7 +10,7 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 4. Domain modeling | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary | `GLOSSARY.md`, `docs/adr/` |
 | 5. Prototype | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered) | branch `prototype/obs-sse`; result in ADR 0015 |
 | 6. Codebase design | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040) | `docs/module-map.md` |
-| 7. PRD + issues | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03 and 16 done; 04 next | `docs/PRD.md`, `docs/issues/` (0041, 0049) |
+| 7. PRD + issues | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03 and 16 done; 05 next (order below) | `docs/PRD.md`, `docs/issues/` (0041, 0049) |
 
 ## Where we stopped (2026-12-14): issue 03 done, the app is live on https://test.krkfgc.pl
 
@@ -24,7 +24,15 @@ How it runs now:
 
 Decided and dropped 2026-12-14: lowercasing capitals typed into the slug field. The user keeps the current rule (lowercase only, with the message).
 
-**Next:** issue 04 (rooms page), best in a fresh session.
+**Build order (agreed 2026-12-14; the numbers are not the order):** 05 → 07 → 08 → 09 → 10 → 04 → 11 → 06 → 12 → 13 → 14 → 15.
+- 05 first: seven issues wait on it (06–12, and 14 through 08), and it brings the dashboard up to the old app's level.
+- 07 and 08 next: with them a station is usable at an event (break screen, overlays that recover on their own).
+- 04 after 10: its break URL needs 07, its OBS hint (the room's resolution) and customization link need 10, and its "too short" badge needs 09 and 10. Built then, it has no placeholders.
+- 13 near the end: test.krkfgc.pl holds only disposable data until the cutover empties it (issue 15).
+
+Small UI changes merged 2026-12-14 (PR #7): copy buttons for the slug and the full scoreboard URL (`CopyButton`, `siteUrl()`), "+ New room" above the search, a Save icon.
+
+**Next:** issue 05 (full scoreboard tab), on branch `issue-05-full-scoreboard-tab`.
 
 ## Earlier (2026-12-13): issues 01, 02 and 16 merged
 
