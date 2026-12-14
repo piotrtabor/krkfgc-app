@@ -18,6 +18,8 @@ ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
 # The app's files stay owned by root, so the app can't change its own code.
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
+# Standalone output leaves public/ out: the manifest's icons live there.
+COPY --from=build /app/public ./public
 # The placeholder library. The VPS mounts its own seed folder over this,
 # with the real seed-data.local.json (0027).
 COPY seed/seed-data.example.json ./seed/

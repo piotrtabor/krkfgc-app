@@ -20,6 +20,13 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    // The app's own icons (src/app), in place of Payload's.
+    meta: {
+      icons: [
+        { rel: 'icon', type: 'image/png', url: '/icon.png' },
+        { rel: 'apple-touch-icon', type: 'image/png', url: '/apple-icon.png' },
+      ],
+    },
   },
   serverURL: serverUrl(),
   collections: [Rooms, Games, Themes, Users],
