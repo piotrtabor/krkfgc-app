@@ -5,3 +5,11 @@ body {
   margin: 0;
   padding: 0;
 }
+
+/* The break overlay's marquee moves by one set of images, then starts over
+   where the next set looks the same. */
+@keyframes break-marquee {
+  to {
+    transform: translateX(var(--marquee-shift));
+  }
+}

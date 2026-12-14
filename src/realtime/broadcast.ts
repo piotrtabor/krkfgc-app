@@ -1,4 +1,4 @@
-import { type Audience, loadSnapshot } from '@/rooms/snapshot'
+import { type Audience, type Snapshot, loadSnapshot } from '@/rooms/snapshot'
 
 /**
  * Room broadcast: the in-process registry of open feeds (0015).
@@ -50,6 +50,14 @@ export function sseEvent(event: string, data: unknown): string {
  * clock for the countdown (0010; issue 07, Decisions).
  */
 export type FeedMessage<S> = { snapshot: S; serverTime: number }
+
+/** A room's snapshot with the server's time: what a feed sends, and what an overlay page renders first. */
+export async function loadFeedMessage(
+  slug: string,
+  audience: 'overlay',
+): Promise<FeedMessage<Snapshot | null>> {
+  return { snapshot: await loadSnapshot(slug, audience), serverTime: Date.now() }
+}
 
 async function snapshotEvent(slug: string, audience: Audience): Promise<string> {
   const snapshot = await loadSnapshot(slug, audience)
