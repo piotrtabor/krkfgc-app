@@ -5,7 +5,7 @@ Payload 3 inside Next.js, on Postgres. Hosted stream overlays for KRK FGC events
 ## Start here
 
 - **Progress**: read `docs/progress.md` first. It says where the work stopped and what's next.
-- **Issues**: work comes from `docs/issues/NN-*.md` (0041). The PR that finishes an issue sets its `Status:` to `done` in the same commit.
+- **Issues**: work comes from `docs/issues/NN-*.md` (0041), built with the steps in `.claude/skills/slice/SKILL.md` (`/slice NN`). The PR that finishes an issue sets its `Status:` to `done` in the same commit.
 - **Terms**: use the words in `GLOSSARY.md` in code, docs and UI (a room's data connection is a **feed**; the match display is the **scoreboard**).
 - **Design**: `docs/module-map.md` names the modules and their interfaces. `docs/PRD.md` holds the requirement IDs that issues cite.
 - **Decisions**: `docs/adr/`, indexed by topic in `docs/adr/README.md`. Write an ADR when a future reader would likely undo or re-argue the decision without knowing why; the signals (surprising, real trade-off, costly to reverse outside the code) are in that README. Other decisions go in a `## Decisions` section of the issue they were made in.
