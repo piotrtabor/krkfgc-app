@@ -18,9 +18,9 @@ The break screen: marquee, logo, message, tips, and a countdown timer controlled
 
 ## Acceptance checks
 
-- [ ] Unit tests for `timerTarget` across a DST change and with "tomorrow", and for `countdown`.
-- [ ] A timer set on the dashboard counts down on the overlay even when the overlay PC's clock is a minute off.
-- [ ] Renderer test: a score-only change doesn't restart the tips or the marquee (0036).
+- [x] Unit tests for `timerTarget` across a DST change and with "tomorrow", and for `countdown`.
+- [x] A timer set on the dashboard counts down on the overlay even when the overlay PC's clock is a minute off. (e2e with the browser clock a minute slow, also before the feed connects.)
+- [x] Renderer test: a score-only change doesn't restart the tips or the marquee (0036).
 - [ ] Tips cross-fade every 20 s.
 
 ## Decisions

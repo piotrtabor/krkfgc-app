@@ -12,7 +12,18 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 6. Codebase design | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040) | `docs/module-map.md` |
 | 7. PRD + issues | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03, 05 and 16 done; 07 next (order below) | `docs/PRD.md`, `docs/issues/` (0041, 0049) |
 
-## Where we stopped (2026-12-14, evening): issue 05 built, PR open
+## Where we stopped (2026-12-15, night): issue 07 built, PR #11 open
+
+Issue 07 (break overlay and break tab) is built on `issue-07-break-overlay-and-tab`, PR #11, CI green. Three of four acceptance checks are verified by tests; the user still watches the tips cross-fade on `/r/{slug}/break` (then `Status: done`). Ten decisions are in issue 07's `## Decisions`. The ones a later issue builds on:
+- Feed messages are `{ snapshot, serverTime }`; `useRoomFeed` returns `serverOffset` and shares unchanged objects (`replaceEqualDeep`). An overlay open across a deploy can't read the new shape until it reloads: issue 08's self-recovery should cover a format change.
+- The dashboard snapshot holds each tab as `{ saved, lastSave }`; `useDashboard` opens one feed and keeps a draft per tab (`src/dashboard/useDashboard.ts`).
+- Issue 09 fills the snapshot's `break.mainLogo` (null: the bundled logo) and `break.marquee` (empty, over a black base).
+- Themes and room copies hold the break gradient (in `colors`), `overlayTexts` and `tips`; issue 10 edits them. Existing themes on test.krkfgc.pl have no tips until the cutover reseed (issue 15).
+- The dev database got the `break_tab` SQL applied by hand (rooms kept); its themes have no tips either.
+
+**Next:** after the user merges PR #11, issue 08 (overlays that recover on their own, sign-in dialog).
+
+## Earlier (2026-12-14, evening): issue 05 built, PR open
 
 Issue 05 (full scoreboard tab) is built on `issue-05-full-scoreboard-tab`, every acceptance check is verified by tests, and the PR is waiting for the user's review. Ten design choices are in issue 05's `## Decisions`. The ones a later issue builds on:
 - The scoreboard logo moved to issue 09, which builds Logos.
