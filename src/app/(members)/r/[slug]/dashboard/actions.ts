@@ -1,13 +1,10 @@
 'use server'
 
 import { actingMember } from '@/access/session'
-import { type CommandResult, saveScoreboard } from '@/rooms/commands'
-import type { ScoreboardInput } from '@/live-state/scoreboard'
+import type { ScoreboardDraft } from '@/dashboard/draft'
+import { saveScoreboard } from '@/rooms/commands'
 
 // A one-line adapter over the command (0038).
-export async function saveScoreboardAction(
-  slug: string,
-  input: ScoreboardInput,
-): Promise<CommandResult> {
+export async function saveScoreboardAction(slug: string, input: ScoreboardDraft) {
   return saveScoreboard(await actingMember(), slug, input)
 }

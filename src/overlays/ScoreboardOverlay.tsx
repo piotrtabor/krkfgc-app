@@ -4,6 +4,7 @@ import type { Snapshot } from '@/rooms/snapshot'
 
 import { fitFontSize } from './fitText'
 import { PlayerBox } from './PlayerBox'
+import { TitleBox } from './TitleBox'
 
 // Sizes from today's Overlay.module.css (0019).
 const BOX_WIDTH = 496.6
@@ -55,8 +56,8 @@ function Name({ name, testId }: { name: string; testId: string }) {
 }
 
 /**
- * The scoreboard overlay (0037): P1 and P2 boxes with names and scores,
- * placed by the game's HUD layout.
+ * The scoreboard overlay (0037): P1 and P2 boxes with names and scores, and
+ * the title box, placed by the game's HUD layout.
  */
 export function ScoreboardOverlay({ snapshot }: { snapshot: Snapshot }) {
   const { scoreboard, colors } = snapshot
@@ -67,6 +68,7 @@ export function ScoreboardOverlay({ snapshot }: { snapshot: Snapshot }) {
   return (
     // Temporary generic font: the overlay font is DINish (0044).
     <div style={{ color: colors.text, fontFamily: 'Arial, sans-serif' }}>
+      <TitleBox title={scoreboard.title} top={layout?.titleTop ?? 0} colors={colors} />
       <div
         style={{
           position: 'absolute',
