@@ -1,6 +1,6 @@
 # 07 Break overlay and break tab
 
-Status: todo
+Status: done
 Covers: D3, D7, O3, O4, O5, O7, O9
 Depends on: 05
 
@@ -21,7 +21,7 @@ The break screen: marquee, logo, message, tips, and a countdown timer controlled
 - [x] Unit tests for `timerTarget` across a DST change and with "tomorrow", and for `countdown`.
 - [x] A timer set on the dashboard counts down on the overlay even when the overlay PC's clock is a minute off. (e2e with the browser clock a minute slow, also before the feed connects.)
 - [x] Renderer test: a score-only change doesn't restart the tips or the marquee (0036).
-- [ ] Tips cross-fade every 20 s.
+- [x] Tips cross-fade every 20 s. (Checked by the user on the dev server, 2026-12-15.)
 
 ## Decisions
 

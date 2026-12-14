@@ -14,7 +14,7 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 
 ## Where we stopped (2026-12-15, night): issue 07 built, PR #11 open
 
-Issue 07 (break overlay and break tab) is built on `issue-07-break-overlay-and-tab`, PR #11, CI green. Three of four acceptance checks are verified by tests; the user still watches the tips cross-fade on `/r/{slug}/break` (then `Status: done`). Ten decisions are in issue 07's `## Decisions`. The ones a later issue builds on:
+Issue 07 (break overlay and break tab) is built on `issue-07-break-overlay-and-tab`, PR #11, CI green. All four acceptance checks are verified (the tips cross-fade by the user, on the dev server), and the issue is `done`. Ten decisions are in issue 07's `## Decisions`. The ones a later issue builds on:
 - Feed messages are `{ snapshot, serverTime }`; `useRoomFeed` returns `serverOffset` and shares unchanged objects (`replaceEqualDeep`). An overlay open across a deploy can't read the new shape until it reloads: issue 08's self-recovery should cover a format change.
 - The dashboard snapshot holds each tab as `{ saved, lastSave }`; `useDashboard` opens one feed and keeps a draft per tab (`src/dashboard/useDashboard.ts`).
 - Issue 09 fills the snapshot's `break.mainLogo` (null: the bundled logo) and `break.marquee` (empty, over a black base).
