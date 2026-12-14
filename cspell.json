@@ -2,7 +2,15 @@
   "version": "0.2",
   "language": "en-US",
   "useGitignore": true,
-  "ignorePaths": ["cspell.json", "pnpm-lock.yaml", "src/payload-types.ts", "src/app/(payload)/**", "**/*.svg", "**/*.woff2"],
+  "ignorePaths": [
+    "cspell.json",
+    "pnpm-lock.yaml",
+    "src/payload-types.ts",
+    "src/app/(payload)/**",
+    "src/migrations/**",
+    "**/*.svg",
+    "**/*.woff2"
+  ],
   "flagWords": [
     "centre",
     "centres",
