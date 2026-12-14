@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest'
 
+import type { BreakState } from '@/live-state/break'
 import type { ScoreboardInput } from '@/live-state/scoreboard'
 
-import { type DraftState, draftReducer, saveErrorMessage, shown } from './draft'
+import {
+  type BreakDraftState,
+  type DraftState,
+  breakDraftReducer,
+  draftReducer,
+  saveErrorMessage,
+  shown,
+  toBreakInput,
+} from './draft'
 
 const saved: ScoreboardInput = {
   game: 1,
@@ -102,6 +111,57 @@ describe('draftReducer', () => {
     state = draftReducer(state, { type: 'remote', saved: theirs, at: T2 })
     state = draftReducer(state, { type: 'saved', saved: mine, at: T1 })
     expect(state).toEqual({ saved: theirs, savedAt: T2, draft: null })
+  })
+})
+
+describe('breakDraftReducer', () => {
+  const savedBreak: BreakState = {
+    showMessage: true,
+    messageType: 'timer',
+    customAbove: '',
+    customText: '',
+    timerTarget: '2026-12-14T17:00:00.000Z',
+    showTips: true,
+  }
+  const cleanBreak: BreakDraftState = { saved: savedBreak, savedAt: null, draft: null }
+
+  it('starts a draft on an edit and closes it when the edit is undone by hand', () => {
+    const edited = breakDraftReducer(cleanBreak, { type: 'edit', patch: { messageType: 'custom' } })
+    expect(shown(edited).messageType).toBe('custom')
+    expect(edited.draft).not.toBeNull()
+    expect(breakDraftReducer(edited, { type: 'edit', patch: { messageType: 'timer' } }).draft).toBeNull()
+  })
+
+  it('compares the timer by its target, so the same moment is no draft', () => {
+    const later = breakDraftReducer(cleanBreak, {
+      type: 'edit',
+      patch: { timerTarget: '2026-12-14T17:30:00.000Z' },
+    })
+    expect(later.draft).not.toBeNull()
+    const back = breakDraftReducer(later, {
+      type: 'edit',
+      patch: { timerTarget: '2026-12-14T17:00:00.000Z' },
+    })
+    expect(back.draft).toBeNull()
+  })
+
+  it('a remote break save never overwrites an open draft', () => {
+    const edited = breakDraftReducer(cleanBreak, { type: 'edit', patch: { showTips: false } })
+    const remote = { ...savedBreak, customText: 'Top 8' }
+    const state = breakDraftReducer(edited, { type: 'remote', saved: remote, at: T1 })
+    expect(state.saved).toEqual(remote)
+    expect(shown(state)).toEqual({ ...savedBreak, showTips: false })
+  })
+})
+
+describe('toBreakInput', () => {
+  it('sends the timer as HH:MM and "tomorrow" in Warsaw, for the server to convert (D7)', () => {
+    const draft = { ...{ showMessage: true, messageType: 'timer' as const, customAbove: '', customText: '', showTips: true }, timerTarget: '2026-12-15T00:30:00.000Z' }
+    const { timerTarget: _t, ...rest } = draft
+    expect(toBreakInput(draft, new Date('2026-12-14T20:00:00Z').getTime())).toEqual({
+      ...rest,
+      timer: { hh: 1, mm: 30, tomorrow: true },
+    })
   })
 })
 

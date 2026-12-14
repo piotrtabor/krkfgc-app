@@ -1,3 +1,4 @@
+import { type BreakInput, type BreakState, timerInputs } from '@/live-state/break'
 import { ScoreboardInput } from '@/live-state/scoreboard'
 import type { CommandResult } from '@/rooms/commands'
 
@@ -8,70 +9,110 @@ export type ScoreboardDraft = Omit<ScoreboardInput, 'p1Score' | 'p2Score'> & {
 }
 
 /**
- * The latest save, and the member's draft or `null`. A draft exists only
+ * A tab's latest save, and the member's draft or `null`. A draft exists only
  * while it differs from the save, so DRAFT! means "the overlay doesn't show
- * what you see" (issue 05, Decisions).
+ * what you see" (issue 05, Decisions). `S` is the saved form, `D` the form
+ * the fields hold.
  */
-export type DraftState = {
-  saved: ScoreboardInput
+export type TabDraftState<S extends D, D> = {
+  saved: S
   /** When `saved` was saved (ISO), so a late answer can't replace a newer save. */
   savedAt: string | null
-  draft: ScoreboardDraft | null
+  draft: D | null
 }
 
-export type DraftAction =
-  | { type: 'edit'; patch: Partial<ScoreboardDraft> }
+export type TabDraftAction<S, D> =
+  | { type: 'edit'; patch: Partial<D> }
   | { type: 'undo' }
-  | { type: 'reset' }
-  | { type: 'swapNames' }
   /** A save from the feed. It never overwrites an open draft (0009). */
-  | { type: 'remote'; saved: ScoreboardInput; at: string | null }
+  | { type: 'remote'; saved: S; at: string | null }
   /**
    * Our own save went through. The feed may already have brought a newer
    * save from another tab; the last save wins (0009).
    */
-  | { type: 'saved'; saved: ScoreboardInput; at: string }
+  | { type: 'saved'; saved: S; at: string }
 
-export const shown = (state: DraftState): ScoreboardDraft => state.draft ?? state.saved
+export const shown = <S extends D, D>(state: TabDraftState<S, D>): D => state.draft ?? state.saved
 
-const keys = ScoreboardInput.keyof().options
-
-function sameScoreboard(a: ScoreboardDraft, b: ScoreboardDraft) {
-  return keys.every((key) => a[key] === b[key])
+/** The draft rules every dashboard tab shares; `same` says when a draft matches the save. */
+function tabDraftReducer<S extends D, D>(same: (draft: D, saved: S) => boolean) {
+  const withDraft = (saved: S, savedAt: string | null, draft: D | null) => ({
+    saved,
+    savedAt,
+    draft: draft && !same(draft, saved) ? draft : null,
+  })
+  return (state: TabDraftState<S, D>, action: TabDraftAction<S, D>): TabDraftState<S, D> => {
+    switch (action.type) {
+      case 'edit':
+        return withDraft(state.saved, state.savedAt, { ...shown(state), ...action.patch })
+      case 'undo':
+        return { ...state, draft: null }
+      case 'remote':
+        return withDraft(action.saved, action.at, state.draft)
+      case 'saved': {
+        // ISO times in one format compare as strings.
+        const newer = state.savedAt === null || action.at > state.savedAt
+        return newer
+          ? { saved: action.saved, savedAt: action.at, draft: null }
+          : { ...state, draft: null }
+      }
+    }
+  }
 }
 
-/** Keeps the draft only if it differs from the save. */
-function withDraft(
-  saved: ScoreboardInput,
-  savedAt: string | null,
-  draft: ScoreboardDraft | null,
-): DraftState {
-  return { saved, savedAt, draft: draft && !sameScoreboard(draft, saved) ? draft : null }
-}
+const scoreboardKeys = ScoreboardInput.keyof().options
+
+const scoreboardCore = tabDraftReducer<ScoreboardInput, ScoreboardDraft>((a, b) =>
+  scoreboardKeys.every((key) => a[key] === b[key]),
+)
+
+export type DraftState = TabDraftState<ScoreboardInput, ScoreboardDraft>
+export type DraftAction =
+  | TabDraftAction<ScoreboardInput, ScoreboardDraft>
+  | { type: 'reset' }
+  | { type: 'swapNames' }
 
 export function draftReducer(state: DraftState, action: DraftAction): DraftState {
   const current = shown(state)
-  const edit = (draft: ScoreboardDraft) => withDraft(state.saved, state.savedAt, draft)
   switch (action.type) {
-    case 'edit':
-      return edit({ ...current, ...action.patch })
-    case 'undo':
-      return { ...state, draft: null }
     case 'reset':
       // Between matches: the next players, the same game and title.
-      return edit({ ...current, p1Name: '', p2Name: '', p1Score: 0, p2Score: 0 })
+      return scoreboardCore(state, {
+        type: 'edit',
+        patch: { p1Name: '', p2Name: '', p1Score: 0, p2Score: 0 },
+      })
     case 'swapNames':
-      return edit({ ...current, p1Name: current.p2Name, p2Name: current.p1Name })
-    case 'remote':
-      return withDraft(action.saved, action.at, state.draft)
-    case 'saved': {
-      // ISO times in one format compare as strings.
-      const newer = state.savedAt === null || action.at > state.savedAt
-      return newer
-        ? { saved: action.saved, savedAt: action.at, draft: null }
-        : { ...state, draft: null }
-    }
+      return scoreboardCore(state, {
+        type: 'edit',
+        patch: { p1Name: current.p2Name, p2Name: current.p1Name },
+      })
+    default:
+      return scoreboardCore(state, action)
   }
+}
+
+/**
+ * The break tab holds the timer as its target instant, like the save, so a
+ * draft compares without a clock and "tomorrow" follows the date on its
+ * own (issue 07, Decisions). The fields show it through `timerInputs`.
+ */
+const breakKeys = [
+  'showMessage',
+  'messageType',
+  'customAbove',
+  'customText',
+  'timerTarget',
+  'showTips',
+] as const satisfies readonly (keyof BreakState)[]
+
+export type BreakDraftState = TabDraftState<BreakState, BreakState>
+export const breakDraftReducer = tabDraftReducer<BreakState, BreakState>((a, b) =>
+  breakKeys.every((key) => a[key] === b[key]),
+)
+
+/** What the break tab sends: HH:MM and "tomorrow", converted on the server (D7). */
+export function toBreakInput({ timerTarget, ...rest }: BreakState, now: number): BreakInput {
+  return { ...rest, timer: timerInputs(timerTarget, now) }
 }
 
 /** What the member reads when a save fails: never a bare error code. */
