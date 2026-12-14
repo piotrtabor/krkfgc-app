@@ -1,0 +1,9 @@
+# Private content must never enter an image (0027).
+.env
+seed/seed-data.local.json
+.git
+node_modules
+.next
+playwright-report
+test-results
+tsconfig.tsbuildinfo

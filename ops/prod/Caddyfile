@@ -1,0 +1,8 @@
+# Caddy gets and renews the certificate for SITE_HOSTNAME itself (0016).
+# It streams text/event-stream without buffering, so feeds need nothing
+# here. No `encode`: compressing a feed would hold its events back.
+# It replaces any X-Forwarded-For a client sends with the client's own
+# address, which the login limit relies on (0057).
+{$SITE_HOSTNAME} {
+	reverse_proxy app:3000
+}

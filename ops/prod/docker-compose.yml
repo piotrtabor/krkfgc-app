@@ -1,0 +1,59 @@
+# Production on the VPS (issue 03). The deploy workflow copies this folder
+# to /home/deploy/krkfgc; .env and seed/seed-data.local.json there are put
+# in place by hand (see .env.example in this folder).
+name: krkfgc
+
+services:
+  caddy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    # Only Caddy publishes ports: the login limit trusts the X-Forwarded-For
+    # entry Caddy adds, so the app must not be reachable around it (0057).
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      SITE_HOSTNAME: ${SITE_HOSTNAME:?set in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data # certificates: keep, or Let's Encrypt rate limits bite
+      - caddy_config:/config
+    depends_on:
+      - app
+
+  app:
+    image: ghcr.io/piotrtabor/krkfgc-app:${IMAGE_TAG:?set by the deploy workflow}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://krkfgc:${POSTGRES_PASSWORD}@postgres:5432/krkfgc
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?set in .env}
+      SITE_HOSTNAME: ${SITE_HOSTNAME:?set in .env}
+      FIRST_ADMIN_EMAIL: ${FIRST_ADMIN_EMAIL:-}
+      FIRST_ADMIN_PASSWORD: ${FIRST_ADMIN_PASSWORD:-}
+    volumes:
+      # The example seed file (copied by the deploy) and the real one.
+      - ./seed:/app/seed:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: krkfgc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: krkfgc
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U krkfgc -d krkfgc']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

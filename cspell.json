@@ -29,6 +29,9 @@
     "dialogue"
   ],
   "words": [
+    "ĄĆĘŁŃÓŚŹŻ",
+    "ąćęłńóśźż",
+    "ąćęłńśźż",
     "acpr",
     "adduser",
     "Alte",
@@ -54,12 +57,12 @@
     "dotenv",
     "fvar",
     "GAMESCORE",
-    "grayscale",
     "Gitignoring",
+    "główna",
+    "grayscale",
     "grotesk",
     "Grzegorz",
     "GSUB",
-    "główna",
     "healthcheck",
     "healthchecks",
     "hhea",
@@ -100,6 +103,7 @@
     "partysocket",
     "payloadcms",
     "pgdata",
+    "piotrtabor",
     "playbeing",
     "pnum",
     "Pocock",
@@ -140,9 +144,6 @@
     "wslview",
     "xcaddy",
     "Zaraz",
-    "ĄĆĘŁŃÓŚŹŻ",
-    "ąćęłńóśźż",
-    "ąćęłńśźż",
     "ŻÓŁTA"
   ]
 }
