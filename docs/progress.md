@@ -10,15 +10,21 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 4. Domain modeling | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary | `GLOSSARY.md`, `docs/adr/` |
 | 5. Prototype | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered) | branch `prototype/obs-sse`; result in ADR 0015 |
 | 6. Codebase design | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040) | `docs/module-map.md` |
-| 7. PRD + issues | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02 and 16 merged; 03 in PR | `docs/PRD.md`, `docs/issues/` (0041, 0049) |
+| 7. PRD + issues | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03 and 16 done; 04 next | `docs/PRD.md`, `docs/issues/` (0041, 0049) |
 
-## Where we stopped (2026-12-14): issue 03 built on branch `issue-03-deploy`, not yet deployed
+## Where we stopped (2026-12-14): issue 03 done, the app is live on https://test.krkfgc.pl
 
-Six design choices were settled one by one; they're in issue 03's `## Decisions` (migrations at startup, startup seed into an empty library, `SITE_HOSTNAME`, the deploy copies `ops/prod`, `sha-<commit>` image tags, a `production` environment with a reviewer, the first admin from `FIRST_ADMIN_*`). The `A` record for `test.krkfgc.pl` is in (178.105.91.193).
+PR #5 merged; the first deploy ran through `deploy.yml` with the user's approval. Every acceptance check passed, including the user's: OBS on a station PC updated from a phone save, and the session cookie shows `Secure` and `HttpOnly`. Six design choices are in issue 03's `## Decisions`.
 
-Built and checked locally: the production stack (`ops/prod`, real Caddy, the image) passed all 17 e2e tests over `https://localhost`, migrated and seeded on first start, and kept its data across `down && up -d` without seeding again.
+How it runs now:
+- Deploy: Actions → Deploy → Run workflow (optional commit for a rollback) → approve in the `production` environment. Nothing is built on the VPS.
+- The VPS holds `/home/deploy/krkfgc/.env` (`SITE_HOSTNAME`, generated `PAYLOAD_SECRET` and `POSTGRES_PASSWORD`, `FIRST_ADMIN_EMAIL`; the password line was removed after the first start) and `IMAGE_TAG`, written by each deploy.
+- The library on test.krkfgc.pl is the placeholder seed: there is no `seed-data.local.json` yet. Tips and images aren't in the seed schema yet; notes in issues 07, 09 and 15 (empty the production database before the cutover so the full seed runs).
+- Bots probe the hostname within a minute of the certificate (Certificate Transparency); a malformed server-action request in the logs is one of them.
 
-**Next:** CI green on the PR, the user's review, merge (CI then pushes the first image to GHCR), then the one-time setup: the `production` environment and its secrets in GitHub (`VPS_HOST`, `VPS_SSH_KEY` from `~/.ssh/krkfgc_deploy`, `VPS_KNOWN_HOSTS`), the GHCR package made public if it isn't, `/home/deploy/krkfgc/.env` on the VPS from `ops/prod/.env.example`, and `seed-data.local.json` copied to `krkfgc/seed/`. Then the first deploy and the acceptance checks (OBS on a station PC, port scan, cookie).
+Decided and dropped 2026-12-14: lowercasing capitals typed into the slug field. The user keeps the current rule (lowercase only, with the message).
+
+**Next:** issue 04 (rooms page), best in a fresh session.
 
 ## Earlier (2026-12-13): issues 01, 02 and 16 merged
 

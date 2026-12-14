@@ -1,6 +1,6 @@
 # 03 Deploy to test.krkfgc.pl
 
-Status: todo
+Status: done
 Covers: P1, P2 (image and deploy part), P8
 Depends on: 02
 
@@ -18,13 +18,13 @@ The app from 01 and 02 runs on the VPS at `https://test.krkfgc.pl`, and an overl
 
 ## Acceptance checks
 
-- [ ] `https://test.krkfgc.pl/login` loads with a valid certificate.
-- [ ] Running the deploy workflow updates the app on the VPS; nothing is built on the VPS.
-- [ ] OBS on a station PC shows the scoreboard overlay; a save from a phone appears within a second. This checks that SSE isn't buffered on the way through Caddy (Caddy should flush `text/event-stream` immediately, `docs/research/realtime-and-obs.md`).
-- [ ] Data survives `docker compose down && up -d`.
-- [ ] From outside the VPS, the app's port (3000) and Postgres's port (5432) refuse connections; only 80 and 443 answer.
-- [ ] After signing in at `https://test.krkfgc.pl/login`, the browser's dev tools show the session cookie with `Secure` and `HttpOnly`.
-- [ ] Changing the hostname setting changes all three places; there is no other copy of the hostname in the code.
+- [x] `https://test.krkfgc.pl/login` loads with a valid certificate.
+- [x] Running the deploy workflow updates the app on the VPS; nothing is built on the VPS.
+- [x] OBS on a station PC shows the scoreboard overlay; a save from a phone appears within a second. This checks that SSE isn't buffered on the way through Caddy (Caddy should flush `text/event-stream` immediately, `docs/research/realtime-and-obs.md`).
+- [x] Data survives `docker compose down && up -d`.
+- [x] From outside the VPS, the app's port (3000) and Postgres's port (5432) refuse connections; only 80 and 443 answer.
+- [x] After signing in at `https://test.krkfgc.pl/login`, the browser's dev tools show the session cookie with `Secure` and `HttpOnly`.
+- [x] Changing the hostname setting changes all three places; there is no other copy of the hostname in the code. Checked 2026-12-14 for Caddy and Payload; the copyable overlay URLs arrive in issue 04 through `siteUrl()`.
 
 ## Decisions
 
