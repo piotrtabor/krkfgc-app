@@ -91,6 +91,32 @@ test("a timer counts down on the server's clock when the overlay PC's clock is a
   expect(Math.abs(shown - left)).toBeLessThanOrEqual(2)
 })
 
+test('an overlay opened on a timer counts on the server clock before its feed connects', async ({
+  browser,
+}) => {
+  const { slug, dashboard } = await roomWithBreakTab(browser, 'E2E early')
+  const timer = timerIn(30)
+  await pickMessageType(dashboard, 'Timer')
+  await dashboard.getByLabel('Counts down to (Warsaw time)').fill(timer.hhmm)
+  if (timer.tomorrow) await dashboard.getByRole('checkbox', { name: 'Tomorrow' }).check()
+  await dashboard.getByRole('button', { name: 'Save' }).click()
+  await expect(dashboard.getByRole('status')).toHaveText('Saved')
+
+  // A minute slow, and the feed never answers: only the page's own render
+  // tells the overlay the server's time.
+  const overlay = await openBreakOverlay(browser, slug, async (page) => {
+    await page.clock.install({ time: Date.now() - 60_000 })
+    await page.clock.resume()
+    await page.route(`**/r/${slug}/feed`, (route) => route.abort())
+  })
+  await expect(overlay.getByText('Stream rozpocznie się za')).toBeVisible()
+  // Past hydration: the browser's clock has ticked at least once.
+  await overlay.waitForTimeout(1500)
+  const shown = seconds((await overlay.getByTestId('break-message').textContent())!)
+  const left = (timer.at - Date.now()) / 1000
+  expect(Math.abs(shown - left)).toBeLessThanOrEqual(3)
+})
+
 test('a timer time that has passed is refused with what to do', async ({ browser }) => {
   const { dashboard } = await roomWithBreakTab(browser, 'E2E late')
   await pickMessageType(dashboard, 'Timer')

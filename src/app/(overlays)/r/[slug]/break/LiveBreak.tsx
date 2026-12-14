@@ -1,5 +1,7 @@
 'use client'
 
+import { useState } from 'react'
+
 import { useNow } from '@/lib/useNow'
 import { BreakOverlay } from '@/overlays/BreakOverlay'
 import { Canvas } from '@/overlays/Canvas'
@@ -17,11 +19,15 @@ export function LiveBreak({
   renderedAt: number
 }) {
   const { snapshot, serverOffset } = useRoomFeed(slug, 'overlay', initial)
-  // The server's clock (0010): this PC's clock plus the offset from the
-  // latest feed message. Until the browser's clock runs, the render time,
-  // so the server HTML and the first browser render agree.
+  // Until the first feed message, the offset from the page's own render
+  // time, taken when the page starts in the browser; the page took a moment
+  // to arrive, so this runs a little behind, by far less than a minute.
+  const [pageOffset] = useState(() => renderedAt - Date.now())
+  // The server's clock (0010): this PC's clock plus the offset. Until the
+  // browser's clock runs, the render time, so the server HTML and the first
+  // browser render agree.
   const now = useNow(1000)
-  const serverNow = now === null ? renderedAt : now + serverOffset
+  const serverNow = now === null ? renderedAt : now + (serverOffset ?? pageOffset)
   // An unknown room draws nothing: the page stays transparent (0048).
   return <Canvas>{snapshot && <BreakOverlay snapshot={snapshot} serverNow={serverNow} />}</Canvas>
 }

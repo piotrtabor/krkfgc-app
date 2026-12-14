@@ -24,16 +24,17 @@ type SnapshotFor<A extends Audience> = A extends 'dashboard' ? DashboardSnapshot
  * equal (0036), so memoized overlay sections skip unchanged slices.
  * `serverOffset` is how far the server's clock is ahead of this one, from
  * the latest message: the server's time is `Date.now() + serverOffset`.
+ * Null until the first message.
  */
 export function useRoomFeed<A extends Audience>(
   slug: string,
   audience: A,
   initial: SnapshotFor<A> | null = null,
   onSnapshot?: (next: SnapshotFor<A>, previous: SnapshotFor<A> | null) => void,
-): { snapshot: SnapshotFor<A> | null; status: FeedStatus; serverOffset: number } {
+): { snapshot: SnapshotFor<A> | null; status: FeedStatus; serverOffset: number | null } {
   const [snapshot, setSnapshot] = useState<SnapshotFor<A> | null>(initial)
   const [status, setStatus] = useState<FeedStatus>('connecting')
-  const [serverOffset, setServerOffset] = useState(0)
+  const [serverOffset, setServerOffset] = useState<number | null>(null)
   const handleSnapshot = useEffectEvent((message: FeedMessage<SnapshotFor<A>>) => {
     // Taken on arrival: the network delay is too small for a seconds countdown.
     setServerOffset(message.serverTime - Date.now())
