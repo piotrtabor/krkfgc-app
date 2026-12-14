@@ -127,7 +127,7 @@ export async function saveScoreboard(
   actor: Actor | null,
   slug: string,
   input: unknown,
-): Promise<CommandResult<{ saved: ScoreboardInput }>> {
+): Promise<CommandResult<{ saved: ScoreboardInput; savedAt: string }>> {
   if (!actor) return { ok: false, error: 'unauthenticated' }
   // Every attempt counts, valid or not (0016; issue 05, Decisions).
   const verdict = rateLimit('save', String(actor.userId))
@@ -159,6 +159,7 @@ export async function saveScoreboard(
   }
 
   // A save replaces the whole scoreboard group; the last save wins (0009).
+  const savedAt = new Date().toISOString()
   await payload.update({
     collection: 'rooms',
     id: room.id,
@@ -167,7 +168,7 @@ export async function saveScoreboard(
       liveScoreboard: {
         ...parsed.data,
         savedBy: actor.userId,
-        savedAt: new Date().toISOString(),
+        savedAt,
       },
     },
   })
@@ -175,5 +176,6 @@ export async function saveScoreboard(
   // Written to Postgres first, broadcast second (0028).
   await notifyRoomsChanged([slug])
   // As stored (trimmed), so the dashboard's draft closes on exactly these.
-  return { ok: true, saved: parsed.data }
+  // `savedAt` lets the tab tell its own save from anyone else's (issue 05).
+  return { ok: true, saved: parsed.data, savedAt }
 }

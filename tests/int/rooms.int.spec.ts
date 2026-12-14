@@ -166,12 +166,12 @@ describe('saveScoreboard', () => {
     const before = Date.now()
     const input = scoreboard({ game: gameId('sf6'), title: ' Grand Finals ' })
     // The values as stored (trimmed), so the dashboard's draft can close on them.
-    expect(await saveScoreboard(actor, slug, input)).toEqual({
-      ok: true,
-      saved: { ...input, title: 'Grand Finals' },
-    })
+    const result = await saveScoreboard(actor, slug, input)
+    expect(result).toMatchObject({ ok: true, saved: { ...input, title: 'Grand Finals' } })
 
     const live = (await storedRoom(slug)).liveScoreboard
+    // The tab that saved knows its own save by this time (issue 05, Decisions).
+    expect(result.ok && result.savedAt).toBe(live.savedAt)
     expect(live).toMatchObject({ game: gameId('sf6'), title: 'Grand Finals', savedBy: actor.userId })
     expect(new Date(live.savedAt!).getTime()).toBeGreaterThanOrEqual(before - 1000)
   })
@@ -280,7 +280,6 @@ describe('room feed', () => {
     expect(dashboard.scoreboard).toEqual(input)
     expect(dashboard.lastSave).toEqual({
       by: actor.displayName,
-      byId: actor.userId,
       at: (await storedRoom(slug)).liveScoreboard.savedAt,
     })
     expect(dashboard.games.map((game) => game.shortCode)).toEqual(games.map((g) => g.shortCode))
@@ -299,7 +298,6 @@ describe('room feed', () => {
     const { data } = await openFeed(slug, 'dashboard').next()
     expect((data as DashboardSnapshot).dashboard.lastSave).toMatchObject({
       by: 'a removed member',
-      byId: null,
     })
   })
 

@@ -33,9 +33,7 @@ export type Snapshot = {
 export type LastSave = {
   /** The saver's display name, or "a removed member". */
   by: string
-  /** `null` once the saver's account is deleted. */
-  byId: number | null
-  /** ISO time. */
+  /** ISO time; the saving tab knows its own saves by it. */
   at: string
 }
 
@@ -59,11 +57,7 @@ function lastSave(savedBy: number | User | null | undefined, savedAt: string | n
   if (!savedAt) return null
   // A deleted user's id is set to null by the foreign key.
   const user = savedBy && typeof savedBy === 'object' ? savedBy : null
-  return {
-    by: user?.displayName ?? 'a removed member',
-    byId: user?.id ?? (typeof savedBy === 'number' ? savedBy : null),
-    at: savedAt,
-  }
+  return { by: user?.displayName ?? 'a removed member', at: savedAt }
 }
 
 /**
