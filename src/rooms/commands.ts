@@ -127,7 +127,7 @@ export async function saveScoreboard(
   actor: Actor | null,
   slug: string,
   input: unknown,
-): Promise<CommandResult> {
+): Promise<CommandResult<{ saved: ScoreboardInput }>> {
   if (!actor) return { ok: false, error: 'unauthenticated' }
   // Every attempt counts, valid or not (0016; issue 05, Decisions).
   const verdict = rateLimit('save', String(actor.userId))
@@ -174,5 +174,6 @@ export async function saveScoreboard(
 
   // Written to Postgres first, broadcast second (0028).
   await notifyRoomsChanged([slug])
-  return { ok: true }
+  // As stored (trimmed), so the dashboard's draft closes on exactly these.
+  return { ok: true, saved: parsed.data }
 }

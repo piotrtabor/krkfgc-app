@@ -1,4 +1,5 @@
 import type { ScoreboardInput } from '@/live-state/scoreboard'
+import type { CommandResult } from '@/rooms/commands'
 
 /** The scoreboard tab as the form holds it: a cleared score field is `null`. */
 export type ScoreboardDraft = Omit<ScoreboardInput, 'p1Score' | 'p2Score'> & {
@@ -52,5 +53,21 @@ export function draftReducer(state: DraftState, action: DraftAction): DraftState
       return withDraft(action.saved, state.draft)
     case 'saved':
       return { saved: action.saved, draft: null }
+  }
+}
+
+/** What the member reads when a save fails: never a bare error code. */
+export function saveErrorMessage(result: Extract<CommandResult, { ok: false }>): string {
+  switch (result.error) {
+    case 'invalid':
+      return 'Not saved: fix the fields marked below.'
+    case 'rate-limited':
+      return `Too many saves. Wait ${result.retryAfterS} s and try again.`
+    case 'unauthenticated':
+      return 'Not saved: you are signed out. Sign in again; your draft stays here.'
+    case 'not-found':
+      return 'Not saved: this room no longer exists.'
+    default:
+      return 'Not saved: something went wrong. Try again.'
   }
 }

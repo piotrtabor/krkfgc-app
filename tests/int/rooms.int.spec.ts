@@ -146,7 +146,7 @@ describe('saveScoreboard', () => {
     expect((await feed.next()).event).toBe('snapshot')
 
     const input = { p1Name: 'Daigo', p2Name: 'Justin', p1Score: 3, p2Score: 2 }
-    expect(await saveScoreboard(actor, slug, scoreboard(input))).toEqual({ ok: true })
+    expect(await saveScoreboard(actor, slug, scoreboard(input))).toMatchObject({ ok: true })
 
     // The broadcast snapshot is read back from Postgres, so seeing the new
     // values here shows the write happened before the broadcast.
@@ -164,8 +164,12 @@ describe('saveScoreboard', () => {
     const slug = uniqueSlug()
     await createRoom(actor, { name: 'Game', slug })
     const before = Date.now()
-    const input = scoreboard({ game: gameId('sf6'), title: 'Grand Finals' })
-    expect(await saveScoreboard(actor, slug, input)).toEqual({ ok: true })
+    const input = scoreboard({ game: gameId('sf6'), title: ' Grand Finals ' })
+    // The values as stored (trimmed), so the dashboard's draft can close on them.
+    expect(await saveScoreboard(actor, slug, input)).toEqual({
+      ok: true,
+      saved: { ...input, title: 'Grand Finals' },
+    })
 
     const live = (await storedRoom(slug)).liveScoreboard
     expect(live).toMatchObject({ game: gameId('sf6'), title: 'Grand Finals', savedBy: actor.userId })
@@ -206,7 +210,9 @@ describe('saveScoreboard', () => {
     expect((await storedRoom(slug)).liveScoreboard.p1Name).toBe('')
 
     // The limit is per member: someone else still saves.
-    expect(await saveScoreboard(actor, slug, scoreboard({ p1Name: 'Other' }))).toEqual({ ok: true })
+    expect(await saveScoreboard(actor, slug, scoreboard({ p1Name: 'Other' }))).toMatchObject({
+      ok: true,
+    })
   })
 
   it('rejects a negative score and changes nothing', async () => {

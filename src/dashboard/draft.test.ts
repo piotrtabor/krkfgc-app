@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { ScoreboardInput } from '@/live-state/scoreboard'
 
-import { type DraftState, draftReducer, shown } from './draft'
+import { type DraftState, draftReducer, saveErrorMessage, shown } from './draft'
 
 const saved: ScoreboardInput = {
   game: 1,
@@ -81,5 +81,17 @@ describe('draftReducer', () => {
     const edited = draftReducer(clean, { type: 'edit', patch: { p1Score: 3 } })
     const mine = { ...saved, p1Score: 3 }
     expect(draftReducer(edited, { type: 'saved', saved: mine })).toEqual({ saved: mine, draft: null })
+  })
+})
+
+describe('saveErrorMessage', () => {
+  it.each([
+    [{ error: 'invalid' }, 'Not saved: fix the fields marked below.'],
+    [{ error: 'rate-limited', retryAfterS: 12 }, 'Too many saves. Wait 12 s and try again.'],
+    [{ error: 'unauthenticated' }, 'Not saved: you are signed out. Sign in again; your draft stays here.'],
+    [{ error: 'not-found' }, 'Not saved: this room no longer exists.'],
+    [{ error: 'no-theme' }, 'Not saved: something went wrong. Try again.'],
+  ] as const)('%o reads "%s"', (result, text) => {
+    expect(saveErrorMessage({ ok: false, ...result })).toBe(text)
   })
 })
