@@ -15,18 +15,18 @@ type SnapshotFor<A extends Audience> = A extends 'dashboard' ? DashboardSnapshot
  * member.
  *
  * `onSnapshot` runs for every snapshot message, like an event handler, with
- * the snapshot shown so far still in `snapshot`.
+ * the snapshot it replaces.
  */
 export function useRoomFeed<A extends Audience>(
   slug: string,
   audience: A,
   initial: SnapshotFor<A> | null = null,
-  onSnapshot?: (next: SnapshotFor<A>) => void,
+  onSnapshot?: (next: SnapshotFor<A>, previous: SnapshotFor<A> | null) => void,
 ): { snapshot: SnapshotFor<A> | null; status: FeedStatus } {
   const [snapshot, setSnapshot] = useState<SnapshotFor<A> | null>(initial)
   const [status, setStatus] = useState<FeedStatus>('connecting')
   const handleSnapshot = useEffectEvent((next: SnapshotFor<A>) => {
-    onSnapshot?.(next)
+    onSnapshot?.(next, snapshot)
     setSnapshot(next)
     setStatus('live')
   })

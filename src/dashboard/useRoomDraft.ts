@@ -42,10 +42,10 @@ export function useRoomDraft(slug: string, initial: DashboardSnapshot, save: Sav
     toast(`${last.by} saved the scoreboard`)
   }
 
-  const { snapshot, status } = useRoomFeed(slug, 'dashboard', initial, (next) => {
+  const { snapshot, status } = useRoomFeed(slug, 'dashboard', initial, (next, previousSnapshot) => {
     dispatch({ type: 'remote', saved: next.dashboard.scoreboard })
     const last = next.dashboard.lastSave
-    const previous = (snapshot ?? initial).dashboard.lastSave
+    const previous = (previousSnapshot ?? initial).dashboard.lastSave
     if (!last || last.at === previous?.at || mine.current.has(last.at)) return
     if (saving.current) held.current.push(last)
     else notice(last)

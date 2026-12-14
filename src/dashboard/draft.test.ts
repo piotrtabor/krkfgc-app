@@ -22,7 +22,7 @@ describe('draftReducer', () => {
   })
 
   it('closes the draft when edits bring it back to the save', () => {
-    const edited = draftReducer(clean, { type: 'edit', patch: { p1Name: 'Daig' } })
+    const edited = draftReducer(clean, { type: 'edit', patch: { p1Name: 'Daigo U' } })
     expect(draftReducer(edited, { type: 'edit', patch: { p1Name: 'Daigo' } }).draft).toBeNull()
   })
 
