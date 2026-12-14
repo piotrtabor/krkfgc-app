@@ -1,5 +1,5 @@
 import { relationId } from '@/lib/relationId'
-import type { BreakState } from '@/live-state/break'
+import { type BreakState, breakStateKeys, DEFAULT_BREAK } from '@/live-state/break'
 import type { ScoreboardInput } from '@/live-state/scoreboard'
 import type { Game, Room, User } from '@/payload-types'
 import { getPayloadClient } from '@/lib/payload'
@@ -33,9 +33,9 @@ export type Snapshot = {
   break: BreakState & {
     texts: OverlayTexts
     tips: string[]
-    /** Null until issue 09 adds Logos: the overlay draws the bundled logo. */
+    /** Null: the overlay draws the bundled KRK FGC logo (issue 07, Decisions). */
     mainLogo: { url: string } | null
-    /** Empty until issue 09 adds MarqueeImages (issue 07, Decisions). */
+    /** Empty: no marquee images yet (issue 07, Decisions). */
     marquee: { url: string; width: number; height: number }[]
   }
 }
@@ -82,7 +82,10 @@ export function toSnapshot(room: Room, audience: 'dashboard'): DashboardSnapshot
 export function toSnapshot(room: Room, audience: Audience): Snapshot | DashboardSnapshot
 export function toSnapshot(room: Room, audience: Audience): Snapshot | DashboardSnapshot {
   const live = room.liveScoreboard
-  const liveBreak = room.liveBreak
+  // A room made before the break tab has no saved break: the defaults fill in.
+  const savedBreak = Object.fromEntries(
+    breakStateKeys.map((key) => [key, room.liveBreak?.[key] ?? DEFAULT_BREAK[key]]),
+  ) as BreakState
   const game = typeof live.game === 'object' ? (live.game as Game) : null
 
   const snapshot: Snapshot = {
@@ -103,13 +106,7 @@ export function toSnapshot(room: Room, audience: Audience): Snapshot | Dashboard
         : null,
     },
     break: {
-      // A room made before the break tab has no saved break yet.
-      showMessage: liveBreak?.showMessage ?? true,
-      messageType: liveBreak?.messageType ?? 'default',
-      customAbove: liveBreak?.customAbove ?? '',
-      customText: liveBreak?.customText ?? '',
-      timerTarget: liveBreak?.timerTarget ?? null,
-      showTips: liveBreak?.showTips ?? true,
+      ...savedBreak,
       texts: { ...room.overlayTexts },
       tips: (room.tips ?? []).map((tip) => tip.text),
       mainLogo: null,
@@ -117,13 +114,6 @@ export function toSnapshot(room: Room, audience: Audience): Snapshot | Dashboard
     },
   }
   if (audience === 'overlay') return snapshot
-  const {
-    texts: _texts,
-    tips: _tips,
-    mainLogo: _logo,
-    marquee: _marquee,
-    ...savedBreak
-  } = snapshot.break
 
   const { title, p1Name, p2Name, p1Score, p2Score } = snapshot.scoreboard
   return {

@@ -49,7 +49,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   // its own, any other the bijatyki one), and existing rooms copy their
   // theme's. The colors are written here, not read from the seed, so a later
   // seed change can't rewrite what this migration did. Existing themes get
-  // no tips: the startup seed fills only an empty library (issue 15).
+  // no tips: the startup seed fills only an empty library.
   await db.execute(sql`
   UPDATE "themes" SET
     "colors_break_gradient_top" = CASE WHEN "name" = 'krashout' THEN '#9bf377' ELSE '#c10007' END,

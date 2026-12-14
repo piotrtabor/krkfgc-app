@@ -2,7 +2,7 @@ import type { Actor } from '@/access/actor'
 import { getPayloadClient } from '@/lib/payload'
 import { relationId } from '@/lib/relationId'
 import { rateLimit } from '@/limits'
-import { BreakInput, type BreakState, toBreakState } from '@/live-state/break'
+import { BreakInput, type BreakState, DEFAULT_BREAK, toBreakState } from '@/live-state/break'
 import { ScoreboardInput } from '@/live-state/scoreboard'
 import { notifyRoomsChanged } from '@/realtime/broadcast'
 
@@ -106,13 +106,7 @@ export async function createRoom(
           p1Score: 0,
           p2Score: 0,
         },
-        liveBreak: {
-          showMessage: true,
-          messageType: 'default',
-          customAbove: '',
-          customText: '',
-          showTips: true,
-        },
+        liveBreak: DEFAULT_BREAK,
       },
     })
   } catch (error) {

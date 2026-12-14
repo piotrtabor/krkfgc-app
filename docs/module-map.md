@@ -53,7 +53,7 @@ notifyRoomsChanged(slugs: string[]) → void
 Hides: in-process subscriber registry, snapshot-on-connect and per-update (calls Snapshot), 15 s heartbeat, the 200 "not-found" and "busy" events (0015, 0016), per-room and per-IP connection caps (via Limits), cleanup on disconnect. The two route handlers (overlay feed, dashboard feed) are thin adapters; the dashboard feed's also answers a signed-out request with a 401 (issue 05). LISTEN/NOTIFY (deferred, 0015) would replace the registry inside this module without changing its interface, so there is no port today.
 
 ### 4. Live state (pure, shared) — `src/live-state/`
-Interface: zod schemas `ScoreboardState`, `BreakState`, their defaults, and the operations `swapNames`, `resetScoreboard`, `resetBreak`, `timerTarget({ hh, mm, tomorrow }, now) → ISO instant` (Europe/Warsaw), `countdown(target, serverNow) → { h, m, s } | 'done'`.
+Interface: zod schemas `ScoreboardInput` and `BreakInput` (what the tabs save), the `BreakState` type (what a room stores) with `DEFAULT_BREAK`, and the operations `timerTarget({ hh, mm, tomorrow }, now) → ISO instant` (Europe/Warsaw), its inverse `timerInputs(target, now)`, `toBreakState(input, now)` (rejects a timer that has passed), and `countdown(target, serverNow) → { h, m, s } | 'done'`.
 Hides: field limits, the timer's time-zone and DST rules. Used by Room commands on the server and by Dashboard draft and Overlay renderer in the browser, so the rules exist once.
 
 ### 5. Theme (pure, shared) — `src/themes/`
@@ -78,11 +78,11 @@ Interface: `<ScoreboardOverlay snapshot />`, `<BreakOverlay snapshot serverNow /
 Hides: HUD layout → positions, built-in boxes drawn from theme colors (0021), marquee repetition, tip rotation, countdown display. Sections (marquee, tips, scoreboard boxes, countdown) are memoized on their slice of the snapshot, so a scoreboard save never restarts the marquee or the tip rotation. Pure render from a snapshot, so OBS reloads are harmless (0015) and the dashboard's desktop preview reuses `<ScoreboardOverlay>`.
 
 ### 10. Room feed client (browser) — `src/realtime/client.ts`
-Interface: `useRoomFeed(slug, audience) → { snapshot, status: 'connecting' | 'live' | 'not-found' | 'busy' | 'reconnecting', serverNow() }`.
+Interface: `useRoomFeed(slug, audience, initial, onSnapshot) → { snapshot, status: 'connecting' | 'live' | 'not-found' | 'reconnecting' | 'closed', serverOffset }`. Feed messages are `{ snapshot, serverTime }`; `serverOffset` (null until the first message) turns this clock into the server's. Each snapshot reuses the previous one's equal parts (`replaceEqualDeep`, 0036).
 Hides: EventSource, the watchdog that recreates it after a permanent failure, clock-offset estimation from server time (0010), and **structural sharing**: each new snapshot reuses the previous snapshot's objects wherever they are deep-equal, so unchanged parts keep their identity and memoized overlay sections skip re-rendering. Used by both overlays and the dashboard.
 
 ### 11. Dashboard draft (browser) — `src/dashboard/draft.ts`
-Interface: `useRoomDraft(tab, feed) → { draft, edit, save, undo, reset, swapNames, isDirty, lastSaved, changedBySomeoneElse }`.
+Interface: `useDashboard(slug, initial, actions) → { status, scoreboard, break }`, one feed and a draft per tab, each `{ shown, isDraft, edit, undo, save, errors, message, lastSave, lastSaveIsNew }` (the scoreboard adds `reset`, `swapNames`, `games`, `titlePresets`). The reducers are `draftReducer` and `breakDraftReducer` in `src/dashboard/draft.ts`.
 Hides: the draft that incoming updates never overwrite (0009), the toast/highlight trigger, mapping command errors (rate-limited, invalid), and keeping the draft through an expired session with the sign-in dialog (0030). A pure reducer underneath carries the rules and the tests.
 
 ### Thin parts (no rules of their own)

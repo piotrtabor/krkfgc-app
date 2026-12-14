@@ -3,7 +3,7 @@ import { type CSSProperties, memo } from 'react'
 
 import bijatykiLogo from '@/assets/bijatyki.png'
 import discordLogo from '@/assets/discord.svg'
-import { countdown } from '@/live-state/break'
+import { countdown, twoDigits } from '@/live-state/break'
 import type { Snapshot } from '@/rooms/snapshot'
 
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from './Canvas'
@@ -18,6 +18,14 @@ const TIP_MS = 20_000
 const MARQUEE_PX_PER_S = 80
 const shadow = 'drop-shadow(10px 10px 10px #000)'
 const full: CSSProperties = { position: 'absolute', inset: 0 }
+/** The small line above the message, and the tips heading. */
+const labelStyle: CSSProperties = {
+  margin: 0,
+  fontSize: 30,
+  fontWeight: 700,
+  textTransform: 'uppercase',
+  filter: shadow,
+}
 
 /**
  * Game art scrolling behind the break overlay. One set of images, scaled to
@@ -89,7 +97,7 @@ const Tips = memo(function Tips({
 }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 32, width: '40%' }}>
-      <p style={{ margin: 0, fontSize: 30, fontWeight: 700, textTransform: 'uppercase', filter: shadow }}>
+      <p style={labelStyle}>
         {heading}
       </p>
       <div style={{ position: 'relative', height: 128 }}>
@@ -119,7 +127,7 @@ function MessageText({ above, text }: { above?: string; text: string }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 32, marginBottom: 32 }}>
       {above && (
-        <p style={{ margin: 0, fontSize: 30, fontWeight: 700, textTransform: 'uppercase', filter: shadow }}>
+        <p style={labelStyle}>
           {above}
         </p>
       )}
@@ -133,21 +141,20 @@ function MessageText({ above, text }: { above?: string; text: string }) {
   )
 }
 
-function Message({ brk, serverNow }: { brk: Break; serverNow: number }) {
-  if (brk.messageType === 'custom') {
-    return <MessageText above={brk.customAbove} text={brk.customText} />
+function Message({ breakState, serverNow }: { breakState: Break; serverNow: number }) {
+  if (breakState.messageType === 'custom') {
+    return <MessageText above={breakState.customAbove} text={breakState.customText} />
   }
-  if (brk.messageType === 'timer' && brk.timerTarget) {
-    const left = countdown(brk.timerTarget, serverNow)
+  if (breakState.messageType === 'timer' && breakState.timerTarget) {
+    const left = countdown(breakState.timerTarget, serverNow)
     // At zero the timer gives way to the default message (O4).
     if (left !== 'done') {
-      const pad = (n: number) => String(n).padStart(2, '0')
       return (
-        <MessageText above={brk.texts.timerPrefix} text={`${left.h}:${pad(left.m)}:${pad(left.s)}`} />
+        <MessageText above={breakState.texts.timerPrefix} text={`${left.h}:${twoDigits(left.m)}:${twoDigits(left.s)}`} />
       )
     }
   }
-  return <MessageText text={brk.texts.defaultMessage} />
+  return <MessageText text={breakState.texts.defaultMessage} />
 }
 
 const Footer = memo(function Footer({ text }: { text: string }) {
@@ -168,13 +175,13 @@ const Footer = memo(function Footer({ text }: { text: string }) {
  * nothing here (0036).
  */
 export function BreakOverlay({ snapshot, serverNow }: { snapshot: Snapshot; serverNow: number }) {
-  const brk = snapshot.break
+  const breakState = snapshot.break
   // Derived from the clock: no timer of its own to restart (issue 07, Decisions).
-  const activeTip = brk.tips.length ? Math.floor(serverNow / TIP_MS) % brk.tips.length : 0
+  const activeTip = breakState.tips.length ? Math.floor(serverNow / TIP_MS) % breakState.tips.length : 0
   return (
-    // Temporary generic font: the overlay font is DINish (0044).
+    // A generic font in place of DINish, as on the scoreboard (0044).
     <div style={{ ...full, color: snapshot.colors.text, fontFamily: 'Arial, sans-serif' }}>
-      <Marquee images={brk.marquee} />
+      <Marquee images={breakState.marquee} />
       <Mask top={snapshot.colors.breakGradientTop} bottom={snapshot.colors.breakGradientBottom} />
       <div
         style={{
@@ -185,19 +192,19 @@ export function BreakOverlay({ snapshot, serverNow }: { snapshot: Snapshot; serv
           padding: 64,
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- the main logo comes from the library from issue 09 */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- a bundled image or a library URL (issue 07, Decisions) */}
         <img
-          src={brk.mainLogo?.url ?? assetUrl(bijatykiLogo)}
+          src={breakState.mainLogo?.url ?? assetUrl(bijatykiLogo)}
           alt="Main logo"
           style={{ height: 256, width: 'auto', alignSelf: 'flex-start', filter: shadow }}
         />
         <div>
-          {brk.showMessage && <Message brk={brk} serverNow={serverNow} />}
+          {breakState.showMessage && <Message breakState={breakState} serverNow={serverNow} />}
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-            {brk.showTips && (
-              <Tips tips={brk.tips} heading={brk.texts.tipsHeading} active={activeTip} />
+            {breakState.showTips && (
+              <Tips tips={breakState.tips} heading={breakState.texts.tipsHeading} active={activeTip} />
             )}
-            <Footer text={brk.texts.footer} />
+            <Footer text={breakState.texts.footer} />
           </div>
         </div>
       </div>

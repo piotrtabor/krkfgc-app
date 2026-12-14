@@ -1,4 +1,4 @@
-import { type BreakInput, type BreakState, timerInputs } from '@/live-state/break'
+import { type BreakInput, type BreakState, breakStateKeys, timerInputs } from '@/live-state/break'
 import { ScoreboardInput } from '@/live-state/scoreboard'
 import type { CommandResult } from '@/rooms/commands'
 
@@ -62,7 +62,7 @@ function tabDraftReducer<S extends D, D>(same: (draft: D, saved: S) => boolean) 
 
 const scoreboardKeys = ScoreboardInput.keyof().options
 
-const scoreboardCore = tabDraftReducer<ScoreboardInput, ScoreboardDraft>((a, b) =>
+const scoreboardDraftRules = tabDraftReducer<ScoreboardInput, ScoreboardDraft>((a, b) =>
   scoreboardKeys.every((key) => a[key] === b[key]),
 )
 
@@ -77,17 +77,17 @@ export function draftReducer(state: DraftState, action: DraftAction): DraftState
   switch (action.type) {
     case 'reset':
       // Between matches: the next players, the same game and title.
-      return scoreboardCore(state, {
+      return scoreboardDraftRules(state, {
         type: 'edit',
         patch: { p1Name: '', p2Name: '', p1Score: 0, p2Score: 0 },
       })
     case 'swapNames':
-      return scoreboardCore(state, {
+      return scoreboardDraftRules(state, {
         type: 'edit',
         patch: { p1Name: current.p2Name, p2Name: current.p1Name },
       })
     default:
-      return scoreboardCore(state, action)
+      return scoreboardDraftRules(state, action)
   }
 }
 
@@ -96,18 +96,9 @@ export function draftReducer(state: DraftState, action: DraftAction): DraftState
  * draft compares without a clock and "tomorrow" follows the date on its
  * own (issue 07, Decisions). The fields show it through `timerInputs`.
  */
-const breakKeys = [
-  'showMessage',
-  'messageType',
-  'customAbove',
-  'customText',
-  'timerTarget',
-  'showTips',
-] as const satisfies readonly (keyof BreakState)[]
-
 export type BreakDraftState = TabDraftState<BreakState, BreakState>
 export const breakDraftReducer = tabDraftReducer<BreakState, BreakState>((a, b) =>
-  breakKeys.every((key) => a[key] === b[key]),
+  breakStateKeys.every((key) => a[key] === b[key]),
 )
 
 /** What the break tab sends: HH:MM and "tomorrow", converted on the server (D7). */

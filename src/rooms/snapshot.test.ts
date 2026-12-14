@@ -97,7 +97,7 @@ describe('toSnapshot', () => {
         ...breakSlice,
         texts: overlayTexts,
         tips: ['Tip one', 'Tip two'],
-        // Filled from the library from issue 09 (issue 07, Decisions).
+        // No library images yet (issue 07, Decisions).
         mainLogo: null,
         marquee: [],
       },

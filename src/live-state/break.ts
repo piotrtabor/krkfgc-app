@@ -34,6 +34,21 @@ export type BreakInput = z.infer<typeof BreakInput>
 /** What a room stores: the timer as an absolute instant (0010). */
 export type BreakState = Omit<BreakInput, 'timer'> & { timerTarget: string | null }
 
+/** A room's break before anyone saves one: the theme's default message, with tips. */
+export const DEFAULT_BREAK: BreakState = {
+  showMessage: true,
+  messageType: 'default',
+  customAbove: '',
+  customText: '',
+  timerTarget: null,
+  showTips: true,
+}
+
+export const breakStateKeys = Object.keys(DEFAULT_BREAK) as (keyof BreakState)[]
+
+/** `7` → `07`, for minutes and seconds. */
+export const twoDigits = (n: number) => String(n).padStart(2, '0')
+
 type WallTime = { year: number; month: number; day: number; hour: number; minute: number }
 
 const warsawFormat = new Intl.DateTimeFormat('en-US', {
@@ -119,7 +134,7 @@ export function countdown(
   return { h: Math.floor(left / 3600), m: Math.floor((left % 3600) / 60), s: left % 60 }
 }
 
-const hhmm = ({ hh, mm }: TimerInputs) => `${hh}:${String(mm).padStart(2, '0')}`
+const hhmm = ({ hh, mm }: TimerInputs) => `${hh}:${twoDigits(mm)}`
 
 /**
  * Turns a parsed break tab into what the room stores. A timer message must

@@ -20,6 +20,7 @@ import {
   type TimerInputs,
   timerInputs,
   timerTarget,
+  twoDigits,
 } from '@/live-state/break'
 import { useNow } from '@/lib/useNow'
 import type { FeedStatus } from '@/realtime/client'
@@ -31,8 +32,6 @@ const messageTypes: { value: MessageType; label: string }[] = [
   { value: 'custom', label: 'Custom' },
   { value: 'timer', label: 'Timer' },
 ]
-
-const pad = (n: number) => String(n).padStart(2, '0')
 
 function CheckField({
   id,
@@ -136,7 +135,7 @@ export function BreakForm({ tab, status }: { tab: TabDraft<BreakState>; status: 
                 name="timer"
                 type="time"
                 className="w-32"
-                value={timer ? `${pad(timer.hh)}:${pad(timer.mm)}` : ''}
+                value={timer ? `${twoDigits(timer.hh)}:${twoDigits(timer.mm)}` : ''}
                 onChange={(e) => {
                   // A cleared field keeps the last time.
                   const [hh, mm] = e.target.value.split(':').map(Number)

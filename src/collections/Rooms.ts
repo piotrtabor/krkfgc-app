@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
+import { DEFAULT_BREAK, MessageType } from '../live-state/break'
 import { colorsField, overlayTextsField, tipsField } from '../themes/fields'
 
 /**
@@ -60,19 +61,29 @@ export const Rooms: CollectionConfig = {
       name: 'liveBreak',
       type: 'group',
       fields: [
-        { name: 'showMessage', type: 'checkbox', required: true, defaultValue: true },
+        {
+          name: 'showMessage',
+          type: 'checkbox',
+          required: true,
+          defaultValue: DEFAULT_BREAK.showMessage,
+        },
         {
           name: 'messageType',
           type: 'select',
           required: true,
-          defaultValue: 'default',
-          options: ['default', 'custom', 'timer'],
+          defaultValue: DEFAULT_BREAK.messageType,
+          options: MessageType.options,
         },
-        { name: 'customAbove', type: 'text', defaultValue: '' },
-        { name: 'customText', type: 'text', defaultValue: '' },
+        { name: 'customAbove', type: 'text', defaultValue: DEFAULT_BREAK.customAbove },
+        { name: 'customText', type: 'text', defaultValue: DEFAULT_BREAK.customText },
         // An absolute instant, never HH:MM (0010).
         { name: 'timerTarget', type: 'date' },
-        { name: 'showTips', type: 'checkbox', required: true, defaultValue: true },
+        {
+          name: 'showTips',
+          type: 'checkbox',
+          required: true,
+          defaultValue: DEFAULT_BREAK.showTips,
+        },
         { name: 'savedBy', type: 'relationship', relationTo: 'users' },
         { name: 'savedAt', type: 'date' },
       ],

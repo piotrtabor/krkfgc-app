@@ -1,7 +1,14 @@
 import type { ArrayField, GroupField } from 'payload'
+import type { z } from 'zod'
 
 import { HexColor, themeColorKeys } from './colors'
 import { DEFAULT_OVERLAY_TEXTS, OverlayTexts, overlayTextKeys, Tip } from './texts'
+
+/** A Payload `validate` from a zod schema: true, or the schema's first message. */
+const validateWith = (schema: z.ZodType) => (value: string | null | undefined) => {
+  const result = schema.safeParse(value)
+  return result.success || result.error.issues[0].message
+}
 
 const labels: Record<(typeof themeColorKeys)[number], string> = {
   boxFillCenter: 'Box fill (center side)',
@@ -29,16 +36,13 @@ export const colorsField: GroupField = {
     label: labels[key],
     type: 'text' as const,
     required: true,
-    validate: (value: string | null | undefined) => {
-      const result = HexColor.safeParse(value)
-      return result.success || result.error.issues[0].message
-    },
+    validate: validateWith(HexColor),
   })),
 }
 
 const textLabels: Record<(typeof overlayTextKeys)[number], string> = {
   defaultMessage: 'Default break message',
-  timerPrefix: 'Line above the timer',
+  timerPrefix: 'Timer prefix',
   tipsHeading: 'Tips heading',
   footer: 'Footer',
 }
@@ -53,10 +57,7 @@ export const overlayTextsField: GroupField = {
     type: 'text' as const,
     required: true,
     defaultValue: DEFAULT_OVERLAY_TEXTS[key],
-    validate: (value: string | null | undefined) => {
-      const result = OverlayTexts.shape[key].safeParse(value)
-      return result.success || result.error.issues[0].message
-    },
+    validate: validateWith(OverlayTexts.shape[key]),
   })),
 }
 
@@ -69,10 +70,7 @@ export const tipsField: ArrayField = {
       name: 'text',
       type: 'textarea',
       required: true,
-      validate: (value: string | null | undefined) => {
-        const result = Tip.safeParse(value)
-        return result.success || result.error.issues[0].message
-      },
+      validate: validateWith(Tip),
     },
   ],
 }
