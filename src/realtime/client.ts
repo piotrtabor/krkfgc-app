@@ -4,15 +4,15 @@ import { useEffect, useEffectEvent, useState } from 'react'
 
 import type { Audience, DashboardSnapshot, Snapshot } from '@/rooms/snapshot'
 
-export type FeedStatus = 'connecting' | 'live' | 'not-found' | 'reconnecting' | 'signed-out'
+export type FeedStatus = 'connecting' | 'live' | 'not-found' | 'reconnecting' | 'closed'
 
 type SnapshotFor<A extends Audience> = A extends 'dashboard' ? DashboardSnapshot : Snapshot
 
 /**
  * Room feed client: keeps the latest snapshot of a room from its SSE feed.
  * EventSource reconnects on its own after a dropped connection. It stops
- * only on a non-200 answer: the dashboard feed's 401 for a signed-out
- * member.
+ * only on a non-200 answer, such as the dashboard feed's 401 for a
+ * signed-out member: then the status is `closed`.
  *
  * `onSnapshot` runs for every snapshot message, like an event handler, with
  * the snapshot it replaces.
@@ -43,7 +43,7 @@ export function useRoomFeed<A extends Audience>(
       setStatus('not-found')
     })
     source.onerror = () =>
-      setStatus(source.readyState === EventSource.CLOSED ? 'signed-out' : 'reconnecting')
+      setStatus(source.readyState === EventSource.CLOSED ? 'closed' : 'reconnecting')
 
     return () => source.close()
   }, [slug, audience])

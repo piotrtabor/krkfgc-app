@@ -50,7 +50,7 @@ Interface:
 openRoomFeed({ slug, audience, ip, member? }) → Response   // an SSE response
 notifyRoomsChanged(slugs: string[]) → void
 ```
-Hides: in-process subscriber registry, snapshot-on-connect and per-update (calls Snapshot), 15 s heartbeat, the 200 "not-found" and "busy" events (0015, 0016), per-room and per-IP connection caps (via Limits), cleanup on disconnect. The two route handlers (overlay feed, dashboard feed) are one-line adapters. LISTEN/NOTIFY (deferred, 0015) would replace the registry inside this module without changing its interface, so there is no port today.
+Hides: in-process subscriber registry, snapshot-on-connect and per-update (calls Snapshot), 15 s heartbeat, the 200 "not-found" and "busy" events (0015, 0016), per-room and per-IP connection caps (via Limits), cleanup on disconnect. The two route handlers (overlay feed, dashboard feed) are thin adapters; the dashboard feed's also answers a signed-out request with a 401 (issue 05). LISTEN/NOTIFY (deferred, 0015) would replace the registry inside this module without changing its interface, so there is no port today.
 
 ### 4. Live state (pure, shared) — `src/live-state/`
 Interface: zod schemas `ScoreboardState`, `BreakState`, their defaults, and the operations `swapNames`, `resetScoreboard`, `resetBreak`, `timerTarget({ hh, mm, tomorrow }, now) → ISO instant` (Europe/Warsaw), `countdown(target, serverNow) → { h, m, s } | 'done'`.

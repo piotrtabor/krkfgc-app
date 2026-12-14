@@ -1,5 +1,6 @@
 import type { Actor } from '@/access/actor'
 import { getPayloadClient } from '@/lib/payload'
+import { relationId } from '@/lib/relationId'
 import { rateLimit } from '@/limits'
 import { ScoreboardInput } from '@/live-state/scoreboard'
 import { notifyRoomsChanged } from '@/realtime/broadcast'
@@ -123,11 +124,13 @@ export async function createRoom(
   return { ok: true, slug }
 }
 
+export type SaveScoreboardResult = CommandResult<{ saved: ScoreboardInput; savedAt: string }>
+
 export async function saveScoreboard(
   actor: Actor | null,
   slug: string,
   input: unknown,
-): Promise<CommandResult<{ saved: ScoreboardInput; savedAt: string }>> {
+): Promise<SaveScoreboardResult> {
   if (!actor) return { ok: false, error: 'unauthenticated' }
   // Every attempt counts, valid or not (0016; issue 05, Decisions).
   const verdict = rateLimit('save', String(actor.userId))
@@ -149,7 +152,7 @@ export async function saveScoreboard(
   ).docs[0]
   if (!room) return { ok: false, error: 'not-found' }
 
-  const offered = (room.roomSettings?.games ?? []).map((g) => (typeof g === 'object' ? g.id : g))
+  const offered = (room.roomSettings?.games ?? []).map(relationId)
   if (!offered.includes(parsed.data.game)) {
     return {
       ok: false,

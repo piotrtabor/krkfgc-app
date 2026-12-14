@@ -1,4 +1,4 @@
-import type { ScoreboardInput } from '@/live-state/scoreboard'
+import { ScoreboardInput } from '@/live-state/scoreboard'
 import type { CommandResult } from '@/rooms/commands'
 
 /** The scoreboard tab as the form holds it: a cleared score field is `null`. */
@@ -12,7 +12,12 @@ export type ScoreboardDraft = Omit<ScoreboardInput, 'p1Score' | 'p2Score'> & {
  * while it differs from the save, so DRAFT! means "the overlay doesn't show
  * what you see" (issue 05, Decisions).
  */
-export type DraftState = { saved: ScoreboardInput; draft: ScoreboardDraft | null }
+export type DraftState = {
+  saved: ScoreboardInput
+  /** When `saved` was saved (ISO), so a late answer can't replace a newer save. */
+  savedAt: string | null
+  draft: ScoreboardDraft | null
+}
 
 export type DraftAction =
   | { type: 'edit'; patch: Partial<ScoreboardDraft> }
@@ -20,39 +25,52 @@ export type DraftAction =
   | { type: 'reset' }
   | { type: 'swapNames' }
   /** A save from the feed. It never overwrites an open draft (0009). */
-  | { type: 'remote'; saved: ScoreboardInput }
-  /** Our own save went through. */
-  | { type: 'saved'; saved: ScoreboardInput }
+  | { type: 'remote'; saved: ScoreboardInput; at: string | null }
+  /**
+   * Our own save went through. The feed may already have brought a newer
+   * save from another tab; the last save wins (0009).
+   */
+  | { type: 'saved'; saved: ScoreboardInput; at: string }
 
 export const shown = (state: DraftState): ScoreboardDraft => state.draft ?? state.saved
 
-const keys = ['game', 'title', 'p1Name', 'p2Name', 'p1Score', 'p2Score'] as const
+const keys = ScoreboardInput.keyof().options
 
 function sameScoreboard(a: ScoreboardDraft, b: ScoreboardDraft) {
   return keys.every((key) => a[key] === b[key])
 }
 
 /** Keeps the draft only if it differs from the save. */
-function withDraft(saved: ScoreboardInput, draft: ScoreboardDraft | null): DraftState {
-  return { saved, draft: draft && !sameScoreboard(draft, saved) ? draft : null }
+function withDraft(
+  saved: ScoreboardInput,
+  savedAt: string | null,
+  draft: ScoreboardDraft | null,
+): DraftState {
+  return { saved, savedAt, draft: draft && !sameScoreboard(draft, saved) ? draft : null }
 }
 
 export function draftReducer(state: DraftState, action: DraftAction): DraftState {
   const current = shown(state)
+  const edit = (draft: ScoreboardDraft) => withDraft(state.saved, state.savedAt, draft)
   switch (action.type) {
     case 'edit':
-      return withDraft(state.saved, { ...current, ...action.patch })
+      return edit({ ...current, ...action.patch })
     case 'undo':
-      return { saved: state.saved, draft: null }
+      return { ...state, draft: null }
     case 'reset':
-      // As in the old app: names and scores, not the game or title.
-      return withDraft(state.saved, { ...current, p1Name: '', p2Name: '', p1Score: 0, p2Score: 0 })
+      // Between matches: the next players, the same game and title.
+      return edit({ ...current, p1Name: '', p2Name: '', p1Score: 0, p2Score: 0 })
     case 'swapNames':
-      return withDraft(state.saved, { ...current, p1Name: current.p2Name, p2Name: current.p1Name })
+      return edit({ ...current, p1Name: current.p2Name, p2Name: current.p1Name })
     case 'remote':
-      return withDraft(action.saved, state.draft)
-    case 'saved':
-      return { saved: action.saved, draft: null }
+      return withDraft(action.saved, action.at, state.draft)
+    case 'saved': {
+      // ISO times in one format compare as strings.
+      const newer = state.savedAt === null || action.at > state.savedAt
+      return newer
+        ? { saved: action.saved, savedAt: action.at, draft: null }
+        : { ...state, draft: null }
+    }
   }
 }
 

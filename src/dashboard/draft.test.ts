@@ -12,7 +12,9 @@ const saved: ScoreboardInput = {
   p1Score: 2,
   p2Score: 1,
 }
-const clean: DraftState = { saved, draft: null }
+const T1 = '2026-12-14T18:00:01.000Z'
+const T2 = '2026-12-14T18:00:02.000Z'
+const clean: DraftState = { saved, savedAt: null, draft: null }
 
 describe('draftReducer', () => {
   it('starts a draft on an edit and shows it', () => {
@@ -34,9 +36,9 @@ describe('draftReducer', () => {
   it('Undo drops the draft and shows the latest save', () => {
     const edited = draftReducer(clean, { type: 'edit', patch: { title: 'Grand Finals' } })
     const remote = { ...saved, p1Score: 3 }
-    const updated = draftReducer(edited, { type: 'remote', saved: remote })
+    const updated = draftReducer(edited, { type: 'remote', saved: remote, at: T1 })
     const undone = draftReducer(updated, { type: 'undo' })
-    expect(undone).toEqual({ saved: remote, draft: null })
+    expect(undone).toEqual({ saved: remote, savedAt: T1, draft: null })
   })
 
   it('Reset clears names and scores, keeping the game and title', () => {
@@ -64,31 +66,42 @@ describe('draftReducer', () => {
 
   it('a remote update without a draft shows the new save', () => {
     const remote = { ...saved, game: 2, p2Name: 'MenaRD' }
-    const state = draftReducer(clean, { type: 'remote', saved: remote })
+    const state = draftReducer(clean, { type: 'remote', saved: remote, at: T1 })
     expect(shown(state)).toEqual(remote)
   })
 
   it('a remote update never overwrites an open draft', () => {
     const edited = draftReducer(clean, { type: 'edit', patch: { p1Score: 3 } })
     const remote = { ...saved, game: 2, p2Name: 'MenaRD' }
-    const state = draftReducer(edited, { type: 'remote', saved: remote })
+    const state = draftReducer(edited, { type: 'remote', saved: remote, at: T1 })
     expect(state.saved).toEqual(remote)
     expect(shown(state)).toEqual({ ...saved, p1Score: 3 })
   })
 
   it('a remote save of exactly the draft closes it', () => {
     const edited = draftReducer(clean, { type: 'edit', patch: { p1Score: 3 } })
-    const state = draftReducer(edited, { type: 'remote', saved: { ...saved, p1Score: 3 } })
+    const state = draftReducer(edited, { type: 'remote', saved: { ...saved, p1Score: 3 }, at: T1 })
     expect(state.draft).toBeNull()
   })
 
   it('our own save becomes the save and closes the draft', () => {
     const edited = draftReducer(clean, { type: 'edit', patch: { p1Score: 3 } })
     const mine = { ...saved, p1Score: 3 }
-    expect(draftReducer(edited, { type: 'saved', saved: mine })).toEqual({
+    expect(draftReducer(edited, { type: 'saved', saved: mine, at: T1 })).toEqual({
       saved: mine,
+      savedAt: T1,
       draft: null,
     })
+  })
+
+  it('our own save never replaces a newer save that the feed brought first', () => {
+    const edited = draftReducer(clean, { type: 'edit', patch: { p1Score: 3 } })
+    const theirs = { ...saved, p2Name: 'MenaRD' }
+    const mine = { ...saved, p1Score: 3 }
+    let state = draftReducer(edited, { type: 'remote', saved: mine, at: T1 })
+    state = draftReducer(state, { type: 'remote', saved: theirs, at: T2 })
+    state = draftReducer(state, { type: 'saved', saved: mine, at: T1 })
+    expect(state).toEqual({ saved: theirs, savedAt: T2, draft: null })
   })
 })
 

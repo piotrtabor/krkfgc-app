@@ -3,16 +3,13 @@
 import { useReducer, useRef, useState, useTransition } from 'react'
 import { toast } from 'sonner'
 
-import type { ScoreboardInput } from '@/live-state/scoreboard'
 import { useRoomFeed } from '@/realtime/client'
-import type { CommandResult } from '@/rooms/commands'
+import type { SaveScoreboardResult } from '@/rooms/commands'
 import type { DashboardSnapshot, LastSave } from '@/rooms/snapshot'
 
 import { type ScoreboardDraft, draftReducer, saveErrorMessage, shown } from './draft'
 
-export type SaveScoreboard = (
-  values: ScoreboardDraft,
-) => Promise<CommandResult<{ saved: ScoreboardInput; savedAt: string }>>
+export type SaveScoreboard = (values: ScoreboardDraft) => Promise<SaveScoreboardResult>
 
 /**
  * The scoreboard tab's draft, kept live by the dashboard feed. Feed
@@ -22,32 +19,37 @@ export type SaveScoreboard = (
 export function useRoomDraft(slug: string, initial: DashboardSnapshot, save: SaveScoreboard) {
   const [state, dispatch] = useReducer(draftReducer, {
     saved: initial.dashboard.scoreboard,
+    savedAt: initial.dashboard.lastSave?.at ?? null,
     draft: null,
   })
   // The time of a save from another tab that arrived while this one was open.
-  const [noticedAt, setNoticedAt] = useState<string | null>(null)
+  const [highlightedSaveAt, setHighlightedSaveAt] = useState<string | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [message, setMessage] = useState('')
   const [pending, startTransition] = useTransition()
 
   // Read and written only in handlers. A save is broadcast before its server
   // action answers (0028), so saves that arrive while this tab is saving
-  // wait in `held` until its own save time is known.
-  const mine = useRef(new Set<string>())
+  // wait in `savesDuringOwnSave` until its own save time is known.
+  const ownSaveTimes = useRef(new Set<string>())
   const saving = useRef(false)
-  const held = useRef<LastSave[]>([])
+  const savesDuringOwnSave = useRef<LastSave[]>([])
 
   const notice = (last: LastSave) => {
-    setNoticedAt(last.at)
+    setHighlightedSaveAt(last.at)
     toast(`${last.by} saved the scoreboard`)
   }
 
   const { snapshot, status } = useRoomFeed(slug, 'dashboard', initial, (next, previousSnapshot) => {
-    dispatch({ type: 'remote', saved: next.dashboard.scoreboard })
+    dispatch({
+      type: 'remote',
+      saved: next.dashboard.scoreboard,
+      at: next.dashboard.lastSave?.at ?? null,
+    })
     const last = next.dashboard.lastSave
     const previous = (previousSnapshot ?? initial).dashboard.lastSave
-    if (!last || last.at === previous?.at || mine.current.has(last.at)) return
-    if (saving.current) held.current.push(last)
+    if (!last || last.at === previous?.at || ownSaveTimes.current.has(last.at)) return
+    if (saving.current) savesDuringOwnSave.current.push(last)
     else notice(last)
   })
   const current = snapshot ?? initial
@@ -59,13 +61,13 @@ export function useRoomDraft(slug: string, initial: DashboardSnapshot, save: Sav
         saving.current = false
       })
       const own = result.ok ? result.savedAt : null
-      if (own) mine.current.add(own)
-      const others = held.current.filter((last) => last.at !== own)
-      held.current = []
+      if (own) ownSaveTimes.current.add(own)
+      const others = savesDuringOwnSave.current.filter((last) => last.at !== own)
+      savesDuringOwnSave.current = []
       if (others.length) notice(others[others.length - 1])
 
       if (result.ok) {
-        dispatch({ type: 'saved', saved: result.saved })
+        dispatch({ type: 'saved', saved: result.saved, at: result.savedAt })
         setErrors({})
         setMessage('Saved')
       } else {
@@ -86,7 +88,8 @@ export function useRoomDraft(slug: string, initial: DashboardSnapshot, save: Sav
     errors,
     message,
     lastSave: current.dashboard.lastSave,
-    lastSaveIsNew: noticedAt !== null && current.dashboard.lastSave?.at === noticedAt,
+    lastSaveIsNew:
+      highlightedSaveAt !== null && current.dashboard.lastSave?.at === highlightedSaveAt,
     games: current.dashboard.games,
     titlePresets: current.dashboard.titlePresets,
     status,

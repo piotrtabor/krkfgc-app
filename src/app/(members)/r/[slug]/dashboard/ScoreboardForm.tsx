@@ -66,8 +66,10 @@ export function ScoreboardForm({ slug, initial }: { slug: string; initial: Dashb
             : 'Not saved yet'}
         </p>
         {tab.isDraft && <Badge variant="destructive">DRAFT!</Badge>}
-        {tab.status === 'signed-out' && (
-          <p className="text-destructive">Signed out: sign in again to see live updates.</p>
+        {tab.status === 'closed' && (
+          <p className="text-destructive">
+            Live updates stopped. Reload the page, and sign in again if it asks.
+          </p>
         )}
       </div>
 
@@ -147,13 +149,18 @@ export function ScoreboardForm({ slug, initial }: { slug: string; initial: Dashb
         <Button type="submit" disabled={tab.pending}>
           <Save /> Save
         </Button>
-        <Button type="button" variant="outline" disabled={!tab.isDraft} onClick={tab.undo}>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={tab.pending || !tab.isDraft}
+          onClick={tab.undo}
+        >
           <Undo2 /> Undo
         </Button>
-        <Button type="button" variant="outline" onClick={tab.reset}>
+        <Button type="button" variant="outline" disabled={tab.pending} onClick={tab.reset}>
           <Eraser /> Reset
         </Button>
-        <Button type="button" variant="outline" onClick={tab.swapNames}>
+        <Button type="button" variant="outline" disabled={tab.pending} onClick={tab.swapNames}>
           <ArrowLeftRight /> Swap names
         </Button>
         <p role="status" className="text-sm text-muted-foreground">

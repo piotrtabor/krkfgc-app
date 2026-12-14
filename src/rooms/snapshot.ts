@@ -1,3 +1,4 @@
+import { relationId } from '@/lib/relationId'
 import type { ScoreboardInput } from '@/live-state/scoreboard'
 import type { Game, Room, User } from '@/payload-types'
 import { getPayloadClient } from '@/lib/payload'
@@ -51,8 +52,6 @@ export type DashboardSnapshot = Snapshot & {
   }
 }
 
-const idOf = (value: number | { id: number }) => (typeof value === 'object' ? value.id : value)
-
 function lastSave(savedBy: number | User | null | undefined, savedAt: string | null | undefined) {
   if (!savedAt) return null
   // A deleted user's id is set to null by the foreign key.
@@ -95,7 +94,7 @@ export function toSnapshot(room: Room, audience: Audience): Snapshot | Dashboard
   return {
     ...snapshot,
     dashboard: {
-      scoreboard: { game: idOf(live.game), title, p1Name, p2Name, p1Score, p2Score },
+      scoreboard: { game: relationId(live.game), title, p1Name, p2Name, p1Score, p2Score },
       lastSave: lastSave(live.savedBy, live.savedAt),
       games: (room.roomSettings?.games ?? [])
         .filter((item): item is Game => typeof item === 'object')

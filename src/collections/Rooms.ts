@@ -27,7 +27,7 @@ export const Rooms: CollectionConfig = {
     colorsField,
     {
       // Room-only settings: what the dashboard offers this station (0008).
-      // Edited in customization (10); `createRoom` fills them until then.
+      // `createRoom` fills them with defaults.
       name: 'roomSettings',
       type: 'group',
       fields: [

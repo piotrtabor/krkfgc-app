@@ -3,7 +3,7 @@ import { SlidingWindow, type Verdict } from './window'
 export { clientIp } from './clientIp'
 export type { Verdict }
 
-// The numbers from 0016. The feed caps join later.
+// The numbers from 0016.
 const buckets = {
   /** Failed logins per IP; successful ones are refunded (0057). */
   login: new SlidingWindow({ limit: 10, windowMs: 15 * 60_000 }),
