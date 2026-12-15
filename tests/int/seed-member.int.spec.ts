@@ -22,7 +22,10 @@ describe('ensureMember', () => {
     expect(await ensureMember(payload, member)).toBe(true)
     expect(await ensureMember(payload, member)).toBe(false)
 
-    const { docs } = await payload.find({ collection: 'users', where: { email: { equals: email } } })
+    const { docs } = await payload.find({
+      collection: 'users',
+      where: { email: { equals: email } },
+    })
     expect(docs).toHaveLength(1)
     expect(docs[0].role).toBe('member')
     expect(await localLogin(email, 'e2e-password', uniqueIp())).toBe(200)

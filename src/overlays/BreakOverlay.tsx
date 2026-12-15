@@ -87,7 +87,9 @@ const Mask = memo(function Mask({ top, bottom }: { top: string; bottom: string }
   return (
     <>
       <div style={{ ...full, background: '#000', opacity: 0.7 }} />
-      <div style={{ ...full, background: `linear-gradient(to top, ${bottom}, ${top})`, opacity: 0.3 }} />
+      <div
+        style={{ ...full, background: `linear-gradient(to top, ${bottom}, ${top})`, opacity: 0.3 }}
+      />
     </>
   )
 })
@@ -103,9 +105,7 @@ const Tips = memo(function Tips({
 }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 32, width: '40%' }}>
-      <p style={labelStyle}>
-        {heading}
-      </p>
+      <p style={labelStyle}>{heading}</p>
       <div style={{ position: 'relative', height: 128 }}>
         {tips.map((tip, index) => (
           <p
@@ -132,11 +132,7 @@ const Tips = memo(function Tips({
 function MessageText({ above, text }: { above?: string; text: string }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 32, marginBottom: 32 }}>
-      {above && (
-        <p style={labelStyle}>
-          {above}
-        </p>
-      )}
+      {above && <p style={labelStyle}>{above}</p>}
       <p
         data-testid="break-message"
         style={{ margin: 0, fontSize: 192, lineHeight: '160px', fontWeight: 800, filter: shadow }}
@@ -156,7 +152,10 @@ function Message({ breakState, serverNow }: { breakState: Break; serverNow: numb
     // At zero the timer gives way to the default message (O4).
     if (left !== 'done') {
       return (
-        <MessageText above={breakState.texts.timerPrefix} text={`${left.h}:${twoDigits(left.m)}:${twoDigits(left.s)}`} />
+        <MessageText
+          above={breakState.texts.timerPrefix}
+          text={`${left.h}:${twoDigits(left.m)}:${twoDigits(left.s)}`}
+        />
       )
     }
   }
@@ -165,7 +164,15 @@ function Message({ breakState, serverNow }: { breakState: Break; serverNow: numb
 
 const Footer = memo(function Footer({ text }: { text: string }) {
   return (
-    <div style={{ display: 'flex', flex: 1, justifyContent: 'flex-end', alignItems: 'center', gap: 16 }}>
+    <div
+      style={{
+        display: 'flex',
+        flex: 1,
+        justifyContent: 'flex-end',
+        alignItems: 'center',
+        gap: 16,
+      }}
+    >
       <p style={{ margin: 0, fontSize: 20, filter: shadow }}>{text}</p>
       {/* eslint-disable-next-line @next/next/no-img-element -- a fixed asset on a fixed canvas */}
       <img src={assetUrl(discordLogo)} alt="Discord" style={{ height: 56, filter: shadow }} />
@@ -183,7 +190,9 @@ const Footer = memo(function Footer({ text }: { text: string }) {
 export function BreakOverlay({ snapshot, serverNow }: { snapshot: Snapshot; serverNow: number }) {
   const breakState = snapshot.break
   // Derived from the clock: no timer of its own to restart (issue 07, Decisions).
-  const activeTip = breakState.tips.length ? Math.floor(serverNow / TIP_MS) % breakState.tips.length : 0
+  const activeTip = breakState.tips.length
+    ? Math.floor(serverNow / TIP_MS) % breakState.tips.length
+    : 0
   return (
     // A generic font in place of DINish, as on the scoreboard (0044).
     <div style={{ ...full, color: snapshot.colors.text, fontFamily: 'Arial, sans-serif' }}>
@@ -209,7 +218,11 @@ export function BreakOverlay({ snapshot, serverNow }: { snapshot: Snapshot; serv
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
             {/* A room with no tips shows no heading over an empty space. */}
             {breakState.showTips && breakState.tips.length > 0 && (
-              <Tips tips={breakState.tips} heading={breakState.texts.tipsHeading} active={activeTip} />
+              <Tips
+                tips={breakState.tips}
+                heading={breakState.texts.tipsHeading}
+                active={activeTip}
+              />
             )}
             <Footer text={breakState.texts.footer} />
           </div>

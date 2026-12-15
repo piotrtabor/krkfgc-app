@@ -29,11 +29,13 @@ Researched 2026-12-04. Versions checked on npm on that date: `payload` **3.94.2*
 **Official adapters.** The database overview says Payload "officially supports" MongoDB (Mongoose), Postgres (Drizzle) and SQLite (Drizzle). It gives no beta or stable labels and does not recommend one over the others (https://payloadcms.com/docs/database/overview). The `3.x` `packages/` folder contains `db-mongodb`, `db-postgres`, `db-vercel-postgres`, `db-sqlite` and `db-d1-sqlite` (https://github.com/payloadcms/payload/tree/3.x/packages). `create-payload-app` offers MongoDB, PostgreSQL, SQLite, Vercel Postgres and Cloudflare D1 SQLite, again with no beta labels (https://github.com/payloadcms/payload/blob/3.x/packages/create-payload-app/src/lib/select-db.ts).
 
 **Stability.**
+
 - The only "beta" label in the 3.x database docs is on the D1 adapter: "This adapter is currently in beta as it is new and could be subject to changes" (https://payloadcms.com/docs/database/sqlite). D1 read replicas are also marked "experimental", as is the Postgres `schemaName` option (https://payloadcms.com/docs/database/postgres).
 - `@payloadcms/db-postgres`, `@payloadcms/db-sqlite` and `payload` are all at 3.94.2 on npm and released in lockstep (https://www.npmjs.com/package/@payloadcms/db-postgres, https://www.npmjs.com/package/@payloadcms/db-sqlite).
 - The only SQLite feature gap is the Point field, according to https://payloadcms.com/docs/database/overview.
 
 **Migrations.** Source: https://payloadcms.com/docs/database/migrations
+
 - Postgres and SQLite: Drizzle `push` mode is on by default **in development only**. The docs say "do not mix 'push' and migrations with your local development database".
 - Create migrations with `payload migrate:create` once a feature is finished. Run them with `payload migrate` before the build, for example `payload migrate && pnpm build`.
 - For long-running servers, you can pass the migrations to the adapter as `prodMigrations`. Payload then runs pending ones at startup in production.
@@ -41,6 +43,7 @@ Researched 2026-12-04. Versions checked on npm on that date: `payload` **3.94.2*
 - Each adapter page also documents the `push` option: https://payloadcms.com/docs/database/postgres and https://payloadcms.com/docs/database/sqlite.
 
 **SQLite caveats for production.** Source: https://payloadcms.com/docs/database/sqlite
+
 - **Transactions are disabled by default** (`transactionOptions: false`). The docs call them "not fully supported or recommended because enabling them can cause database locking issues". As a result, nested operations that pass `req` are **not atomic**, and partial writes can survive a failure. https://payloadcms.com/docs/database/transactions repeats this.
 - **Concurrency:** the tools are `busyTimeout` (default `0` ms) and `wal`, which defaults to a 64 MB journal size limit and `synchronous: 'FULL'` when enabled. In the 3.x source, `connect.ts` issues `PRAGMA busy_timeout`, `PRAGMA journal_mode = WAL` and `PRAGMA synchronous` against the libsql client (https://github.com/payloadcms/payload/blob/3.x/packages/db-sqlite/src/connect.ts). The docs make no explicit statement on multi-process writers. UNVERIFIED: any official guidance on running more than one Node process against one SQLite file.
 - **The libsql dependency:** `@payloadcms/db-sqlite@3.94.2` depends on `@libsql/client` **0.14.0**, exactly pinned (https://www.npmjs.com/package/@payloadcms/db-sqlite). That package depends on `libsql ^0.4.4`, which ships native prebuilt binaries as optional dependencies, including `@libsql/linux-x64-musl`, so Alpine is covered (https://www.npmjs.com/package/libsql). The adapter passes `client` options straight to `createClient` from `@libsql/client`, and `client.url` is required (https://payloadcms.com/docs/database/sqlite).
@@ -53,11 +56,13 @@ Researched 2026-12-04. Versions checked on npm on that date: `payload` **3.94.2*
 ### a. Local strategy and self-registration
 
 `auth: true` on a collection adds `email`, `hash` and `salt` and turns on the local strategy. Passwords are stored as PBKDF2-SHA256 with 600,000 iterations by default (https://payloadcms.com/docs/authentication/overview). The built-in strategies are HTTP-only cookies, JWT and API keys. Other options:
+
 - `disableLocalStrategy` ("Only use this property if you have replaced Payload's auth mechanisms with your own")
 - `tokenExpiration`, `maxLoginAttempts`, `lockTime`, `verify`, `forgotPassword`, `cookies`, `loginWithUsername`, `useAPIKey`
 - `useSessions`, which defaults to true. With `false`, JWTs cannot be revoked.
 
 There is **no "disable registration" flag**. Registration is simply the `create` operation on the auth collection, which `access.create` controls.
+
 - The default access function for every operation is `Boolean(user)`, so any **logged-in** user passes (https://github.com/payloadcms/payload/blob/3.x/packages/payload/src/auth/defaultAccess.ts, applied in https://github.com/payloadcms/payload/blob/3.x/packages/payload/src/collections/config/defaults.ts).
 - Docs: "By default, all Access Control functions require that a user is successfully logged in" (https://payloadcms.com/docs/production/deployment).
 - Anonymous visitors therefore cannot self-register unless you open up `create`. However, any logged-in user **can** create users by default, so set `create` explicitly (see 2e).
@@ -86,9 +91,13 @@ There is **no "disable registration" flag**. Registration is simply the `create`
 ### e. Only admins create users
 
 Yes. Set it on the users collection:
+
 ```ts
-access: { create: ({ req: { user } }) => Boolean(user?.roles?.includes('admin')) }
+access: {
+  create: ({ req: { user } }) => Boolean(user?.roles?.includes('admin'))
+}
 ```
+
 The pattern comes from the collection access docs (https://payloadcms.com/docs/access-control/collections). Also guard the `roles` field with field-level `create` and `update` access, so users cannot promote themselves (https://payloadcms.com/docs/access-control/fields).
 
 ---
@@ -162,6 +171,7 @@ The pattern comes from the collection access docs (https://payloadcms.com/docs/a
   - `payload.jobs.run()`
 
   "Never use `autoRun` on serverless platforms." Do not combine `autoRun` with the `handle-schedules` script on the same queue (https://payloadcms.com/docs/jobs-queue/overview). On a single VPS, `autoRun` is the documented fit. Jobs are persisted in the DB and picked up on the cron tick, so this is not realtime.
+
 - **Hooks:** `afterChange` receives `doc`, `previousDoc`, `operation`, `req`, `context`, `collection` and `data` (https://payloadcms.com/docs/hooks/collections).
   - A hook that returns a Promise is awaited. A hook that returns nothing is not (https://payloadcms.com/docs/hooks/overview).
   - Hooks run within the operation's transaction (Postgres by default, Mongo only on replica sets, SQLite off). The docs warn that un-awaited async work "may fail resulting in an OK response being returned with response data that is not committed" (https://payloadcms.com/docs/database/transactions).
@@ -187,7 +197,7 @@ The pattern comes from the collection access docs (https://payloadcms.com/docs/a
   - In node-postgres, `pool.connect()` checks out a client, and you "must release" it. `pool.query` uses any idle client for a single query only. The default pool `max` is 10 (https://node-postgres.com/apis/pool). That page belongs to node-postgres, not Payload.
   - So `payload.db.pool.connect()` and then `client.query('LISTEN chan')` works, but it permanently takes one pool slot. Payload's pool also reconnects on errors, but your checked-out client would not.
   - **Recommended:** open a separate `new pg.Client({ connectionString: process.env.DATABASE_URL })` for `LISTEN`, using the same `pg` 8.20.0 that `@payloadcms/db-postgres@3.94.2` depends on (https://www.npmjs.com/package/@payloadcms/db-postgres). Reconnect it yourself.
-  - `NOTIFY` can go through `payload.db.drizzle.execute(sql\`NOTIFY ...\`)` or `pg_notify()`.
+  - `NOTIFY` can go through `payload.db.drizzle.execute(sql\`NOTIFY ...\`)`or`pg_notify()`.
   - Be careful with read replicas: when `readReplicas` is set, `drizzle` is wrapped with `withReplicas`.
 - There is no equivalent on SQLite. `payload.db.client` is a libsql `Client` (https://github.com/payloadcms/payload/blob/3.x/packages/db-sqlite/src/types.ts), and SQLite has no LISTEN/NOTIFY.
 

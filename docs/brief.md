@@ -21,13 +21,13 @@ The existing app is at `../overlay` (`C:\Users\ptrtabor\roboczy\overlay`). It de
 
 ## v1 shape (decided)
 
-| Page | Auth | Purpose |
-| --- | --- | --- |
-| Login | – | Members sign in. |
-| Rooms | member | Lists existing rooms; create a room; per-room **customization** view (setup-time choices such as theme, logos, games, titles). |
-| `{baseUrl}/{roomId}/dashboard` | member | Live control during the event: score, players, break message. |
-| `{baseUrl}/{roomId}/score` | public | Score overlay, loaded by OBS. |
-| `{baseUrl}/{roomId}/break` | public | Break overlay, loaded by OBS. |
+| Page                           | Auth   | Purpose                                                                                                                        |
+| ------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Login                          | –      | Members sign in.                                                                                                               |
+| Rooms                          | member | Lists existing rooms; create a room; per-room **customization** view (setup-time choices such as theme, logos, games, titles). |
+| `{baseUrl}/{roomId}/dashboard` | member | Live control during the event: score, players, break message.                                                                  |
+| `{baseUrl}/{roomId}/score`     | public | Score overlay, loaded by OBS.                                                                                                  |
+| `{baseUrl}/{roomId}/break`     | public | Break overlay, loaded by OBS.                                                                                                  |
 
 Overlays are public and **read-only**. Every write to room state, over HTTP or realtime, requires an authenticated member. Note that today's PartyKit server applies a message from any connected client, so this is a change, not a port.
 
@@ -46,6 +46,7 @@ These are known risks. Each one needs a decision, or an explicit deferral, befor
   - **Read:** overlays and dashboards hold an SSE stream. They receive the full current state on connect, then each update after it. `EventSource` reconnects on its own, and the resend on connect resyncs the client.
 
   Weigh this against keeping PartyKit, WebSockets through a custom Next.js server, and hosted services (Pusher, Ably). Check the constraints: SSE needs a long-running Node server and a reverse proxy with response buffering off. Prove the chosen option in OBS with a `prototype`.
+
 - **Membership.** Decide who accepts members, how they get accepted (allowlist, invites, Discord OAuth and so on), and whether a room belongs to one member or can be run by any member (volunteers swap stations mid-event).
 - **Room IDs.** Overlay URLs are public, so decide whether room IDs should be unguessable or readable (easy to type into OBS).
 - **Abuse.** Public overlays open websockets to the VPS. Decide on basic limits (rate limiting, connections per room, a reverse proxy) sized for a small community app.
@@ -72,7 +73,7 @@ An **event** is the likely shared entity: the timetable, webpage, Discord announ
 Use the Matt Pocock skills in this order. Each step ends on its completion criterion. The step is not done until the criterion holds.
 
 1. **Read `../overlay`.** Done when you can list every user-facing feature of the three pages, every field in their state, and every external dependency. Play this back to me in chat and get my confirmation.
-2. **`grilling`.** Interview me about the v1 scope and every hard spot above. Done when every hard spot and every v1 feature is either *decided* or *deferred*, with a one-line reason for each deferral.
+2. **`grilling`.** Interview me about the v1 scope and every hard spot above. Done when every hard spot and every v1 feature is either _decided_ or _deferred_, with a one-line reason for each deferral.
 3. **`research`.** Use it whenever a decision depends on facts we don't have (OBS browser source behavior, realtime and auth options, Payload's capabilities), including in the middle of step 2. Done when each such fact rests on a primary source.
 4. **`domain-modeling`.** Write the glossary (room, customization, dashboard, overlay, break, score, member and so on) and one ADR per decision from step 2, each naming the options it rejected. Done when every decision has an ADR and every term used in the ADRs is in the glossary.
 5. **`prototype`.** Use it only for a risk that research cannot settle. The prime candidate is a hosted overlay inside an OBS browser source: it should receive live updates and recover from a dropped connection. Done when the prototype answers its question yes or no, and the answer is recorded in the ADR it informs.

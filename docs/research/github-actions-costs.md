@@ -41,6 +41,7 @@ Sources are primary only (docs.github.com, github.com/pricing, GitHub changelog/
   - Dependabot
 
   It also says "Larger runners are billed for public repositories." — https://docs.github.com/en/billing/concepts/product-billing/github-actions
+
 - The github.com/pricing comparison table says "Free for public repositories" for Actions. — https://github.com/pricing
 - The 2026-01-01 changelog confirms: "Standard hosted runner usage in public repositories remains free." — https://blog.github.com/changelog/2026-01-01-reduced-pricing-for-github-hosted-runners-usage/
 - Runners in public repos have bigger hardware: standard Linux runners get 4 CPU, 16 GB RAM and 14 GB SSD. Private repos get 2 CPU, 8 GB RAM and 14 GB SSD. — https://docs.github.com/en/actions/reference/runners/github-hosted-runners
@@ -52,13 +53,14 @@ Sources are primary only (docs.github.com, github.com/pricing, GitHub changelog/
 - github.com/pricing still lists "2,000 CI/CD minutes/month" for Free. That matches $12 ÷ $0.006 = 2,000 Linux 2-core minutes. — https://github.com/pricing
 - Linux per-minute rates in USD (https://docs.github.com/en/billing/reference/actions-runner-pricing and https://docs.github.com/en/billing/concepts/product-billing/github-actions):
 
-  | Runner | Price per minute |
-  |---|---|
-  | 1-core x64 (`actions_linux_slim`) | $0.002 |
-  | 2-core x64 (`actions_linux`, the default `ubuntu-latest`) | $0.006 |
-  | 2-core arm64 | $0.005 |
+  | Runner                                                    | Price per minute |
+  | --------------------------------------------------------- | ---------------- |
+  | 1-core x64 (`actions_linux_slim`)                         | $0.002           |
+  | 2-core x64 (`actions_linux`, the default `ubuntu-latest`) | $0.006           |
+  | 2-core arm64                                              | $0.005           |
 
   For comparison, Windows is $0.010 and macOS is $0.062.
+
 - Artifact storage on Free is 500 MB, shared with Packages. Overage is $0.25/GB-month. — https://docs.github.com/en/billing/concepts/product-billing/github-actions
 - For scale, at roughly 5 min per build and a few pushes a day, a hobby repo would use a few hundred minutes a month. That is well under the ~2,000-minute allowance. The per-build minutes are UNVERIFIED; see section 3.
 
@@ -70,6 +72,7 @@ Sources are primary only (docs.github.com, github.com/pricing, GitHub changelog/
   - Free usage quotas would stay the same, and public-repo runner usage would stay free.
 
   Source: https://blog.github.com/changelog/2025-12-16-coming-soon-simpler-pricing-and-a-better-experience-for-github-actions/
+
 - **Postponement:** The same changelog entry was updated: "We're postponing the announced billing change for self-hosted GitHub Actions to take time to re-evaluate our approach." It gives no new date. The hosted-runner reduction on 2026-01-01 went ahead as planned. — https://blog.github.com/changelog/2025-12-16-coming-soon-simpler-pricing-and-a-better-experience-for-github-actions/ and https://github.com/resources/insights/2026-pricing-changes-for-github-actions
   - The FAQ on the resources page still describes the March 1 charge, so that FAQ is stale.
   - The current billing docs still list self-hosted runners as free and show no platform charge. — https://docs.github.com/en/billing/concepts/product-billing/github-actions, https://docs.github.com/en/billing/reference/actions-runner-pricing
@@ -82,6 +85,7 @@ Sources are primary only (docs.github.com, github.com/pricing, GitHub changelog/
   - This only matters if you also use Copilot cloud agents on the same account.
 
   Source: https://blog.github.com/changelog/2026-10-28-work-from-anywhere-with-a-new-connected-copilot-cloud-experience/
+
 - **Copilot code review:** It started consuming Actions minutes on 2026-06-01, according to the changelog title. I did not read the body. — https://blog.github.com/changelog/2026-04-27-github-copilot-code-review-will-start-consuming-github-actions-minutes-on-june-1-2026/
 
 ### 1d. What happens at the limit
@@ -110,11 +114,12 @@ Sources are primary only (docs.github.com, github.com/pricing, GitHub changelog/
 
 - "data transferred in from any source is free", so pushes are free. — https://docs.github.com/en/billing/concepts/product-billing/github-packages
 - When a workflow downloads a package with `GITHUB_TOKEN`, the transfer "does not count against the usage for the hosting repository". This holds on both hosted and self-hosted runners. With a personal access token it is free on hosted runners but billed on self-hosted runners. — https://docs.github.com/en/billing/concepts/product-billing/github-packages
-- **Pulls from the VPS** use a personal access token, not `GITHUB_TOKEN`, from outside Actions. So they are ordinary outbound transfer, which counts toward the 1 GB/month for *private* packages. Two exceptions apply:
+- **Pulls from the VPS** use a personal access token, not `GITHUB_TOKEN`, from outside Actions. So they are ordinary outbound transfer, which counts toward the 1 GB/month for _private_ packages. Two exceptions apply:
   - Public packages are free.
   - GHCR is currently free anyway.
 
   Source: https://docs.github.com/en/billing/concepts/product-billing/github-packages. Applying the rules to this exact VPS case is my reading of the page, not a sentence on it.
+
 - **VPS authentication:** "GitHub Packages only supports authentication using a personal access token (classic)." Use the `read:packages` scope for pulling. — https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry
   - Use a dedicated PAT (classic) with only `read:packages`.
   - Or make the image public, so no token is needed on the VPS.
@@ -132,6 +137,7 @@ Sources are primary only (docs.github.com, github.com/pricing, GitHub changelog/
   - a 10-minute upload timeout
 
   Source: https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry
+
 - Storage counts compressed pushed bytes, not uncompressed size. Old untagged versions accumulate until you delete them. Both points are general registry behavior and UNVERIFIED for GHCR billing.
   - This does not matter while GHCR storage is free.
   - If billing ever starts, prune old versions. The registry would get at least one month's notice.
@@ -148,6 +154,7 @@ Sources are primary only (docs.github.com, github.com/pricing, GitHub changelog/
   - Repo admins can raise the limit, and "Any usage beyond 10 GB is billed to your account". Examples: $2.80/month for 50 GB.
 
   Source: https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching
+
 - Cache overage rate: $0.07/GB-month, with 10 GB per repository included on all plans. — https://docs.github.com/en/billing/concepts/product-billing/github-actions
 - Cache API rate limits: 200 uploads/min, 1,500 downloads/min and 400 deletes/min. — https://docs.github.com/en/actions/reference/limits
 - **UNVERIFIED (Docker docs were out of scope):**
@@ -201,6 +208,7 @@ Sources are primary only (docs.github.com, github.com/pricing, GitHub changelog/
   - Deployment branch/tag restrictions are also available.
 
   Source: https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments
+
 - Environment secrets are available only to jobs that reference the environment. With protection rules, "a job cannot access environment secrets until one of the required reviewers approves it." — https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments
 - **Plan caveat:** On Free, Pro and Team, "required reviewers are only available for public repositories", and wait timers have the same restriction. On Free, environment secrets are limited to public repositories. Deployment branch restrictions are available for all public repos, and for private repos on Pro and Team. — https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments
   - So for a **private repo on the Free plan**, an approval gate is not available. Use a repository secret plus `workflow_dispatch` (or branch protection on `main`) as the manual control.

@@ -1,12 +1,14 @@
 # Customization = a theme copy + room-only settings; the dashboard owns live state
 
 A room's **customization** has two parts:
+
 - **The room's theme**: a copy of a theme (see 0022). It sets how both overlays look and read.
 - **Room-only settings**: what this station streams. That is the resolution (0018) and which games, title presets and scoreboard logos the dashboard offers.
 
 Members edit customization outside the live flow, as a draft with Save. Saving updates the room's overlays live.
 
 The **dashboard** controls **live state** only:
+
 - Scoreboard tab: game, title, player names and scores, scoreboard logo.
 - Break tab: whether to show the message, the message type and text, the timer target, whether to show tips.
 

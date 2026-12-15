@@ -129,7 +129,9 @@ describe('breakDraftReducer', () => {
     const edited = breakDraftReducer(cleanBreak, { type: 'edit', patch: { messageType: 'custom' } })
     expect(shown(edited).messageType).toBe('custom')
     expect(edited.draft).not.toBeNull()
-    expect(breakDraftReducer(edited, { type: 'edit', patch: { messageType: 'timer' } }).draft).toBeNull()
+    expect(
+      breakDraftReducer(edited, { type: 'edit', patch: { messageType: 'timer' } }).draft,
+    ).toBeNull()
   })
 
   it('compares the timer by its target, so the same moment is no draft', () => {
@@ -156,7 +158,16 @@ describe('breakDraftReducer', () => {
 
 describe('toBreakInput', () => {
   it('sends the timer as HH:MM and "tomorrow" in Warsaw, for the server to convert (D7)', () => {
-    const draft = { ...{ showMessage: true, messageType: 'timer' as const, customAbove: '', customText: '', showTips: true }, timerTarget: '2026-12-15T00:30:00.000Z' }
+    const draft = {
+      ...{
+        showMessage: true,
+        messageType: 'timer' as const,
+        customAbove: '',
+        customText: '',
+        showTips: true,
+      },
+      timerTarget: '2026-12-15T00:30:00.000Z',
+    }
     const { timerTarget: _t, ...rest } = draft
     expect(toBreakInput(draft, new Date('2026-12-14T20:00:00Z').getTime())).toEqual({
       ...rest,

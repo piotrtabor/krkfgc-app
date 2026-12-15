@@ -3,6 +3,7 @@
 Data only flows one way. The dashboard writes through authenticated HTTP requests: a Next server action, validated with zod and saved through Payload. The server then broadcasts the change in-process. Overlays and dashboards each hold an SSE connection, the room's **feed**, that sends the room's full state on connect, followed by every update.
 
 To keep the feed alive:
+
 - A heartbeat comment is sent every 15 s.
 - An unknown room slug still gets a 200 feed response with a "not found" event. Per the spec, a non-200 response stops EventSource from reconnecting for good (see `docs/research/realtime-and-obs.md`).
 - A client-side watchdog recreates the EventSource after any permanent failure.

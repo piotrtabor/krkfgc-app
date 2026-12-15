@@ -1,6 +1,7 @@
 # The repo is public on GitHub; Actions builds and deploys
 
 The code lives in a public GitHub repo. GitHub Actions:
+
 - runs CI (lint, typecheck, tests);
 - builds the Docker image on every push to `main` and pushes it to GHCR;
 - deploys through a manual `workflow_dispatch` workflow, which connects to the VPS over SSH and runs `docker compose pull && up -d`.

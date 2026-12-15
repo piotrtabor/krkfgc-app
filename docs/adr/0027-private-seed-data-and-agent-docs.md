@@ -1,6 +1,7 @@
 # Private content stays out of the public repo; agent docs are committed
 
 The first deploy seeds the library and the two themes from seed data:
+
 - `seed/seed-data.example.json` is committed and holds placeholder tips.
 - `seed/seed-data.local.json` is gitignored and holds the community's real tips. The seed script prefers it when it exists.
 

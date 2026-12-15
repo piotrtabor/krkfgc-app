@@ -20,12 +20,26 @@ export function PlayerBox({ side, colors }: { side: 'p1' | 'p2'; colors: ThemeCo
       aria-hidden
     >
       <defs>
-        <linearGradient id={fill} x1="531.91" y1="31.5" x2="20.82" y2="31.5" gradientUnits="userSpaceOnUse">
+        <linearGradient
+          id={fill}
+          x1="531.91"
+          y1="31.5"
+          x2="20.82"
+          y2="31.5"
+          gradientUnits="userSpaceOnUse"
+        >
           <stop offset="0" stopColor={colors.boxFillCenter} />
           <stop offset="0.52" stopColor={colors.boxFillMiddle} />
           <stop offset="1" stopColor={colors.boxFillEdge} />
         </linearGradient>
-        <linearGradient id={frame} x1="628.43" y1="31" x2="0" y2="31" gradientUnits="userSpaceOnUse">
+        <linearGradient
+          id={frame}
+          x1="628.43"
+          y1="31"
+          x2="0"
+          y2="31"
+          gradientUnits="userSpaceOnUse"
+        >
           <stop offset="0.08" stopColor={colors.boxFrameCenter} />
           <stop offset="0.6" stopColor={colors.boxFrameMiddle} />
           <stop offset="1" stopColor={colors.boxFrameEdge} />

@@ -4,13 +4,13 @@ Caddy is the reverse proxy. It obtains and renews TLS certificates automatically
 
 Limits:
 
-| Limit | Value |
-| --- | --- |
-| SSE connections per room | 30 |
-| SSE connections per IP | 20 (a venue shares one IP) |
-| Login attempts per IP | 10 / 15 min |
-| Dashboard saves per member | 60 / min |
-| Upload size | 10 MB |
+| Limit                      | Value                      |
+| -------------------------- | -------------------------- |
+| SSE connections per room   | 30                         |
+| SSE connections per IP     | 20 (a venue shares one IP) |
+| Login attempts per IP      | 10 / 15 min                |
+| Dashboard saves per member | 60 / min                   |
+| Upload size                | 10 MB                      |
 
 A rejected SSE request still gets a 200 feed response with a "busy" event and closes, so EventSource keeps retrying.
 

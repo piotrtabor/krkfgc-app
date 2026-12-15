@@ -167,8 +167,8 @@ export function BreakForm({
         />
         {!tab.hasTips && (
           <p className="text-sm text-muted-foreground">
-            This room has no tips yet, so the break overlay leaves the tips section out. It
-            comes back on its own once the room has some.
+            This room has no tips yet, so the break overlay leaves the tips section out. It comes
+            back on its own once the room has some.
           </p>
         )}
       </fieldset>

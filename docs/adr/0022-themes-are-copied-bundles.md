@@ -1,6 +1,7 @@
 # Themes are saved look-and-feel bundles that rooms copy
 
 A **theme** is a named bundle of:
+
 - the break gradient (2 colors);
 - the text color;
 - the main logo;

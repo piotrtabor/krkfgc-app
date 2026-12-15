@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest'
 
 import { ScoreboardInput } from './scoreboard'
 
-const valid = { game: 3, title: 'Grand Finals', p1Name: 'Daigo', p2Name: 'Justin', p1Score: 2, p2Score: 0 }
+const valid = {
+  game: 3,
+  title: 'Grand Finals',
+  p1Name: 'Daigo',
+  p2Name: 'Justin',
+  p1Score: 2,
+  p2Score: 0,
+}
 
 describe('ScoreboardInput', () => {
   it('accepts a game, a title, names and scores, trimming the text', () => {

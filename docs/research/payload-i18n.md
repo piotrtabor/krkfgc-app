@@ -19,11 +19,13 @@ GitHub issues and PRs are cited as **issue** or **PR**. They show reported behav
 ## 1. Admin i18n vs content localization
 
 **Admin i18n.** The i18n docs say: "With I18n, editors can navigate the interface and read API error messages in their preferred language. This is similar to Localization, but instead of managing translations for the data itself, you are managing translations for your application's interface." (https://payloadcms.com/docs/configuration/i18n)
+
 - It needs the `@payloadcms/translations` package. You configure it under the `i18n` key with `supportedLanguages` and `fallbackLanguage`, which defaults to `'en'`.
 - Languages are "automatically detected based on the request". English is used if no language is detected or the language is not supported.
 - The docs describe no database effect.
 
 **Content localization.** The localization docs say: "This is similar to I18n, but instead of managing translations for your application's interface, you are managing translations for the data itself." (https://payloadcms.com/docs/configuration/localization)
+
 - Configure it under `localization` with `locales` (required), `defaultLocale` (required), `fallback` (default `true`) and `filterAvailableLocales`.
 - "Payload Localization works on a **field** level—not a document level." Each field to translate needs `localized: true`.
 - Field docs say `localized` "Requires localization to be enabled in the Base config" (for example https://payloadcms.com/docs/fields/relationship, https://payloadcms.com/docs/fields/array). The drizzle schema builder checks `config.localization` before it treats a field as localized (https://github.com/payloadcms/payload/blob/3.x/packages/drizzle/src/schema/traverseFields.ts, around lines 141-150). So `localized: true` without a `localization` config has no effect on the schema.
@@ -50,7 +52,8 @@ The Postgres docs only name the suffixes: `localesSuffix` defaults to `_locales`
 **The docs warn about it:** "When converting an existing field to or from `localized: true` the data structure in the document will change for this field and so existing data for this field will be lost. Before changing the Localization setting on fields with existing data, you may need to consider a field migration strategy." (https://payloadcms.com/docs/configuration/localization)
 
 **What `migrate:create` generates.** It diffs the Drizzle schema. The column disappears from the main table and appears in `<table>_locales`, so the SQL creates the locales table and drops the old column. Nothing copies the values.
-- **Issue** https://github.com/payloadcms/payload/issues/16644 (open, `db-sqlite` 3.83.0): enabling localization made `migrate:create` produce a migration that "creates the `*_locales` tables and rebuilds the base tables *without* the now-localized columns, but never copies existing row data across. All pre-existing meta/title content is silently dropped on apply." The issue is about SQLite. It also reports SQLite-only errors about index names and foreign keys.
+
+- **Issue** https://github.com/payloadcms/payload/issues/16644 (open, `db-sqlite` 3.83.0): enabling localization made `migrate:create` produce a migration that "creates the `*_locales` tables and rebuilds the base tables _without_ the now-localized columns, but never copies existing row data across. All pre-existing meta/title content is silently dropped on apply." The issue is about SQLite. It also reports SQLite-only errors about index names and foreign keys.
 - **Issue** https://github.com/payloadcms/payload/issues/14461 (closed as not planned, SQLite): a user made `title` localized and tried to copy the old titles into `'en'` with the Local API inside the migration. It failed with `no such table: posts_locales`, because the Local API uses the new schema. The maintainer recommended raw SQL: create the `_locales` table, insert each row's old value as the default locale, then drop the old column. They said Drizzle "also relies on the runtime schema". They closed the issue saying "I don't think we can do something to support using the Local API without any issues in cases like this."
 - **PR** https://github.com/payloadcms/payload/pull/16595 (open draft, against `main`, "Experimental PR"): it would "move the field's data into the default locale" automatically. It describes today's behavior: "You enable localization on a field and the data for that field now also disappears." It is not in 3.x.
 - **Unverified:** I found no Postgres-specific report and did not run `migrate:create` on Postgres. The behavior should be the same, because both adapters build their migrations from the same Drizzle schema diff. In dev, push mode warns before changes that "entail data loss" (https://payloadcms.com/docs/database/postgres).
@@ -73,6 +76,7 @@ The docs only say that `defaultLocale` is the locale returned "if no locale is s
 ## 3. `localization` with no localized fields
 
 The docs are silent. From the 3.x source:
+
 - **An enum type.** `init.ts` adds the `_locales` enum to the schema whenever `config.localization` is set, whether or not a field uses it (https://github.com/payloadcms/payload/blob/3.x/packages/drizzle/src/postgres/init.ts, lines 26-31). The adapter puts its enums into `adapter.schema`, and migrations are generated from that schema with drizzle-kit's `generateDrizzleJson` and `generateMigration` (https://github.com/payloadcms/payload/blob/3.x/packages/drizzle/src/postgres/predefinedMigrations/v2-v3/index.ts, line 53). So a migration would probably contain `CREATE TYPE "_locales"`. **Not tested.**
 - **No `_locales` tables.** They are created only when `hasLocalizedField || localizedRelations.size` (build.ts, line 191).
 - **Version columns.** Every drafts-enabled collection or global gets `snapshot` and `published_locale` on its `_v` table (buildCollectionFields.ts, lines 46-65). Collections without drafts are not affected.
@@ -85,6 +89,7 @@ The docs are silent. From the 3.x source:
 ### Reading content
 
 Source: https://payloadcms.com/docs/configuration/localization ("Retrieving Localized Docs").
+
 - **Local API:** `payload.find({ collection, locale: 'es', fallbackLocale: false })`. `fallbackLocale` accepts a locale, an array of locales, or `'null'`, `'false'`, `false` and `'none'`. https://payloadcms.com/docs/local-api/overview lists the same options.
 - **REST:** `?locale=es&fallback-locale=none`. `fallback-locale` accepts a locale or `'null'`, `'false'` and `'none'`.
 - **GraphQL:** `locale` and `fallbackLocale` arguments. Locales become enum values, and a locale set at the top of a query also applies to nested relationships.
