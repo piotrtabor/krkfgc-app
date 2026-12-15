@@ -152,6 +152,17 @@ describe('watchFeed', () => {
     expect(sources).toHaveLength(2) // the pending retry was dropped
   })
 
+  it('stops retrying when signed out, until asked to reconnect', () => {
+    const feed = watch()
+    latest().emit('signed-out')
+    expect(statuses.at(-1)).toBe('signed-out')
+    expect(sources[0].closed).toBe(true)
+    vi.advanceTimersByTime(120_000)
+    expect(sources).toHaveLength(1)
+    feed.reconnectNow() // after signing in
+    expect(sources).toHaveLength(2)
+  })
+
   it('stops for good when closed', () => {
     const feed = watch()
     latest().emit('snapshot')

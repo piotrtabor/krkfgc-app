@@ -126,6 +126,8 @@ export function readEvents(response: Response) {
     const end = buffer.indexOf('\n\n')
     const raw = buffer.slice(0, end)
     buffer = buffer.slice(end + 2)
+    // Like a browser: a block without data (only `retry:`) fires no event.
+    if (!/^data: /m.test(raw)) return next(Math.max(0, deadline - Date.now()))
     const event = /^event: (.*)$/m.exec(raw)?.[1] ?? 'message'
     const data = JSON.parse(/^data: (.*)$/m.exec(raw)?.[1] ?? 'null')
     const retry = /^retry: (\d+)$/m.exec(raw)?.[1]

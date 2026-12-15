@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import { createRoom, MEMBER_SESSION, SIGNED_OUT } from './member'
+import { createRoom, MEMBER_SESSION } from './member'
 
 // Two browsers on one dashboard (D4–D6, D11). Both sign in as the seeded
 // member: "someone else" is another tab, not another account (issue 05).
@@ -89,12 +89,6 @@ test('a cleared score shows the field error, with no console warnings', async ({
   await expect(page.getByRole('status')).toHaveText('Not saved: fix the fields marked below.')
   await expect(p1(page).getByText('A score must be a number')).toBeVisible()
   expect(warnings).toEqual([])
-})
-
-test('the dashboard feed refuses a signed-out request', async ({ browser }) => {
-  const context = await browser.newContext({ storageState: SIGNED_OUT })
-  const response = await context.request.get('/r/any-room/dashboard/feed')
-  expect(response.status()).toBe(401)
 })
 
 // A save while the server restarts gets no answer at all (issue 08).

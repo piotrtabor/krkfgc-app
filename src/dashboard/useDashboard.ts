@@ -173,6 +173,8 @@ export function useDashboard(
       scoreboard.onSnapshot(next.dashboard.scoreboard, before.scoreboard)
       breakTab.onSnapshot(next.dashboard.break, before.break)
     },
+    // The feed found the session gone: ask now, not only on the next Save.
+    onSignedOut,
   )
   const current = snapshot ?? initial
 

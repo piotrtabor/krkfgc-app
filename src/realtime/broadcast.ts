@@ -85,6 +85,12 @@ async function snapshotEvent(slug: string, audience: Audience): Promise<string> 
 
 /** How long a refused feed waits before trying again (issue 08, Decisions). */
 const BUSY_RETRY_MS = 30_000
+/**
+ * The browser's usual wait, sent at the start of every normal feed: a
+ * `retry` sticks to its EventSource, so after one `busy` every later drop
+ * would otherwise wait 30 s (issue 08, Decisions).
+ */
+const NORMAL_RETRY_MS = 3_000
 
 const feedHeaders = {
   'Content-Type': 'text/event-stream; charset=utf-8',
@@ -92,6 +98,18 @@ const feedHeaders = {
   Connection: 'keep-alive',
   'X-Accel-Buffering': 'no',
 }
+
+/** A feed that sends one event and ends, still a 200 (0015). */
+function oneEventFeed(event: string, retryMs?: number): Response {
+  const retry = retryMs === undefined ? '' : `retry: ${retryMs}\n`
+  return new Response(retry + sseEvent(event, {}), { headers: feedHeaders })
+}
+
+/**
+ * The dashboard feed's answer to a signed-out request. The client stops
+ * retrying and asks the member to sign in (issue 08, Decisions).
+ */
+export const signedOutFeed = () => oneEventFeed('signed-out')
 
 /**
  * Opens a feed. `ip` is the client's, for the per-IP limit. Over a limit,
@@ -112,11 +130,7 @@ export function openRoomFeed({
   heartbeatMs?: number
 }): Response {
   const release = acquireFeed({ slug, ip, audience })
-  if (release === 'busy') {
-    return new Response(`retry: ${BUSY_RETRY_MS}\n${sseEvent('busy', {})}`, {
-      headers: feedHeaders,
-    })
-  }
+  if (release === 'busy') return oneEventFeed('busy', BUSY_RETRY_MS)
 
   let subscriber: Subscriber | undefined
   let heartbeat: ReturnType<typeof setInterval> | undefined
@@ -143,6 +157,7 @@ export function openRoomFeed({
           }
         },
       }
+      subscriber.send(`retry: ${NORMAL_RETRY_MS}\n\n`)
       const set = registry.get(slug) ?? new Set()
       set.add(subscriber)
       registry.set(slug, set)

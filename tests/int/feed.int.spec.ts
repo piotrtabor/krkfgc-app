@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { GET as dashboardFeed } from '@/app/(members)/r/[slug]/dashboard/feed/route'
 import { loadFeedMessage, openFeedCount, openRoomFeed } from '@/realtime/broadcast'
 
 import { readEvents, uniqueSlug } from './helpers'
@@ -79,6 +80,31 @@ describe('Room feed', () => {
     expect(await loadFeedMessage(uniqueSlug(), 'overlay')).toMatchObject({ build: 'sha-abc123' })
     vi.stubEnv('NEXT_DEPLOYMENT_ID', undefined)
     expect(await loadFeedMessage(uniqueSlug(), 'overlay')).toMatchObject({ build: null })
+  })
+
+  it("starts every normal feed with the browser's usual retry, undoing a busy feed's 30 s", async () => {
+    const controller = new AbortController()
+    const response = openRoomFeed({
+      slug: uniqueSlug(),
+      audience: 'overlay',
+      ip: 'test',
+      signal: controller.signal,
+    })
+    const reader = response.body!.getReader()
+    const first = new TextDecoder().decode((await reader.read()).value)
+    controller.abort()
+    await reader.cancel().catch(() => {})
+    expect(first.startsWith('retry: 3000\n\n')).toBe(true)
+  })
+
+  it('tells a signed-out dashboard "signed-out" with a 200, so the page can ask to sign in', async () => {
+    const response = await dashboardFeed(new Request('http://localhost/r/any/dashboard/feed'), {
+      params: Promise.resolve({ slug: uniqueSlug() }),
+    })
+    expect(response.status).toBe(200)
+    const feed = readEvents(response)
+    expect(await feed.next()).toEqual({ event: 'signed-out', data: {} })
+    await expect(feed.next()).rejects.toThrow('The feed closed')
   })
 
   it('frees a slot when a feed closes', async () => {

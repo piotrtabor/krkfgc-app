@@ -1,6 +1,7 @@
 import { HEARTBEAT_MS } from './heartbeat'
 
-export type FeedStatus = 'connecting' | 'live' | 'not-found' | 'reconnecting' | 'busy'
+export type FeedStatus =
+  'connecting' | 'live' | 'not-found' | 'reconnecting' | 'busy' | 'signed-out'
 
 export type FeedListeners = {
   /** A `snapshot` message, parsed. */
@@ -60,29 +61,35 @@ export function watchFeed(
     retry = setTimeout(connect, RETRY_MS + random() * RETRY_SPREAD_MS)
   }
 
-  // Any message, a ping included, shows the connection is alive.
-  const alive = () => {
+  // Any message, a ping included, shows the connection is alive: the
+  // silence timer starts over.
+  const heardFromServer = () => {
     clearTimeout(silence)
     silence = setTimeout(reconnectLater, 2.5 * heartbeatMs)
   }
 
   function connect() {
     source = createSource(url)
-    alive()
+    heardFromServer()
     source.addEventListener('snapshot', (event) => {
-      alive()
+      heardFromServer()
       listeners.onSnapshot(JSON.parse((event as MessageEvent<string>).data))
       setStatus('live')
     })
     source.addEventListener('not-found', () => {
-      alive()
+      heardFromServer()
       listeners.onNotFound()
       setStatus('not-found')
     })
-    source.addEventListener('ping', alive)
+    source.addEventListener('ping', heardFromServer)
     source.addEventListener('busy', () => {
-      alive()
+      heardFromServer()
       setStatus('busy')
+    })
+    // Only the member can fix this: no retries until `reconnectNow`.
+    source.addEventListener('signed-out', () => {
+      stop()
+      setStatus('signed-out')
     })
     source.onerror = () => {
       if (source.readyState === CLOSED) reconnectLater()

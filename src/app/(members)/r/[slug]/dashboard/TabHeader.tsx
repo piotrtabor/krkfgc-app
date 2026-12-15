@@ -13,6 +13,7 @@ export function FieldError({ message }: { message?: string }) {
 const feedNotices: Partial<Record<FeedStatus, string>> = {
   reconnecting: 'Reconnecting to live updates…',
   busy: 'This room has too many open connections. Trying again in 30 s.',
+  'signed-out': 'Signed out, so live updates stopped. Save to sign in again; your changes stay.',
 }
 
 /** Who saved the tab last, DRAFT!, and a feed that isn't live. */

@@ -35,6 +35,8 @@ export function useRoomFeed<A extends Audience>(
   audience: A,
   initial: SnapshotFor<A> | null = null,
   onSnapshot?: (next: SnapshotFor<A>, previous: SnapshotFor<A> | null) => void,
+  /** The dashboard feed found no session; it waits for `reconnectNow`. */
+  onSignedOut?: () => void,
 ): {
   snapshot: SnapshotFor<A> | null
   status: FeedStatus
@@ -64,12 +66,17 @@ export function useRoomFeed<A extends Audience>(
     setSnapshot(next)
   })
 
+  const handleStatus = useEffectEvent((next: FeedStatus) => {
+    setStatus(next)
+    if (next === 'signed-out') onSignedOut?.()
+  })
+
   useEffect(() => {
     const path = audience === 'overlay' ? `/r/${slug}/feed` : `/r/${slug}/dashboard/feed`
     const watched = watchFeed(path, {
       onSnapshot: (message) => handleSnapshot(message as FeedMessage<SnapshotFor<A>>),
       onNotFound: () => setSnapshot(null),
-      onStatus: setStatus,
+      onStatus: handleStatus,
     })
     feed.current = watched
     return () => {
