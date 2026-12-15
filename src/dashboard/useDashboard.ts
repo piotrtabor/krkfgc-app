@@ -79,16 +79,22 @@ function useTabDraft<S extends D, D, A = never>({
   const saveNow = () =>
     startTransition(async () => {
       saving.current = true
-      const result = await save(shown(state)).finally(() => {
-        saving.current = false
-      })
-      const own = result.ok ? result.savedAt : null
+      const result = await save(shown(state))
+        // No answer at all (a restart, a dropped network): thrown, it would
+        // take down the whole page, drafts included.
+        .catch(() => null)
+        .finally(() => {
+          saving.current = false
+        })
+      const own = result?.ok ? result.savedAt : null
       if (own) ownSaveTimes.current.add(own)
       const others = savesDuringOwnSave.current.filter((last) => last.at !== own)
       savesDuringOwnSave.current = []
       if (others.length) notice(others[others.length - 1])
 
-      if (result.ok) {
+      if (result === null) {
+        setMessage("Not saved: the server didn't answer. Try again in a moment.")
+      } else if (result.ok) {
         dispatch({ type: 'saved', saved: result.saved, at: result.savedAt })
         setErrors({})
         setMessage('Saved')

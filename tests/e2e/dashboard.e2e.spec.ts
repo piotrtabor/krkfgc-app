@@ -96,3 +96,26 @@ test('the dashboard feed refuses a signed-out request', async ({ browser }) => {
   const response = await context.request.get('/r/any-room/dashboard/feed')
   expect(response.status()).toBe(401)
 })
+
+// A save while the server restarts gets no answer at all (issue 08).
+test('a save the server never answers keeps the draft and says so', async ({ page }) => {
+  const slug = `e2e-no-answer-${Date.now().toString(36)}`
+  await createRoom(page, 'E2E no-answer room', slug)
+  await expect(page).toHaveURL(`/r/${slug}/dashboard`)
+
+  const score = page.getByRole('group', { name: 'P1' }).getByLabel('Score')
+  await score.fill('2')
+  // Server actions are POSTs to the page's URL.
+  const dashboardUrl = `**/r/${slug}/dashboard`
+  await page.route(dashboardUrl, (route) =>
+    route.request().method() === 'POST' ? route.abort('connectionrefused') : route.continue(),
+  )
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByRole('status')).toHaveText(/^Not saved/)
+  await expect(score).toHaveValue('2')
+  await expect(page.getByText('DRAFT!')).toBeVisible()
+
+  await page.unroute(dashboardUrl)
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByRole('status')).toHaveText('Saved')
+})

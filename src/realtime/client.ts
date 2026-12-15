@@ -49,7 +49,9 @@ export function useRoomFeed<A extends Audience>(
 
   const handleSnapshot = useEffectEvent((message: FeedMessage<SnapshotFor<A>>) => {
     if (audience === 'overlay') {
-      const pageBuild = document.documentElement.dataset.dplId ?? null
+      // The build this page came from: Next provides it in the browser
+      // (it removes `data-dpl-id` from <html> as soon as it reads it).
+      const pageBuild = process.env.NEXT_DEPLOYMENT_ID || null
       if (reloadForNewBuild(pageBuild, message.build, sessionStorage)) {
         location.reload()
         return
