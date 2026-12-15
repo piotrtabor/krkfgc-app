@@ -71,7 +71,7 @@ Hides: what a theme contains (0022) and the guarantee that a color can never car
 
 ### 6. Limits (server, in-memory) — `src/limits/`
 
-Interface: `rateLimit(bucket, key) → { ok } | { ok: false, retryAfterS }` for the buckets `login`, `save`; `acquireFeed(slug, ip) → release | 'busy'`.
+Interface: `rateLimit(bucket, key) → { ok } | { ok: false, retryAfterS }` for the buckets `login`, `save`; `acquireFeed({ slug, ip, audience }) → release | 'busy'`: every feed counts toward its room's limit, only overlay feeds toward the per-IP limit (issue 08).
 Hides: the numbers in 0016, the sliding windows and the counters. One process, so memory is the store (0015).
 
 ### 7. Members & access (server) — `src/access/`
@@ -92,8 +92,8 @@ Hides: HUD layout → positions, built-in boxes drawn from theme colors (0021), 
 
 ### 10. Room feed client (browser) — `src/realtime/client.ts`
 
-Interface: `useRoomFeed(slug, audience, initial, onSnapshot) → { snapshot, status: 'connecting' | 'live' | 'not-found' | 'reconnecting' | 'closed', serverOffset }`. Feed messages are `{ snapshot, serverTime }`; `serverOffset` (null until the first message) turns this clock into the server's. Each snapshot reuses the previous one's equal parts (`replaceEqualDeep`, 0036).
-Hides: EventSource, the watchdog that recreates it after a permanent failure, clock-offset estimation from server time (0010), and **structural sharing**: each new snapshot reuses the previous snapshot's objects wherever they are deep-equal, so unchanged parts keep their identity and memoized overlay sections skip re-rendering. Used by both overlays and the dashboard.
+Interface: `useRoomFeed(slug, audience, initial, onSnapshot, onSignedOut) → { snapshot, status: 'connecting' | 'live' | 'not-found' | 'reconnecting' | 'busy' | 'signed-out', serverOffset, reconnectNow }`. Feed messages are `{ snapshot, serverTime, build }`; `serverOffset` (null until the first message) turns this clock into the server's. Each snapshot reuses the previous one's equal parts (`replaceEqualDeep`, 0036).
+Hides: EventSource, the watchdog (`watchFeed`, `src/realtime/watchdog.ts`) that recreates it after a permanent failure or 2.5 heartbeats of silence and stops while signed out, the overlay's reload when the server's build changes, clock-offset estimation from server time (0010), and **structural sharing**: each new snapshot reuses the previous snapshot's objects wherever they are deep-equal, so unchanged parts keep their identity and memoized overlay sections skip re-rendering. Used by both overlays and the dashboard.
 
 ### 11. Dashboard draft (browser) — `src/dashboard/draft.ts`
 
@@ -116,7 +116,7 @@ Hides: the draft that incoming updates never overwrite (0009), the toast/highlig
 | Payload Local API on Postgres (used by Room commands, Snapshot, Library hooks) | one: Postgres   | Integration tests against a real Postgres in Docker (local and a CI service container). No fake repository: it would be a single-adapter seam. |
 | Broadcast registry                                                             | one: in-process | Tested through `openRoomFeed` + `notifyRoomsChanged`, reading the SSE body.                                                                    |
 | Clock (`now`)                                                                  | real, fixed     | Passed into Live state and Limits functions; tests pass a fixed time.                                                                          |
-| EventSource (browser)                                                          | real, fake      | `useRoomFeed` takes an EventSource factory; tests drive a fake to check the watchdog.                                                          |
+| EventSource (browser)                                                          | real, fake      | `watchFeed` takes an EventSource factory; tests drive a fake to check the watchdog.                                                            |
 | Pure modules (Live state, Theme, `toSnapshot`, draft reducer)                  | —               | Plain unit tests through their interfaces.                                                                                                     |
 
 The visual parity check (0019) and the load test (step 7) are manual or scripted runs against a deployed app, not unit tests.
