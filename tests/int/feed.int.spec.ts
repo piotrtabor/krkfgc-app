@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { openRoomFeed } from '@/realtime/broadcast'
+import { openFeedCount, openRoomFeed } from '@/realtime/broadcast'
 
 import { readEvents, uniqueSlug } from './helpers'
 
@@ -12,6 +12,7 @@ function openFeed(options: Partial<Parameters<typeof openRoomFeed>[0]> = {}) {
     openRoomFeed({
       slug: uniqueSlug(),
       audience: 'overlay',
+      ip: 'test',
       signal: controller.signal,
       ...options,
     }),
@@ -33,5 +34,54 @@ describe('Room feed', () => {
     expect((await feed.next()).event).toBe('not-found')
     expect((await feed.next(1000)).event).toBe('ping')
     expect((await feed.next(1000)).event).toBe('ping')
+  })
+
+  /** Opens feeds and waits for each one's first message, so it holds its slot. */
+  async function openHolding(
+    count: number,
+    options: (i: number) => Partial<Parameters<typeof openRoomFeed>[0]>,
+  ) {
+    for (let i = 0; i < count; i++) await openFeed(options(i)).next()
+  }
+
+  async function expectBusy(feed: ReturnType<typeof openFeed>) {
+    // Told to come back in 30 s, then closed (0016; issue 08, Decisions).
+    expect(await feed.next()).toEqual({ event: 'busy', data: {}, retry: 30_000 })
+    await expect(feed.next()).rejects.toThrow('The feed closed')
+  }
+
+  it('refuses the 31st feed on a room with "busy", and doesn\'t count it (0016)', async () => {
+    const slug = uniqueSlug()
+    // Each from its own IP, so only the room limit applies.
+    await openHolding(30, (i) => ({ slug, ip: `10.1.0.${i}` }))
+    await expectBusy(openFeed({ slug, ip: '10.1.1.1' }))
+    expect(openFeedCount(slug)).toBe(30)
+  })
+
+  it('counts dashboards toward the room limit', async () => {
+    const slug = uniqueSlug()
+    await openHolding(30, () => ({ slug, audience: 'dashboard', ip: '10.2.0.1' }))
+    await expectBusy(openFeed({ slug, audience: 'dashboard', ip: '10.2.0.1' }))
+  })
+
+  it('refuses the 21st overlay feed from one IP, across rooms; dashboards still get in', async () => {
+    const ip = '10.3.0.1'
+    await openHolding(20, () => ({ slug: uniqueSlug(), ip }))
+    await expectBusy(openFeed({ slug: uniqueSlug(), ip }))
+    expect((await openFeed({ slug: uniqueSlug(), audience: 'dashboard', ip }).next()).event).toBe(
+      'not-found',
+    )
+  })
+
+  it('frees a slot when a feed closes', async () => {
+    const ip = '10.4.0.1'
+    await openHolding(19, () => ({ slug: uniqueSlug(), ip }))
+    const controller = new AbortController()
+    const last = readEvents(
+      openRoomFeed({ slug: uniqueSlug(), audience: 'overlay', ip, signal: controller.signal }),
+    )
+    await last.next()
+    controller.abort()
+    expect((await openFeed({ slug: uniqueSlug(), ip }).next()).event).toBe('not-found')
   })
 })

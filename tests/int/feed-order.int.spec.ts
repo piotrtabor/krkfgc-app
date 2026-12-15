@@ -43,7 +43,9 @@ it('sends snapshots in read order, so a slow first read never overwrites a newer
 
   // The feed's first read sees score 0, then stalls.
   const controller = new AbortController()
-  const feed = readEvents(openRoomFeed({ slug, audience: 'overlay', signal: controller.signal }))
+  const feed = readEvents(
+    openRoomFeed({ slug, audience: 'overlay', ip: 'test', signal: controller.signal }),
+  )
 
   // Meanwhile a member saves 3.
   const room = (

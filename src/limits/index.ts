@@ -1,6 +1,7 @@
 import { SlidingWindow, type Verdict } from './window'
 
 export { clientIp } from './clientIp'
+export { acquireFeed } from './feeds'
 export type { Verdict }
 
 // The numbers from 0016.

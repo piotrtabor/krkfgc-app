@@ -1,3 +1,4 @@
+import { acquireFeed } from '@/limits'
 import {
   type Audience,
   type DashboardSnapshot,
@@ -77,22 +78,47 @@ async function snapshotEvent(slug: string, audience: Audience): Promise<string> 
 /** How often a feed sends `ping`; the client watchdog waits 2.5× this (0015). */
 export const HEARTBEAT_MS = 15_000
 
+/** How long a refused feed waits before trying again (issue 08, Decisions). */
+const BUSY_RETRY_MS = 30_000
+
+const feedHeaders = {
+  'Content-Type': 'text/event-stream; charset=utf-8',
+  'Cache-Control': 'no-cache, no-transform',
+  Connection: 'keep-alive',
+  'X-Accel-Buffering': 'no',
+}
+
+/**
+ * Opens a feed. `ip` is the client's, for the per-IP limit. Over a limit,
+ * the answer is still a 200, with a `busy` event that tells EventSource to
+ * wait before reconnecting: a non-200 would stop it for good (0015, 0016).
+ */
 export function openRoomFeed({
   slug,
   audience,
+  ip,
   signal,
   heartbeatMs = HEARTBEAT_MS,
 }: {
   slug: string
   audience: Audience
+  ip: string
   signal?: AbortSignal
   heartbeatMs?: number
 }): Response {
+  const release = acquireFeed({ slug, ip, audience })
+  if (release === 'busy') {
+    return new Response(`retry: ${BUSY_RETRY_MS}\n${sseEvent('busy', {})}`, {
+      headers: feedHeaders,
+    })
+  }
+
   let subscriber: Subscriber | undefined
   let heartbeat: ReturnType<typeof setInterval> | undefined
 
   const remove = () => {
     clearInterval(heartbeat)
+    release()
     if (!subscriber) return
     const set = registry.get(slug)
     set?.delete(subscriber)
@@ -139,14 +165,7 @@ export function openRoomFeed({
     cancel: remove,
   })
 
-  return new Response(stream, {
-    headers: {
-      'Content-Type': 'text/event-stream; charset=utf-8',
-      'Cache-Control': 'no-cache, no-transform',
-      Connection: 'keep-alive',
-      'X-Accel-Buffering': 'no',
-    },
-  })
+  return new Response(stream, { headers: feedHeaders })
 }
 
 /**

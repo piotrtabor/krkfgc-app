@@ -109,7 +109,7 @@ export function readEvents(response: Response) {
   const decoder = new TextDecoder()
   let buffer = ''
 
-  async function next(timeoutMs = 5000): Promise<{ event: string; data: unknown }> {
+  async function next(timeoutMs = 5000): Promise<{ event: string; data: unknown; retry?: number }> {
     const deadline = Date.now() + timeoutMs
     while (!buffer.includes('\n\n')) {
       const remaining = deadline - Date.now()
@@ -128,7 +128,8 @@ export function readEvents(response: Response) {
     buffer = buffer.slice(end + 2)
     const event = /^event: (.*)$/m.exec(raw)?.[1] ?? 'message'
     const data = JSON.parse(/^data: (.*)$/m.exec(raw)?.[1] ?? 'null')
-    return { event, data }
+    const retry = /^retry: (\d+)$/m.exec(raw)?.[1]
+    return retry ? { event, data, retry: Number(retry) } : { event, data }
   }
 
   return { next, close: () => reader.cancel() }

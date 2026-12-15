@@ -1,4 +1,5 @@
 import { currentMember } from '@/access/member'
+import { clientIp } from '@/limits'
 import { openRoomFeed } from '@/realtime/broadcast'
 
 export const dynamic = 'force-dynamic'
@@ -10,5 +11,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   if (!(await currentMember(request.headers))) {
     return new Response('Sign in to see this room', { status: 401 })
   }
-  return openRoomFeed({ slug, audience: 'dashboard', signal: request.signal })
+  const ip = clientIp(request.headers)
+  return openRoomFeed({ slug, audience: 'dashboard', ip, signal: request.signal })
 }
