@@ -28,6 +28,7 @@ Payload 3 inside Next.js, on Postgres. Hosted stream overlays for KRK FGC events
 2. `cp .env.example .env`, then `pnpm db:up` (Postgres 18 in Docker, on host port 5433).
 3. `pnpm seed`, then `pnpm dev`. On an empty database, `http://localhost:3000/admin` asks for the first account, which becomes the admin (0056). Then open `http://localhost:3000/rooms`.
 4. For `pnpm test:e2e`, set `E2E_MEMBER_EMAIL` and `E2E_MEMBER_PASSWORD` in `.env` and run `pnpm seed` again: it creates that member, and Playwright signs in as it.
+5. A second dev server (another worktree, or an agent's) gets its own databases and port: two servers on one database undo each other's schema push, and `pnpm test:int` empties its test database every run. `pnpm db:clone <name>` copies the dev database and prints the `.env` lines; `pnpm db:clone --all` makes every copy again. Run that server with `next dev -p 3001` and its e2e with `E2E_BASE_URL=http://localhost:3001`.
 
 ## Testing on a phone
 
