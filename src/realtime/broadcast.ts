@@ -53,9 +53,11 @@ export function sseEvent(event: string, data: unknown): string {
 
 /**
  * A feed's `snapshot` message. `serverTime` lets an overlay correct its
- * clock for the countdown (0010; issue 07, Decisions).
+ * clock for the countdown (0010; issue 07, Decisions). `build` is the
+ * server's deployment ID, null without one (`pnpm dev`): an overlay whose
+ * page came from another build reloads (issue 08, Decisions).
  */
-export type FeedMessage<S> = { snapshot: S; serverTime: number }
+export type FeedMessage<S> = { snapshot: S; serverTime: number; build: string | null }
 
 /**
  * A room's snapshot with the server's time: what a feed sends, and what an
@@ -65,7 +67,12 @@ export async function loadFeedMessage(
   slug: string,
   audience: Audience,
 ): Promise<FeedMessage<Snapshot | DashboardSnapshot | null>> {
-  return { snapshot: await loadSnapshot(slug, audience), serverTime: Date.now() }
+  return {
+    snapshot: await loadSnapshot(slug, audience),
+    serverTime: Date.now(),
+    // Set when the image is built; the same value Next stamps on each page.
+    build: process.env.NEXT_DEPLOYMENT_ID || null,
+  }
 }
 
 async function snapshotEvent(slug: string, audience: Audience): Promise<string> {

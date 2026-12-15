@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { openFeedCount, openRoomFeed } from '@/realtime/broadcast'
+import { loadFeedMessage, openFeedCount, openRoomFeed } from '@/realtime/broadcast'
 
 import { readEvents, uniqueSlug } from './helpers'
 
@@ -25,6 +25,7 @@ function openFeed(options: Partial<Parameters<typeof openRoomFeed>[0]> = {}) {
 }
 
 afterEach(async () => {
+  vi.unstubAllEnvs()
   await Promise.all(open.splice(0).map((close) => close()))
 })
 
@@ -71,6 +72,13 @@ describe('Room feed', () => {
     expect((await openFeed({ slug: uniqueSlug(), audience: 'dashboard', ip }).next()).event).toBe(
       'not-found',
     )
+  })
+
+  it("stamps every feed message with the server's build, so an overlay can tell a deploy happened", async () => {
+    vi.stubEnv('NEXT_DEPLOYMENT_ID', 'sha-abc123')
+    expect(await loadFeedMessage(uniqueSlug(), 'overlay')).toMatchObject({ build: 'sha-abc123' })
+    vi.stubEnv('NEXT_DEPLOYMENT_ID', undefined)
+    expect(await loadFeedMessage(uniqueSlug(), 'overlay')).toMatchObject({ build: null })
   })
 
   it('frees a slot when a feed closes', async () => {
