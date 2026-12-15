@@ -1,6 +1,6 @@
 # 08 Feed resilience
 
-Status: todo
+Status: done
 Covers: F5, F6, F7, F8, O10, D8
 Depends on: 05
 
@@ -17,11 +17,11 @@ Overlays and dashboards recover on their own from dropped connections, restarts 
 
 ## Acceptance checks
 
-- [ ] Unit tests with a fake EventSource: the watchdog fires after 37.5 s of silence and after an error with `readyState` CLOSED.
-- [ ] Integration test: the 31st feed on a room gets `busy`.
-- [ ] An overlay opened for `/r/not-yet/scoreboard` starts working after the room `not-yet` is created, without a reload.
-- [ ] Restarting the app container: an open overlay recovers on its own within a minute.
-- [ ] With an expired session, Save shows the sign-in dialog and the draft is still there afterwards.
+- [x] Unit tests with a fake EventSource: the watchdog fires after 37.5 s of silence and after an error with `readyState` CLOSED.
+- [x] Integration test: the 31st feed on a room gets `busy`.
+- [x] An overlay opened for `/r/not-yet/scoreboard` starts working after the room `not-yet` is created, without a reload.
+- [x] Restarting the app container: an open overlay recovers on its own within a minute. (Verified 2026-12-15 on the local production stack: live again 6 s after `docker compose restart app`.)
+- [x] With an expired session, Save shows the sign-in dialog and the draft is still there afterwards.
 
 ## Decisions
 
