@@ -108,7 +108,7 @@ test('a save the server never answers keeps the draft and says so', async ({ pag
   // Server actions are POSTs to the page's URL.
   const dashboardUrl = `**/r/${slug}/dashboard`
   await page.route(dashboardUrl, (route) =>
-    route.request().method() === 'POST' ? route.abort('connectionrefused') : route.continue(),
+    route.request().method() === 'POST' ? route.abort() : route.continue(),
   )
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByRole('status')).toHaveText(/^Not saved/)
