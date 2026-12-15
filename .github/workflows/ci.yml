@@ -74,6 +74,8 @@ jobs:
           context: .
           push: true
           tags: ghcr.io/${{ github.repository }}:sha-${{ github.sha }}
+          # The same name as the tag: open overlays reload when it changes (issue 08).
+          build-args: NEXT_DEPLOYMENT_ID=sha-${{ github.sha }}
           labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
