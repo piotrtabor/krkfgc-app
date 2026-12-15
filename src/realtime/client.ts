@@ -1,24 +1,28 @@
 'use client'
 
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import type { Audience, DashboardSnapshot, Snapshot } from '@/rooms/snapshot'
 
 import type { FeedMessage } from './broadcast'
+import { reloadForNewBuild } from './build'
 import { replaceEqualDeep } from './replaceEqualDeep'
+import { type FeedStatus, watchFeed } from './watchdog'
 
-export type FeedStatus = 'connecting' | 'live' | 'not-found' | 'reconnecting' | 'closed'
+export type { FeedStatus }
 
 type SnapshotFor<A extends Audience> = A extends 'dashboard' ? DashboardSnapshot : Snapshot
 
 /**
  * Room feed client: keeps the latest snapshot of a room from its SSE feed.
- * EventSource reconnects on its own after a dropped connection. It stops
- * only on a non-200 answer, such as the dashboard feed's 401 for a
- * signed-out member: then the status is `closed`.
+ * The watchdog keeps the feed open through drops, restarts and refusals,
+ * and through a signed-out dashboard's 401s until the member signs in again
+ * (issue 08, Decisions). `reconnectNow` skips its wait.
  *
  * `onSnapshot` runs for every snapshot message, like an event handler, with
- * the snapshot it replaces.
+ * the snapshot it replaces. An overlay whose page came from another build
+ * than the server's reloads, to run the new code; a dashboard doesn't, as
+ * that would lose an open draft.
  *
  * Each new snapshot reuses the previous one's objects wherever they are
  * equal (0036), so memoized overlay sections skip unchanged slices.
@@ -31,36 +35,46 @@ export function useRoomFeed<A extends Audience>(
   audience: A,
   initial: SnapshotFor<A> | null = null,
   onSnapshot?: (next: SnapshotFor<A>, previous: SnapshotFor<A> | null) => void,
-): { snapshot: SnapshotFor<A> | null; status: FeedStatus; serverOffset: number | null } {
+): {
+  snapshot: SnapshotFor<A> | null
+  status: FeedStatus
+  serverOffset: number | null
+  reconnectNow: () => void
+} {
   const [snapshot, setSnapshot] = useState<SnapshotFor<A> | null>(initial)
   const [status, setStatus] = useState<FeedStatus>('connecting')
   const [serverOffset, setServerOffset] = useState<number | null>(null)
+  // Set by the effect, read only in handlers.
+  const feed = useRef<ReturnType<typeof watchFeed> | null>(null)
+
   const handleSnapshot = useEffectEvent((message: FeedMessage<SnapshotFor<A>>) => {
+    if (audience === 'overlay') {
+      const pageBuild = document.documentElement.dataset.dplId ?? null
+      if (reloadForNewBuild(pageBuild, message.build, sessionStorage)) {
+        location.reload()
+        return
+      }
+    }
     // Taken on arrival: the network delay is too small for a seconds countdown.
     setServerOffset(message.serverTime - Date.now())
     const next = replaceEqualDeep(snapshot, message.snapshot)
     onSnapshot?.(next, snapshot)
     setSnapshot(next)
-    setStatus('live')
   })
 
   useEffect(() => {
     const path = audience === 'overlay' ? `/r/${slug}/feed` : `/r/${slug}/dashboard/feed`
-    const source = new EventSource(path)
-
-    source.addEventListener('snapshot', (event) => {
-      type Message = FeedMessage<SnapshotFor<A>>
-      handleSnapshot(JSON.parse((event as MessageEvent<string>).data) as Message)
+    const watched = watchFeed(path, {
+      onSnapshot: (message) => handleSnapshot(message as FeedMessage<SnapshotFor<A>>),
+      onNotFound: () => setSnapshot(null),
+      onStatus: setStatus,
     })
-    source.addEventListener('not-found', () => {
-      setSnapshot(null)
-      setStatus('not-found')
-    })
-    source.onerror = () =>
-      setStatus(source.readyState === EventSource.CLOSED ? 'closed' : 'reconnecting')
-
-    return () => source.close()
+    feed.current = watched
+    return () => {
+      watched.close()
+      feed.current = null
+    }
   }, [slug, audience])
 
-  return { snapshot, status, serverOffset }
+  return { snapshot, status, serverOffset, reconnectNow: () => feed.current?.reconnectNow() }
 }

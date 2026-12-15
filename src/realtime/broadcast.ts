@@ -1,4 +1,5 @@
 import { acquireFeed } from '@/limits'
+import { HEARTBEAT_MS } from '@/realtime/heartbeat'
 import {
   type Audience,
   type DashboardSnapshot,
@@ -81,9 +82,6 @@ async function snapshotEvent(slug: string, audience: Audience): Promise<string> 
   // connection and picks the room up once it exists (0015, 0048).
   return message.snapshot ? sseEvent('snapshot', message) : sseEvent('not-found', { slug })
 }
-
-/** How often a feed sends `ping`; the client watchdog waits 2.5× this (0015). */
-export const HEARTBEAT_MS = 15_000
 
 /** How long a refused feed waits before trying again (issue 08, Decisions). */
 const BUSY_RETRY_MS = 30_000

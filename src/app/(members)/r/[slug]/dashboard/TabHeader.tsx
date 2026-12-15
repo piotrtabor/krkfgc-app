@@ -10,7 +10,12 @@ export function FieldError({ message }: { message?: string }) {
   return message ? <p className="text-sm text-destructive">{message}</p> : null
 }
 
-/** Who saved the tab last, DRAFT!, and a stopped feed. */
+const feedNotices: Partial<Record<FeedStatus, string>> = {
+  reconnecting: 'Reconnecting to live updates…',
+  busy: 'This room has too many open connections. Trying again in 30 s.',
+}
+
+/** Who saved the tab last, DRAFT!, and a feed that isn't live. */
 export function TabHeader({ tab, status }: { tab: TabDraft<unknown>; status: FeedStatus }) {
   const now = useNow()
   return (
@@ -29,9 +34,9 @@ export function TabHeader({ tab, status }: { tab: TabDraft<unknown>; status: Fee
           : 'Not saved yet'}
       </p>
       {tab.isDraft && <Badge variant="destructive">DRAFT!</Badge>}
-      {status === 'closed' && (
-        <p className="text-destructive">
-          Live updates stopped. Reload the page, and sign in again if it asks.
+      {feedNotices[status] && (
+        <p role="status" className="text-destructive">
+          {feedNotices[status]}
         </p>
       )}
     </div>
