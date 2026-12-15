@@ -155,6 +155,26 @@ describe('BreakInput', () => {
     expect(result.success).toBe(false)
     expect(result.error?.issues[0]?.message).toBe(message)
   })
+
+  it.each([
+    ['empty', ''],
+    ['blank', '   '],
+  ])('rejects a custom message that is %s, on its field', (_label, customText) => {
+    const result = BreakInput.safeParse({ ...valid, customText })
+    expect(result.success).toBe(false)
+    expect(result.error?.issues).toEqual([
+      expect.objectContaining({
+        path: ['customText'],
+        message: 'Write a message, or pick another type',
+      }),
+    ])
+  })
+
+  it('accepts an empty custom text when another message type is picked', () => {
+    expect(BreakInput.safeParse({ ...valid, messageType: 'default', customText: '' }).success).toBe(
+      true,
+    )
+  })
 })
 
 describe('toBreakState', () => {

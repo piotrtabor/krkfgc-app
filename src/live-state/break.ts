@@ -20,15 +20,23 @@ export type TimerInputs = z.infer<typeof TimerInputs>
 export const MessageType = z.enum(['default', 'custom', 'timer'], { error: 'Pick a message type' })
 export type MessageType = z.infer<typeof MessageType>
 
-/** What a member saves from the break tab. The timer is in input form. */
-export const BreakInput = z.object({
-  showMessage: z.boolean(),
-  messageType: MessageType,
-  customAbove: z.string().trim().max(64, 'The line above is at most 64 characters'),
-  customText: z.string().trim().max(64, 'A message is at most 64 characters'),
-  timer: TimerInputs,
-  showTips: z.boolean(),
-})
+/**
+ * What a member saves from the break tab. The timer is in input form. An empty
+ * custom message would put a blank where the message goes on stream.
+ */
+export const BreakInput = z
+  .object({
+    showMessage: z.boolean(),
+    messageType: MessageType,
+    customAbove: z.string().trim().max(64, 'The line above is at most 64 characters'),
+    customText: z.string().trim().max(64, 'A message is at most 64 characters'),
+    timer: TimerInputs,
+    showTips: z.boolean(),
+  })
+  .refine((input) => input.messageType !== 'custom' || input.customText !== '', {
+    path: ['customText'],
+    message: 'Write a message, or pick another type',
+  })
 export type BreakInput = z.infer<typeof BreakInput>
 
 /** What a room stores: the timer as an absolute instant (0010). */
