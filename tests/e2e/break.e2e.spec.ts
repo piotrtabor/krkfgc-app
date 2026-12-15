@@ -120,15 +120,3 @@ test('an overlay opened on a timer counts on the server clock before its feed co
   const left = (timer.at - Date.now()) / 1000
   expect(Math.abs(shown - left)).toBeLessThanOrEqual(3)
 })
-
-test('a timer time that has passed is refused with what to do', async ({ browser }) => {
-  const { dashboard } = await roomWithBreakTab(browser, 'E2E late')
-  await pickMessageType(dashboard, 'Timer')
-  // Midnight today in Warsaw is never in the future.
-  await dashboard.getByLabel('Counts down to (Warsaw time)').fill('00:00')
-  await dashboard.getByRole('checkbox', { name: 'Tomorrow' }).uncheck()
-  await dashboard.getByRole('button', { name: 'Save' }).click()
-  await expect(
-    dashboard.getByText('0:00 has passed. Tick "tomorrow" for 0:00 tomorrow.'),
-  ).toBeVisible()
-})

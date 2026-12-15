@@ -2,6 +2,28 @@ import { expect, test } from '@playwright/test'
 
 import { createRoom, SIGNED_OUT } from './member'
 
+// OBS is often set up before the room exists (0048, O10).
+test('an overlay opened before its room exists starts drawing once the room is created', async ({
+  browser,
+}) => {
+  const slug = `e2e-not-yet-${Date.now().toString(36)}`
+  const overlay = await browser.newPage({
+    viewport: { width: 1920, height: 1080 },
+    storageState: SIGNED_OUT,
+  })
+  await overlay.goto(`/r/${slug}/scoreboard`)
+  // Transparent: nothing drawn, and no error text that could end up on stream.
+  await expect(overlay.locator('body')).toHaveText('')
+  await expect(overlay.getByTestId('p1-score')).toHaveCount(0)
+
+  const dashboard = await browser.newPage()
+  await createRoom(dashboard, 'E2E not-yet room', slug)
+  await expect(dashboard).toHaveURL(`/r/${slug}/dashboard`)
+
+  // No reload: the feed that waited on the slug gets the new room.
+  await expect(overlay.getByTestId('p1-score')).toHaveText('0')
+})
+
 // The tracer bullet (0039): a save on the dashboard appears on the
 // scoreboard overlay, live, without reloading the overlay.
 test('a dashboard save appears on the scoreboard overlay', async ({ browser }) => {

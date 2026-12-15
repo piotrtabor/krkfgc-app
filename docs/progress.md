@@ -10,9 +10,23 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 4. Domain modeling      | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary                                              | `GLOSSARY.md`, `docs/adr/`                     |
 | 5. Prototype            | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered) | branch `prototype/obs-sse`; result in ADR 0015 |
 | 6. Codebase design      | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040)                            | `docs/module-map.md`                           |
-| 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03, 05 and 16 done; 07 next (order below)                  | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
+| 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03, 05, 07, 08 and 16 done; 09 next (order below)          | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
 
-## Where we stopped (2026-12-15, night): issue 07 built, PR #11 open
+## Where we stopped (2026-12-15, late): issue 08 built, PR #13 open
+
+Issue 08 (feed resilience) is built on `issue-08-feed-resilience`, PR #13, CI green. All five acceptance checks are verified (the restart check by hand on the local production stack), and the issue is `done`. Decisions are in issue 08's `## Decisions`. The ones a later issue builds on:
+
+- Feeds send a `ping` every 15 s. `watchFeed` (`src/realtime/watchdog.ts`) recreates the EventSource after a CLOSED error or 37.5 s of silence, waiting 5–7 s.
+- Limits: 30 feeds per room, 20 overlay feeds per IP (dashboards count only toward the room). Over a limit: `busy` with `retry: 30000`; every normal feed starts with `retry: 3000`.
+- Snapshot messages carry `build` (Next's `NEXT_DEPLOYMENT_ID`, `sha-<commit>` from CI); an overlay reloads once per new build. A message format change is now safe across deploys.
+- The dashboard feed answers a signed-out request with `signed-out` (no longer a 401), and the dashboard opens the sign-in dialog; a save answering `unauthenticated` opens it too.
+- Members' pages read the session from the current cookies (`src/access/session.ts`).
+- E2E tests are for what only a browser shows; anything else goes in integration tests (e2e audit, 2026-12-15). Creating rooms through the dialog is most of the e2e time, and ADR 0028 rules out a faster path.
+- After deploying 08, reload the overlays on the stream PCs once: the old code has no watchdog.
+
+**Next:** after the user merges PR #13, issue 09 (library in /admin: games, logos, marquee and box images).
+
+## Earlier (2026-12-15, night): issue 07 built, PR #11 merged
 
 Issue 07 (break overlay and break tab) is built on `issue-07-break-overlay-and-tab`, PR #11, CI green. All four acceptance checks are verified (the tips cross-fade by the user, on the dev server), and the issue is `done`. Ten decisions are in issue 07's `## Decisions`. The ones a later issue builds on:
 

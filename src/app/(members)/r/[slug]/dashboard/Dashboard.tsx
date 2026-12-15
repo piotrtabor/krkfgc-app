@@ -8,6 +8,7 @@ import type { DashboardSnapshot } from '@/rooms/snapshot'
 import { saveBreakAction, saveScoreboardAction } from './actions'
 import { BreakForm } from './BreakForm'
 import { ScoreboardForm } from './ScoreboardForm'
+import { SignInDialog } from './SignInDialog'
 
 export function Dashboard({ slug, initial }: { slug: string; initial: DashboardSnapshot }) {
   const dashboard = useDashboard(slug, initial, {
@@ -17,17 +18,24 @@ export function Dashboard({ slug, initial }: { slug: string; initial: DashboardS
     saveBreak: (values) => saveBreakAction(slug, toBreakInput(values, Date.now())),
   })
   return (
-    <Tabs defaultValue="scoreboard">
-      <TabsList>
-        <TabsTrigger value="scoreboard">Scoreboard</TabsTrigger>
-        <TabsTrigger value="break">Break</TabsTrigger>
-      </TabsList>
-      <TabsContent value="scoreboard" className="pt-4">
-        <ScoreboardForm tab={dashboard.scoreboard} status={dashboard.status} />
-      </TabsContent>
-      <TabsContent value="break" className="pt-4">
-        <BreakForm tab={dashboard.break} status={dashboard.status} />
-      </TabsContent>
-    </Tabs>
+    <>
+      <Tabs defaultValue="scoreboard">
+        <TabsList>
+          <TabsTrigger value="scoreboard">Scoreboard</TabsTrigger>
+          <TabsTrigger value="break">Break</TabsTrigger>
+        </TabsList>
+        <TabsContent value="scoreboard" className="pt-4">
+          <ScoreboardForm tab={dashboard.scoreboard} status={dashboard.status} />
+        </TabsContent>
+        <TabsContent value="break" className="pt-4">
+          <BreakForm tab={dashboard.break} status={dashboard.status} />
+        </TabsContent>
+      </Tabs>
+      <SignInDialog
+        open={dashboard.signIn.open}
+        onOpenChange={dashboard.signIn.setOpen}
+        onSignedIn={dashboard.signIn.onSignedIn}
+      />
+    </>
   )
 }

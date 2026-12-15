@@ -32,7 +32,10 @@ function useTabDraft<S extends D, D, A = never>({
   reducer,
   save,
   name,
+  onSignedOut,
 }: {
+  /** A save found the session expired: the dashboard asks to sign in (0030). */
+  onSignedOut: () => void
   initial: SavedTab<S>
   // `A`: actions only this tab has, such as the scoreboard's Reset.
   reducer: (state: TabDraftState<S, D>, action: A | TabDraftAction<S, D>) => TabDraftState<S, D>
@@ -76,22 +79,29 @@ function useTabDraft<S extends D, D, A = never>({
   const saveNow = () =>
     startTransition(async () => {
       saving.current = true
-      const result = await save(shown(state)).finally(() => {
-        saving.current = false
-      })
-      const own = result.ok ? result.savedAt : null
+      const result = await save(shown(state))
+        // No answer at all (a restart, a dropped network): thrown, it would
+        // take down the whole page, drafts included.
+        .catch(() => null)
+        .finally(() => {
+          saving.current = false
+        })
+      const own = result?.ok ? result.savedAt : null
       if (own) ownSaveTimes.current.add(own)
       const others = savesDuringOwnSave.current.filter((last) => last.at !== own)
       savesDuringOwnSave.current = []
       if (others.length) notice(others[others.length - 1])
 
-      if (result.ok) {
+      if (result === null) {
+        setMessage("Not saved: the server didn't answer. Try again in a moment.")
+      } else if (result.ok) {
         dispatch({ type: 'saved', saved: result.saved, at: result.savedAt })
         setErrors({})
         setMessage('Saved')
       } else {
         setErrors(result.details ?? {})
         setMessage(saveErrorMessage(result))
+        if (result.error === 'unauthenticated') onSignedOut()
       }
     })
 
@@ -137,28 +147,49 @@ export function useDashboard(
     saveBreak: (values: BreakState) => Promise<SaveResult<BreakState>>
   },
 ) {
+  const [signInOpen, setSignInOpen] = useState(false)
+  const onSignedOut = () => setSignInOpen(true)
   const scoreboard = useTabDraft<ScoreboardInput, ScoreboardDraft, DraftAction>({
     initial: initial.dashboard.scoreboard,
     reducer: draftReducer,
     save: actions.saveScoreboard,
     name: 'scoreboard',
+    onSignedOut,
   })
   const breakTab = useTabDraft({
     initial: initial.dashboard.break,
     reducer: breakDraftReducer,
     save: actions.saveBreak,
     name: 'break',
+    onSignedOut,
   })
 
-  const { snapshot, status } = useRoomFeed(slug, 'dashboard', initial, (next, previous) => {
-    const before = (previous ?? initial).dashboard
-    scoreboard.onSnapshot(next.dashboard.scoreboard, before.scoreboard)
-    breakTab.onSnapshot(next.dashboard.break, before.break)
-  })
+  const { snapshot, status, reconnectNow } = useRoomFeed(
+    slug,
+    'dashboard',
+    initial,
+    (next, previous) => {
+      const before = (previous ?? initial).dashboard
+      scoreboard.onSnapshot(next.dashboard.scoreboard, before.scoreboard)
+      breakTab.onSnapshot(next.dashboard.break, before.break)
+    },
+    // The feed found the session gone: ask now, not only on the next Save.
+    onSignedOut,
+  )
   const current = snapshot ?? initial
 
   return {
     status,
+    signIn: {
+      open: signInOpen,
+      setOpen: setSignInOpen,
+      // A signed-out feed has stopped, and a live one may still carry the old
+      // session: either way, connect again now with the new one.
+      onSignedIn: () => {
+        setSignInOpen(false)
+        reconnectNow()
+      },
+    },
     scoreboard: {
       ...scoreboard,
       reset: () => scoreboard.dispatch({ type: 'reset' }),

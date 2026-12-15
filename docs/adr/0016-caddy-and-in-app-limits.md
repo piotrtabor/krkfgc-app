@@ -1,5 +1,7 @@
 # Caddy in front; abuse limits live in the app
 
+Narrowed by issue 08 (Decisions): the per-IP limit counts only public overlay feeds; dashboard feeds count only toward the room limit.
+
 Caddy is the reverse proxy. It obtains and renews TLS certificates automatically and streams `text/event-stream` without extra configuration. Rate and connection limits (SSE connections per room and per IP, login and write rate limits) are enforced in the app, not in the proxy.
 
 Limits:

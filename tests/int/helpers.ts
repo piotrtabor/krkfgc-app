@@ -109,7 +109,7 @@ export function readEvents(response: Response) {
   const decoder = new TextDecoder()
   let buffer = ''
 
-  async function next(timeoutMs = 5000): Promise<{ event: string; data: unknown }> {
+  async function next(timeoutMs = 5000): Promise<{ event: string; data: unknown; retry?: number }> {
     const deadline = Date.now() + timeoutMs
     while (!buffer.includes('\n\n')) {
       const remaining = deadline - Date.now()
@@ -126,9 +126,12 @@ export function readEvents(response: Response) {
     const end = buffer.indexOf('\n\n')
     const raw = buffer.slice(0, end)
     buffer = buffer.slice(end + 2)
+    // Like a browser: a block without data (only `retry:`) fires no event.
+    if (!/^data: /m.test(raw)) return next(Math.max(0, deadline - Date.now()))
     const event = /^event: (.*)$/m.exec(raw)?.[1] ?? 'message'
     const data = JSON.parse(/^data: (.*)$/m.exec(raw)?.[1] ?? 'null')
-    return { event, data }
+    const retry = /^retry: (\d+)$/m.exec(raw)?.[1]
+    return retry ? { event, data, retry: Number(retry) } : { event, data }
   }
 
   return { next, close: () => reader.cancel() }

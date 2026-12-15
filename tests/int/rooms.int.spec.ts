@@ -46,7 +46,7 @@ const open: { close: () => Promise<void> }[] = []
 
 function openFeed(slug: string, audience: 'overlay' | 'dashboard' = 'overlay') {
   const controller = new AbortController()
-  const events = readEvents(openRoomFeed({ slug, audience, signal: controller.signal }))
+  const events = readEvents(openRoomFeed({ slug, audience, ip: 'test', signal: controller.signal }))
   open.push({
     close: async () => {
       controller.abort()
@@ -459,7 +459,7 @@ describe('room feed', () => {
     await createRoom(actor, { name: 'Close', slug })
     const controller = new AbortController()
     const events = readEvents(
-      openRoomFeed({ slug, audience: 'overlay', signal: controller.signal }),
+      openRoomFeed({ slug, audience: 'overlay', ip: 'test', signal: controller.signal }),
     )
     await events.next()
     expect(openFeedCount(slug)).toBe(1)

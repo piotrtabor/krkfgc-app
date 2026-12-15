@@ -1,3 +1,5 @@
+import { acquireFeed } from '@/limits'
+import { HEARTBEAT_MS } from '@/realtime/heartbeat'
 import {
   type Audience,
   type DashboardSnapshot,
@@ -52,9 +54,11 @@ export function sseEvent(event: string, data: unknown): string {
 
 /**
  * A feed's `snapshot` message. `serverTime` lets an overlay correct its
- * clock for the countdown (0010; issue 07, Decisions).
+ * clock for the countdown (0010; issue 07, Decisions). `build` is the
+ * server's deployment ID, null without one (`pnpm dev`): an overlay whose
+ * page came from another build reloads (issue 08, Decisions).
  */
-export type FeedMessage<S> = { snapshot: S; serverTime: number }
+export type FeedMessage<S> = { snapshot: S; serverTime: number; build: string | null }
 
 /**
  * A room's snapshot with the server's time: what a feed sends, and what an
@@ -64,7 +68,12 @@ export async function loadFeedMessage(
   slug: string,
   audience: Audience,
 ): Promise<FeedMessage<Snapshot | DashboardSnapshot | null>> {
-  return { snapshot: await loadSnapshot(slug, audience), serverTime: Date.now() }
+  return {
+    snapshot: await loadSnapshot(slug, audience),
+    serverTime: Date.now(),
+    // Set when the image is built; the same value Next stamps on each page.
+    build: process.env.NEXT_DEPLOYMENT_ID || null,
+  }
 }
 
 async function snapshotEvent(slug: string, audience: Audience): Promise<string> {
@@ -74,18 +83,61 @@ async function snapshotEvent(slug: string, audience: Audience): Promise<string> 
   return message.snapshot ? sseEvent('snapshot', message) : sseEvent('not-found', { slug })
 }
 
+/** How long a refused feed waits before trying again (issue 08, Decisions). */
+const BUSY_RETRY_MS = 30_000
+/**
+ * The browser's usual wait, sent at the start of every normal feed: a
+ * `retry` sticks to its EventSource, so after one `busy` every later drop
+ * would otherwise wait 30 s (issue 08, Decisions).
+ */
+const NORMAL_RETRY_MS = 3_000
+
+const feedHeaders = {
+  'Content-Type': 'text/event-stream; charset=utf-8',
+  'Cache-Control': 'no-cache, no-transform',
+  Connection: 'keep-alive',
+  'X-Accel-Buffering': 'no',
+}
+
+/** A feed that sends one event and ends, still a 200 (0015). */
+function oneEventFeed(event: string, retryMs?: number): Response {
+  const retry = retryMs === undefined ? '' : `retry: ${retryMs}\n`
+  return new Response(retry + sseEvent(event, {}), { headers: feedHeaders })
+}
+
+/**
+ * The dashboard feed's answer to a signed-out request. The client stops
+ * retrying and asks the member to sign in (issue 08, Decisions).
+ */
+export const signedOutFeed = () => oneEventFeed('signed-out')
+
+/**
+ * Opens a feed. `ip` is the client's, for the per-IP limit. Over a limit,
+ * the answer is still a 200, with a `busy` event that tells EventSource to
+ * wait before reconnecting: a non-200 would stop it for good (0015, 0016).
+ */
 export function openRoomFeed({
   slug,
   audience,
+  ip,
   signal,
+  heartbeatMs = HEARTBEAT_MS,
 }: {
   slug: string
   audience: Audience
+  ip: string
   signal?: AbortSignal
+  heartbeatMs?: number
 }): Response {
+  const release = acquireFeed({ slug, ip, audience })
+  if (release === 'busy') return oneEventFeed('busy', BUSY_RETRY_MS)
+
   let subscriber: Subscriber | undefined
+  let heartbeat: ReturnType<typeof setInterval> | undefined
 
   const remove = () => {
+    clearInterval(heartbeat)
+    release()
     if (!subscriber) return
     const set = registry.get(slug)
     set?.delete(subscriber)
@@ -105,6 +157,7 @@ export function openRoomFeed({
           }
         },
       }
+      subscriber.send(`retry: ${NORMAL_RETRY_MS}\n\n`)
       const set = registry.get(slug) ?? new Set()
       set.add(subscriber)
       registry.set(slug, set)
@@ -121,18 +174,18 @@ export function openRoomFeed({
         const event = await snapshotEvent(slug, audience)
         subscriber?.send(event)
       })
+      // After the first message, so a feed always starts with the room. A
+      // named event, not an SSE comment: EventSource never passes comments
+      // to JavaScript, so the watchdog couldn't see them (0015). A feed that
+      // closed meanwhile gets no heartbeat.
+      if (subscriber) {
+        heartbeat = setInterval(() => subscriber?.send(sseEvent('ping', {})), heartbeatMs)
+      }
     },
     cancel: remove,
   })
 
-  return new Response(stream, {
-    headers: {
-      'Content-Type': 'text/event-stream; charset=utf-8',
-      'Cache-Control': 'no-cache, no-transform',
-      Connection: 'keep-alive',
-      'X-Accel-Buffering': 'no',
-    },
-  })
+  return new Response(stream, { headers: feedHeaders })
 }
 
 /**
