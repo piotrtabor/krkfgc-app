@@ -166,6 +166,6 @@ export function useDashboard(
       games: current.dashboard.games,
       titlePresets: current.dashboard.titlePresets,
     },
-    break: breakTab,
+    break: { ...breakTab, hasTips: current.break.tips.length > 0 },
   }
 }

@@ -52,7 +52,13 @@ function CheckField({
   )
 }
 
-export function BreakForm({ tab, status }: { tab: TabDraft<BreakState>; status: FeedStatus }) {
+export function BreakForm({
+  tab,
+  status,
+}: {
+  tab: TabDraft<BreakState> & { hasTips: boolean }
+  status: FeedStatus
+}) {
   const { shown, edit, errors } = tab
   // HH:MM and "tomorrow" are derived from the target, so "tomorrow" clears
   // at midnight on its own (issue 07, Decisions). Null while hydrating: the
@@ -159,6 +165,12 @@ export function BreakForm({ tab, status }: { tab: TabDraft<BreakState>; status: 
           checked={shown.showTips}
           onChange={(showTips) => edit({ showTips })}
         />
+        {!tab.hasTips && (
+          <p className="text-sm text-muted-foreground">
+            This room has no tips yet, so the break overlay leaves the tips section out. It
+            comes back on its own once the room has some.
+          </p>
+        )}
       </fieldset>
 
       <div className="flex flex-wrap items-center gap-3">

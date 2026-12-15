@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react'
 
 /**
  * Shared clocks: one per tick length, for "3 min ago" text (10 s, issue 05,
- * Decisions) and the break overlay's countdown and tips (1 s). A clock's
+ * Decisions) and the break overlay's countdown and tips (`CLOCK_TICK_MS`). A clock's
  * interval runs only while something subscribes. The server snapshot is
  * `null`, so server HTML never holds a time that the browser would render
  * differently.

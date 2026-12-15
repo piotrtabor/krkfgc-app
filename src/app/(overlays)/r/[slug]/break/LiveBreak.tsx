@@ -3,7 +3,7 @@
 import { useState } from 'react'
 
 import { useNow } from '@/lib/useNow'
-import { BreakOverlay } from '@/overlays/BreakOverlay'
+import { BreakOverlay, CLOCK_TICK_MS } from '@/overlays/BreakOverlay'
 import { Canvas } from '@/overlays/Canvas'
 import { useRoomFeed } from '@/realtime/client'
 import type { Snapshot } from '@/rooms/snapshot'
@@ -26,7 +26,7 @@ export function LiveBreak({
   // The server's clock (0010): this PC's clock plus the offset. Until the
   // browser's clock runs, the render time, so the server HTML and the first
   // browser render agree.
-  const now = useNow(1000)
+  const now = useNow(CLOCK_TICK_MS)
   const serverNow = now === null ? renderedAt : now + (serverOffset ?? pageOffset)
   // An unknown room draws nothing: the page stays transparent (0048).
   return <Canvas>{snapshot && <BreakOverlay snapshot={snapshot} serverNow={serverNow} />}</Canvas>

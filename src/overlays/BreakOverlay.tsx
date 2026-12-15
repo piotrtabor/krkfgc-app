@@ -14,6 +14,12 @@ type Break = Snapshot['break']
 const assetUrl = (asset: StaticImageData | string) =>
   typeof asset === 'string' ? asset : asset.src
 
+/**
+ * How often the overlay's clock ticks. A 1 s tick that lands just before a
+ * whole second skips a countdown second whenever the timer runs a few ms
+ * late; at 250 ms every second gets several ticks.
+ */
+export const CLOCK_TICK_MS = 250
 const TIP_MS = 20_000
 const MARQUEE_PX_PER_S = 80
 const shadow = 'drop-shadow(10px 10px 10px #000)'
@@ -201,7 +207,8 @@ export function BreakOverlay({ snapshot, serverNow }: { snapshot: Snapshot; serv
         <div>
           {breakState.showMessage && <Message breakState={breakState} serverNow={serverNow} />}
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-            {breakState.showTips && (
+            {/* A room with no tips shows no heading over an empty space. */}
+            {breakState.showTips && breakState.tips.length > 0 && (
               <Tips tips={breakState.tips} heading={breakState.texts.tipsHeading} active={activeTip} />
             )}
             <Footer text={breakState.texts.footer} />

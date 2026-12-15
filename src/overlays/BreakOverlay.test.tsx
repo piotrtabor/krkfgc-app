@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { replaceEqualDeep } from '@/realtime/replaceEqualDeep'
 import type { Snapshot } from '@/rooms/snapshot'
 
-import { BreakOverlay } from './BreakOverlay'
+import { BreakOverlay, CLOCK_TICK_MS } from './BreakOverlay'
 
 afterEach(cleanup)
 
@@ -122,6 +122,25 @@ describe('BreakOverlay', () => {
     rerender(<BreakOverlay snapshot={withBreak({ showTips: false })} serverNow={T0} />)
     expect(screen.queryByText('Czy wiesz, że...')).toBeNull()
     expect(screen.queryAllByTestId('tip')).toHaveLength(0)
+  })
+
+  it('hides the tips heading when the room has no tips', () => {
+    render(<BreakOverlay snapshot={withBreak({ tips: [] })} serverNow={T0} />)
+    expect(screen.queryByText('Czy wiesz, że...')).toBeNull()
+  })
+
+  it('shows every second of the countdown once, on a clock that jitters by a few ms', () => {
+    const timer = withBreak({ messageType: 'timer', timerTarget: '2026-12-14T16:00:10.000Z' })
+    const shown: string[] = []
+    // The worst phase: ticks land 1 ms before each whole second, then late by 0–5 ms.
+    for (let tick = 0; T0 + 999 + tick * CLOCK_TICK_MS < T0 + 6000; tick++) {
+      cleanup()
+      const at = T0 + 999 + tick * CLOCK_TICK_MS + (tick % 2) * 5
+      render(<BreakOverlay snapshot={timer} serverNow={at} />)
+      const text = screen.getByTestId('break-message').textContent!
+      if (shown.at(-1) !== text) shown.push(text)
+    }
+    expect(shown).toEqual(['0:00:10', '0:00:09', '0:00:08', '0:00:07', '0:00:06', '0:00:05'])
   })
 
   it("shows the theme's default message, or a custom one with its line above", () => {
