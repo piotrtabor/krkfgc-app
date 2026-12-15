@@ -10,9 +10,15 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 4. Domain modeling      | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary                                              | `GLOSSARY.md`, `docs/adr/`                     |
 | 5. Prototype            | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered) | branch `prototype/obs-sse`; result in ADR 0015 |
 | 6. Codebase design      | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040)                            | `docs/module-map.md`                           |
-| 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03, 05, 07, 08 and 16 done; 09 next (order below)          | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
+| 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03, 05, 07, 08 and 16 done; 09 in progress (order below)   | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
 
-## Where we stopped (2026-12-15, late): issue 08 built, PR #13 open
+## Where we stopped (2026-12-16): issue 09 surveyed, choices next
+
+PR #13 (issue 08) is merged. Issue 09 (library in /admin) is on branch `issue-09-library-in-admin`: `/slice` steps 1 and 2 are done. The survey and 8 numbered design choices are in issue 09's `## Survey (2026-12-16)`.
+
+**Next:** `git switch issue-09-library-in-admin`, open `docs/issues/09-library-in-admin.md`, and start `/slice 09` at step 3 with choice 1 (where uploaded files live).
+
+## Earlier (2026-12-15, late): issue 08 built, PR #13 open
 
 Issue 08 (feed resilience) is built on `issue-08-feed-resilience`, PR #13, CI green. All five acceptance checks are verified (the restart check by hand on the local production stack), and the issue is `done`. Decisions are in issue 08's `## Decisions`. The ones a later issue builds on:
 

@@ -27,3 +27,20 @@ Members manage games, logos, marquee images and box images in `/admin`, without 
 - [ ] Deleting a game a room uses is refused, with the room's name in the message.
 - [ ] An 11 MB upload is refused.
 - [ ] An uploaded SVG's response has both headers (integration test).
+
+## Survey (2026-12-16)
+
+What exists: `Games` (name, short code, HUD layout with `logoTop`; no screenshot yet). The snapshot already has `logoTop`, `break.mainLogo` (null) and `break.marquee` (empty) waiting to be filled. Nothing else from this issue exists: no upload collections, no logo on rooms or the dashboard, no usage check, no headers. The production compose has no volume for uploaded files.
+
+Design choices to take one at a time (step 3 of `/slice`). Each answer moves to `## Decisions` and leaves this list.
+
+1. **Where uploaded files live.** On disk in a Docker volume (Payload's default) or in object storage / Postgres. Recommendation to explain: a named volume, backed up with the database (issue 13).
+2. **Image width and height without sharp (0052).** The marquee needs them. First check what Payload 3.95 records without sharp; then either add sharp back or read the size in a hook. Also: does the library want thumbnails?
+3. **How the dashboard screenshot is stored.** An upload field on `Games` pointing to its own small upload collection, or a shared one. Existing games have none, so the required field needs a migration plan (seed fills it; dev rows backfilled).
+4. **The room's logos.** Shape of `roomSettings.logos` (which logos the dashboard offers) and `liveScoreboard.logo`, what `createRoom` fills in, and whether "no logo" is allowed.
+5. **Content version in asset URLs.** `?v=<updatedAt>` or a hash of the file, or a new filename per upload.
+6. **Where the security headers are added.** Payload's upload response, Next config, or Caddy. Must be covered by an integration test.
+7. **`findUsages`.** One explicit map of which room and theme fields point at each collection, or something derived from the Payload config. The same map feeds the `afterChange` hook.
+8. **Starting images (product choice).** A gitignored seed folder next to `seed-data.local.json`, or one upload in `/admin` after the cutover.
+
+Then: build test first (step 4), slice by slice: collections and limits → headers → asset URLs → usages and delete guard → live updates → logo on dashboard and overlay.
