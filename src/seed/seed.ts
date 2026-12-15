@@ -25,7 +25,8 @@ const SeedData = z.object({
       name: z.string(),
       colors: ThemeColors,
       overlayTexts: OverlayTexts.default(DEFAULT_OVERLAY_TEXTS),
-      tips: z.array(Tip),
+      // Optional like the texts: a theme without tips gets none (the overlay hides them).
+      tips: z.array(Tip).default([]),
     }),
   ),
 })

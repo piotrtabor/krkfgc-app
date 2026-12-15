@@ -8,8 +8,9 @@ export const HexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a hex color l
 
 /**
  * The colors that draw the built-in scoreboard boxes (0021, 0022), the
- * overlay text color, and the gradient over the break overlay's marquee. "Center" is the side of a player box that faces the
- * middle of the screen; "edge" faces the screen's edge.
+ * overlay text color, and the gradient over the break overlay's marquee.
+ * "Center" is the side of a player box that faces the middle of the screen;
+ * "edge" faces the screen's edge.
  */
 export const ThemeColors = z.object({
   boxFillCenter: HexColor,

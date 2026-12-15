@@ -82,7 +82,7 @@ export function toSnapshot(room: Room, audience: 'dashboard'): DashboardSnapshot
 export function toSnapshot(room: Room, audience: Audience): Snapshot | DashboardSnapshot
 export function toSnapshot(room: Room, audience: Audience): Snapshot | DashboardSnapshot {
   const live = room.liveScoreboard
-  // A room made before the break tab has no saved break: the defaults fill in.
+  // Payload types a group's fields as nullable; the defaults stand in for null.
   const savedBreak = Object.fromEntries(
     breakStateKeys.map((key) => [key, room.liveBreak?.[key] ?? DEFAULT_BREAK[key]]),
   ) as BreakState
