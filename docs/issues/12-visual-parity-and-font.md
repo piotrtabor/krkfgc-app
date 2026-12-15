@@ -12,6 +12,7 @@ The overlays look like today's, on every device.
 - Members' pages switch to DINish too, once it works here (issue 16 decided it; they use the system font until then).
 - Replace the character-width table that shrinks long player names to fit (built for the temporary Arial in issue 01) with DINish's widths, at the tuned width and weight. Otherwise long names are sized for the wrong font.
 - Fix any layout, color, position or animation differences found in the check below, except the fixed bugs and the removed music widget (0019).
+- The break overlay's fonts look too big (noticed while reviewing 07, 2026-12-15); the side-by-side check will show by how much. Once its sizes are right, check the longest tip that fits the tips box in DINish and set the tip limit to it (`Tip` in `src/themes/texts.ts`, now 500 characters; with Arial at today's sizes about 320 fit).
 
 ## Acceptance checks
 

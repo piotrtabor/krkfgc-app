@@ -34,6 +34,12 @@ The break screen: marquee, logo, message, tips, and a countdown timer controlled
 - **The break tab's draft holds the timer as its target instant** (2026-12-14, while building). The field is one `<input type="time">` (the system picker on phones) plus a "Tomorrow" checkbox, both derived through `timerInputs`. A draft then compares two instants, so 05's draft rules hold without a clock in the reducer. On Save the tab sends HH:MM and "tomorrow", and the server converts them (D7). A room that has never had a timer offers the next whole hour in Warsaw.
 - **The marquee has a black base** (2026-12-14, while building). The mask is 70% black, so without images the OBS scene behind would show through at 30%. Images cover the base.
 - **Before the first feed message, the overlay's clock offset comes from the page's render time** (2026-12-14, from the review). It is taken when the page starts in the browser, so it runs a little behind by the page's load time; each feed message replaces it. Without it, an overlay on a PC whose clock is off showed the wrong countdown until its feed connected.
+- **From the second review** (2026-12-15):
+  - An empty custom message is rejected on save, on its field. It put a blank where the message goes on stream.
+  - A room with no tips shows no tips section on the overlay, not a heading over an empty space, and the break tab says so. Existing rooms have no tips until the cutover reseed (issue 15).
+  - The overlay's clock ticks every 250 ms. A 1 s tick that lands just before a whole second skipped countdown seconds whenever the timer ran a few ms late.
+  - Kept: the dashboard opens on the Scoreboard tab after a reload. Kept: near midnight, "tomorrow" is read on the member's device clock, so a device clock on the other side of midnight from the server moves the timer by a day; rare, and the countdown on stream shows it.
+  - The tip limit (500 characters) moves to issue 12: the overlay's font sizes change there.
 - **Kept after the review** (2026-12-14):
   - The renderer test checks that a score-only change keeps the same marquee and tip DOM nodes. A CSS animation restarts only when its element is remounted, so that is what the stream would show. `memo` and structural sharing save render work and aren't tested by render counts, which would tie the test to the implementation.
   - A save that isn't a timer still recomputes the stored target from HH:MM, so a target that has passed may move. A passed target is never shown, and the next timer save sets a new one.
