@@ -15,9 +15,10 @@ type SnapshotFor<A extends Audience> = A extends 'dashboard' ? DashboardSnapshot
 
 /**
  * Room feed client: keeps the latest snapshot of a room from its SSE feed.
- * The watchdog keeps the feed open through drops, restarts and refusals,
- * and through a signed-out dashboard's 401s until the member signs in again
- * (issue 08, Decisions). `reconnectNow` skips its wait.
+ * The watchdog keeps the feed open through drops, restarts and refusals. A
+ * signed-out dashboard's feed stops and calls `onSignedOut`, until
+ * `reconnectNow` after the member signs in again (issue 08, Decisions).
+ * `reconnectNow` also skips any wait.
  *
  * `onSnapshot` runs for every snapshot message, like an event handler, with
  * the snapshot it replaces. An overlay whose page came from another build
