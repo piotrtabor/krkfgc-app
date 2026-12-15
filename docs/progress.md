@@ -2,19 +2,20 @@
 
 The plan follows the process in `docs/brief.md`. Read this file first when you pick up the work in a new session.
 
-| Step | Status | Output |
-| --- | --- | --- |
-| 1. Read `../overlay` | Done; user confirmed 2026-12-04 | `docs/current-overlay.md` |
-| 2. Grilling (with docs) | Done; frontier empty, user confirmed shared understanding | ADRs 0001–0034, `docs/deferred.md` |
-| 3. Research | Done for all decisions so far | `docs/research/*.md` |
-| 4. Domain modeling | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary | `GLOSSARY.md`, `docs/adr/` |
-| 5. Prototype | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered) | branch `prototype/obs-sse`; result in ADR 0015 |
-| 6. Codebase design | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040) | `docs/module-map.md` |
-| 7. PRD + issues | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03, 05 and 16 done; 07 next (order below) | `docs/PRD.md`, `docs/issues/` (0041, 0049) |
+| Step                    | Status                                                                                                                                  | Output                                         |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| 1. Read `../overlay`    | Done; user confirmed 2026-12-04                                                                                                         | `docs/current-overlay.md`                      |
+| 2. Grilling (with docs) | Done; frontier empty, user confirmed shared understanding                                                                               | ADRs 0001–0034, `docs/deferred.md`             |
+| 3. Research             | Done for all decisions so far                                                                                                           | `docs/research/*.md`                           |
+| 4. Domain modeling      | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary                                              | `GLOSSARY.md`, `docs/adr/`                     |
+| 5. Prototype            | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered) | branch `prototype/obs-sse`; result in ADR 0015 |
+| 6. Codebase design      | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040)                            | `docs/module-map.md`                           |
+| 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03, 05 and 16 done; 07 next (order below)                  | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
 
 ## Where we stopped (2026-12-15, night): issue 07 built, PR #11 open
 
 Issue 07 (break overlay and break tab) is built on `issue-07-break-overlay-and-tab`, PR #11, CI green. All four acceptance checks are verified (the tips cross-fade by the user, on the dev server), and the issue is `done`. Ten decisions are in issue 07's `## Decisions`. The ones a later issue builds on:
+
 - Feed messages are `{ snapshot, serverTime }`; `useRoomFeed` returns `serverOffset` and shares unchanged objects (`replaceEqualDeep`). An overlay open across a deploy can't read the new shape until it reloads: issue 08's self-recovery should cover a format change.
 - The dashboard snapshot holds each tab as `{ saved, lastSave }`; `useDashboard` opens one feed and keeps a draft per tab (`src/dashboard/useDashboard.ts`).
 - Issue 09 fills the snapshot's `break.mainLogo` (null: the bundled logo) and `break.marquee` (empty, over a black base).
@@ -26,6 +27,7 @@ Issue 07 (break overlay and break tab) is built on `issue-07-break-overlay-and-t
 ## Earlier (2026-12-14, evening): issue 05 built, PR open
 
 Issue 05 (full scoreboard tab) is built on `issue-05-full-scoreboard-tab`, every acceptance check is verified by tests, and the PR is waiting for the user's review. Ten design choices are in issue 05's `## Decisions`. The ones a later issue builds on:
+
 - The scoreboard logo moved to issue 09, which builds Logos.
 - The draft is a pure reducer (`src/dashboard/draft.ts`) under `useRoomDraft`. DRAFT! shows only while the draft differs from the save. Feed messages reach it through the feed's `onSnapshot` handler (`useEffectEvent`), not an effect. The break tab (07) can follow the same shape.
 - "Someone else saved" means another tab: saves return their `savedAt`, and the dashboard snapshot's `lastSave` is `{ by, at }`.
@@ -43,6 +45,7 @@ Small things noticed, not fixed: members' pages have no favicon (the browser's `
 PR #5 merged; the first deploy ran through `deploy.yml` with the user's approval. Every acceptance check passed, including the user's: OBS on a station PC updated from a phone save, and the session cookie shows `Secure` and `HttpOnly`. Six design choices are in issue 03's `## Decisions`.
 
 How it runs now:
+
 - Deploy: Actions → Deploy → Run workflow (optional commit for a rollback) → approve in the `production` environment. Nothing is built on the VPS.
 - The VPS holds `/home/deploy/krkfgc/.env` (`SITE_HOSTNAME`, generated `PAYLOAD_SECRET` and `POSTGRES_PASSWORD`, `FIRST_ADMIN_EMAIL`; the password line was removed after the first start) and `IMAGE_TAG`, written by each deploy.
 - The library on test.krkfgc.pl is the placeholder seed: there is no `seed-data.local.json` yet. Tips and images aren't in the seed schema yet; notes in issues 07, 09 and 15 (empty the production database before the cutover so the full seed runs).
@@ -51,6 +54,7 @@ How it runs now:
 Decided and dropped 2026-12-14: lowercasing capitals typed into the slug field. The user keeps the current rule (lowercase only, with the message).
 
 **Build order (agreed 2026-12-14; the numbers are not the order):** 05 → 07 → 08 → 09 → 10 → 04 → 11 → 06 → 12 → 13 → 14 → 15.
+
 - 05 first: seven issues wait on it (06–12, and 14 through 08), and it brings the dashboard up to the old app's level.
 - 07 and 08 next: with them a station is usable at an event (break screen, overlays that recover on their own).
 - 04 after 10: its break URL needs 07, its OBS hint (the room's resolution) and customization link need 10, and its "too short" badge needs 09 and 10. Built then, it has no placeholders.
@@ -63,6 +67,7 @@ Then issue 05 was built (above).
 ## Earlier (2026-12-13): issues 01, 02 and 16 merged
 
 PR #1 (issue 01) and PR #2 (issue 02, members and sign-in) are merged into `main`. The file-by-file review of PR #2 is recorded in issue 02's `## Decisions` and ADR 0058. In short, the review changed these things:
+
 - At least one admin always remains: one `afterOperation` hook, so bulk actions roll back as a whole. The race of two admins acting at the same moment is accepted; the recovery `psql` command is in the ADR (0058). Research: `docs/research/payload-users-and-roles.md`.
 - The session cookie is always `Secure` and copies every flag from Payload's own. Phones test the dev server through a `cloudflared` HTTPS tunnel (AGENTS.md "Testing on a phone"; checked on Android Chrome).
 - `/login` keeps the email after a failed sign-in. The user confirmed the `/login` message wording, and "Not saved: unauthenticated" on the dashboard until D8's sign-in dialog.
@@ -73,8 +78,8 @@ PR #1 (issue 01) and PR #2 (issue 02, members and sign-in) are merged into `main
 
 PR #3 was merged 2026-12-13 after the user's check in the browser. Then issues were tidied: issue 04 trimmed to what 16 didn't build, and the Discord redirect (P6) moved from 13 to 15. Rough sizes of the remaining issues: 03 M, 04 S–M, 05 L, 06 M, 07 L, 08 M–L, 09 M, 10 L, 11 S–M, 12 M, 13 S–M, 14 M, 15 S.
 
-
 ## Earlier: step 7 notes (2026-12-07 to 2026-12-12)
+
 - `docs/PRD.md` is drafted with requirement IDs (M, R, C, T, L, D, O, F, P) and release criteria (X1–X6). Its "Open questions" section records each answer.
 - Decided in step 7: issues are Markdown files in `docs/issues/` (0041); test hostname first, then a DNS cutover of `krkfgc.pl` (0042); the VPS was rebuilt by a script (0043, done in a separate session); DINish is the font (0044, research in `docs/research/bahnschrift-fallback.md`).
 - `initialPrompt.md` moved to `docs/brief.md` (0027).
@@ -97,12 +102,14 @@ PR #3 was merged 2026-12-13 after the user's check in the browser. Then issues w
 - M7 (redirect to `/login` and back) and D11 (dropdowns follow remote updates) and O10 (an overlay for a not-yet-created room waits silently, then starts working) confirmed 2026-12-10 (0046, 0047, 0048).
 
 ## Earlier notes (after step 6)
+
 - The prototype verdict is recorded in ADR 0015. The prototype code lives only on branch `prototype/obs-sse`, not on `main`.
 - **Next:** step 7, write `docs/PRD.md`, then vertical-slice issues. The first slice puts one room's scoreboard overlay on stream end to end (with one Playwright test, ADR 0039).
 - Renames made in step 6: the match display is the **scoreboard** (ADR 0037); a room's data connection is a **feed**, and "stream" means only the broadcast (ADR 0040).
 - **For step 7:** the user wants a simple **load test** before the first event, as its own issue. Target the limits in ADR 0016: about 10 rooms × 30 overlay SSE connections (about 300 feeds), plus steady dashboard saves, run against the real VPS. Check memory/CPU and that update latency stays low.
 
 ## Working agreements learned in the session
+
 - The user answers grilling rounds with short replies per question number. In a reply, "agree" means accepting the recommendation.
 - An ADR when a future reader would likely undo or re-argue the decision without knowing why. Surprise, a real trade-off and cost to reverse outside the code are signals, not gates: one strong signal or two weaker ones are enough. Other decisions go in the issue's `## Decisions` section. Agreed 2026-12-12 (rule and index: `docs/adr/README.md`), replacing first "every decision is an ADR", then a brief "all three must hold".
 - Strict wording in an ADR ("every request") may state intent, not a hard rule: propose the simpler design that meets the intent.

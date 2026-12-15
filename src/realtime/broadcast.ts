@@ -1,4 +1,9 @@
-import { type Audience, type DashboardSnapshot, type Snapshot, loadSnapshot } from '@/rooms/snapshot'
+import {
+  type Audience,
+  type DashboardSnapshot,
+  type Snapshot,
+  loadSnapshot,
+} from '@/rooms/snapshot'
 
 /**
  * Room broadcast: the in-process registry of open feeds (0015).

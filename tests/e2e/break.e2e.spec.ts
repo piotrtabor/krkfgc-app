@@ -11,7 +11,11 @@ async function roomWithBreakTab(browser: Browser, name: string) {
   return { slug, dashboard }
 }
 
-async function openBreakOverlay(browser: Browser, slug: string, setUp?: (page: Page) => Promise<void>) {
+async function openBreakOverlay(
+  browser: Browser,
+  slug: string,
+  setUp?: (page: Page) => Promise<void>,
+) {
   // Signed out, like OBS: overlays are public (0002).
   const overlay = await browser.newPage({
     viewport: { width: 1920, height: 1080 },
@@ -124,5 +128,7 @@ test('a timer time that has passed is refused with what to do', async ({ browser
   await dashboard.getByLabel('Counts down to (Warsaw time)').fill('00:00')
   await dashboard.getByRole('checkbox', { name: 'Tomorrow' }).uncheck()
   await dashboard.getByRole('button', { name: 'Save' }).click()
-  await expect(dashboard.getByText('0:00 has passed. Tick "tomorrow" for 0:00 tomorrow.')).toBeVisible()
+  await expect(
+    dashboard.getByText('0:00 has passed. Tick "tomorrow" for 0:00 tomorrow.'),
+  ).toBeVisible()
 })

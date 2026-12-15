@@ -1,12 +1,40 @@
 {
   "games": [
-    { "name": "BB Central Fiction", "shortCode": "bbcf", "hudLayout": { "playersTop": 17, "playersGap": 335, "titleTop": 0, "logoTop": 922 } },
-    { "name": "GG XX Accent Core + R", "shortCode": "acpr", "hudLayout": { "playersTop": 12, "playersGap": 335, "titleTop": 0, "logoTop": 922 } },
-    { "name": "GG Strive", "shortCode": "strive", "hudLayout": { "playersTop": 20, "playersGap": 420, "titleTop": 0, "logoTop": 922 } },
-    { "name": "Spectral vs Generation", "shortCode": "svg", "hudLayout": { "playersTop": 80, "playersGap": 394, "titleTop": 110, "logoTop": 922 } },
-    { "name": "Street Fighter 6", "shortCode": "sf6", "hudLayout": { "playersTop": 12, "playersGap": 440, "titleTop": 0, "logoTop": 922 } },
-    { "name": "Tekken 8", "shortCode": "t8", "hudLayout": { "playersTop": 14, "playersGap": 580, "titleTop": 0, "logoTop": 922 } },
-    { "name": "Under Night In-Birth II", "shortCode": "uni2", "hudLayout": { "playersTop": 0, "playersGap": 354, "titleTop": 0, "logoTop": 168 } }
+    {
+      "name": "BB Central Fiction",
+      "shortCode": "bbcf",
+      "hudLayout": { "playersTop": 17, "playersGap": 335, "titleTop": 0, "logoTop": 922 }
+    },
+    {
+      "name": "GG XX Accent Core + R",
+      "shortCode": "acpr",
+      "hudLayout": { "playersTop": 12, "playersGap": 335, "titleTop": 0, "logoTop": 922 }
+    },
+    {
+      "name": "GG Strive",
+      "shortCode": "strive",
+      "hudLayout": { "playersTop": 20, "playersGap": 420, "titleTop": 0, "logoTop": 922 }
+    },
+    {
+      "name": "Spectral vs Generation",
+      "shortCode": "svg",
+      "hudLayout": { "playersTop": 80, "playersGap": 394, "titleTop": 110, "logoTop": 922 }
+    },
+    {
+      "name": "Street Fighter 6",
+      "shortCode": "sf6",
+      "hudLayout": { "playersTop": 12, "playersGap": 440, "titleTop": 0, "logoTop": 922 }
+    },
+    {
+      "name": "Tekken 8",
+      "shortCode": "t8",
+      "hudLayout": { "playersTop": 14, "playersGap": 580, "titleTop": 0, "logoTop": 922 }
+    },
+    {
+      "name": "Under Night In-Birth II",
+      "shortCode": "uni2",
+      "hudLayout": { "playersTop": 0, "playersGap": 354, "titleTop": 0, "logoTop": 168 }
+    }
   ],
   "themes": [
     {

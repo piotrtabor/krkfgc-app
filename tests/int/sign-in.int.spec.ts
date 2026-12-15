@@ -41,9 +41,10 @@ describe('signIn', () => {
   })
 
   it('refuses an unknown email the same way, so it does not reveal who has an account', async () => {
-    expect(
-      await signIn({ email: 'nobody@example.com', password: 'x' }, from(uniqueIp())),
-    ).toEqual({ ok: false, error: 'invalid' })
+    expect(await signIn({ email: 'nobody@example.com', password: 'x' }, from(uniqueIp()))).toEqual({
+      ok: false,
+      error: 'invalid',
+    })
   })
 
   it('refuses missing fields without asking Payload', async () => {

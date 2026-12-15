@@ -87,7 +87,9 @@ describe('the session cookie', () => {
 
     const flags = admin.headers.get('set-cookie')!.split(';').slice(1)
     const attribute = (name: string) =>
-      flags.map((flag) => flag.trim().split('=')).find(([key]) => key.toLowerCase() === name.toLowerCase())
+      flags
+        .map((flag) => flag.trim().split('='))
+        .find(([key]) => key.toLowerCase() === name.toLowerCase())
     expect(attribute('Secure')).toBeDefined()
     expect(attribute('HttpOnly')).toBeDefined()
     expect(attribute('Path')?.[1]).toBe(ours.path)

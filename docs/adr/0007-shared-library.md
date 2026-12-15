@@ -1,6 +1,7 @@
 # Images and games live in a shared library; rooms select from it
 
 The **library** holds the things that are worth sharing between rooms:
+
 - **games**, each with a name, a short code, a dashboard screenshot and its HUD layout numbers;
 - **logos**;
 - **marquee images**;

@@ -48,7 +48,7 @@ export async function signOut(headers: Headers): Promise<boolean> {
   return true
 }
 
-export type SessionCookie =Awaited<ReturnType<typeof sessionCookie>>
+export type SessionCookie = Awaited<ReturnType<typeof sessionCookie>>
 
 /**
  * The cookie that carries a session token, with the name, lifetime and

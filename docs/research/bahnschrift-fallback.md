@@ -3,6 +3,7 @@
 Researched 2026-12-07. The question: **which open-license font, legal to self-host and to commit to a public repo, looks most like Microsoft's Bahnschrift?** The plan behind it is `src: local("Bahnschrift")` for the Windows OBS stations, plus a committed open font for every other device (phones and Macs viewing the dashboard and its scoreboard preview).
 
 Sources and method:
+
 - **Font files I measured:** Bahnschrift from the old overlay repo (`overlay/src/app/bahnschrift.ttf`, version 2.06) and from this machine (`C:\Windows\Fonts\bahnschrift.ttf`, version 2.07, same metrics). Candidate fonts came from `google/fonts` at `4662aa0`, `playbeing/dinish` at `a5f3b2a` (release v4.007), and `amcchord/datto-d-din` at `e199c84`. That last one is a GitHub mirror, because Datto's own page (https://www.datto.com/fonts/d-din) now returns 404.
 - **fontTools is not available.** There is no Python on this machine, only the Microsoft Store stub. Instead I read the OpenType tables (`fvar`, `avar`, `HVAR`, `OS/2`, `hhea`, `hmtx`, `cmap`, `GSUB`) with a small Node script. Advance widths at a given weight and width use `HVAR`. As a check, the HVAR result for DINish at weight 800 matches the static `DINish-Heavy.ttf` file to 0.1%.
 - **Rendering checks** ran in headless Chrome 158 on Windows, driven over the DevTools protocol: text widths, canvas ink and screenshots. I tested **no other browser.** That means no Safari, no Firefox and no OBS CEF.
@@ -14,8 +15,8 @@ Each claim is labeled **Measured**, **Read** (from a cited source) or **Judgment
 
 ## Answers
 
-1. **Bahnschrift is a variable digitization of DIN 1451** by Aaron Bell for Microsoft. It has a `wght` axis from 300 to 700 (default 400) and a `wdth` axis from 75 to 100 (default 100), with 15 named instances. **There is no weight 800 in the font.** In Chrome, `font-weight: 800` renders pixel-identically to 700. Chrome does not fake a bolder weight, with or without a `font-weight` descriptor. The old break message (`font-extrabold`) has therefore always rendered as Bahnschrift **Bold (700)**. Bahnschrift is also *duplexed*: every weight has the same advance widths.
-2. **Recommendation: DINish** (OFL-1.1, no Reserved Font Name). It descends directly from DIN 1451 through Datto's D-DIN and Altinn-DIN. It has `wght` 300–900 (a real 800), `wdth` 75–125, full Polish with the Polish *kreska* accent form, and `tnum`. Its x-height is the same as Bahnschrift's (507), its cap height is about 3% lower (690 vs 710), and its glyph shapes are the closest of everything tested. It differs in two ways. It is about **8% narrower** at its normal width, which `font-stretch: ~119%` cancels out. And it is **lighter at the same weight number**: DINish ≈ 550–600 looks like Bahnschrift 400.
+1. **Bahnschrift is a variable digitization of DIN 1451** by Aaron Bell for Microsoft. It has a `wght` axis from 300 to 700 (default 400) and a `wdth` axis from 75 to 100 (default 100), with 15 named instances. **There is no weight 800 in the font.** In Chrome, `font-weight: 800` renders pixel-identically to 700. Chrome does not fake a bolder weight, with or without a `font-weight` descriptor. The old break message (`font-extrabold`) has therefore always rendered as Bahnschrift **Bold (700)**. Bahnschrift is also _duplexed_: every weight has the same advance widths.
+2. **Recommendation: DINish** (OFL-1.1, no Reserved Font Name). It descends directly from DIN 1451 through Datto's D-DIN and Altinn-DIN. It has `wght` 300–900 (a real 800), `wdth` 75–125, full Polish with the Polish _kreska_ accent form, and `tnum`. Its x-height is the same as Bahnschrift's (507), its cap height is about 3% lower (690 vs 710), and its glyph shapes are the closest of everything tested. It differs in two ways. It is about **8% narrower** at its normal width, which `font-stretch: ~119%` cancels out. And it is **lighter at the same weight number**: DINish ≈ 550–600 looks like Bahnschrift 400.
 3. **Runner-up: Barlow** (OFL-1.1, on Google Fonts and Fontsource). Its x-height and cap height are nearly the same as Bahnschrift's (506/700), Regular is 94.5% as wide, and Polish is complete. But it has rounded corners and its roots are California highway lettering, not DIN. Its Regular is clearly lighter, and its ExtraBold is heavier than anything Bahnschrift can show.
 4. **Rejected:** D-DIN has no Polish letters except ó. Alte DIN 1451 Mittelschrift has no Polish, and its file says only "copyright: expired", with no license file. The others (Overpass, Archivo, Saira, Encode Sans, Roboto Flex or Condensed, Oswald, Sofia Sans) are either not DIN-shaped or are far off on digit width.
 5. **Layout shift:** a fallback `@font-face` with `ascent-override: 99.4%; descent-override: 20.6%; line-gap-override: 0%` gives DINish the same line box as Bahnschrift, but **Safari does not support these descriptors**, and Safari is the main non-Windows browser here. For width, `font-stretch` on the text works better than `size-adjust`. `size-adjust: 108.8%` would also match widths, but it makes capitals 6% taller.
@@ -25,11 +26,13 @@ Each claim is labeled **Measured**, **Read** (from a cited source) or **Judgment
 ## 1. Bahnschrift itself
 
 ### Design basis (Read)
+
 - Microsoft: "Bahnschrift is a brand new digitization of the famous DIN 1451 character design standard and was released as a variable font for Windows in 2017." It was "rebuilt from the ground up by Aaron Bell of Saja Typeworks". The page says it ships with Windows 10 and 11. (https://learn.microsoft.com/en-us/typography/font-list/bahnschrift)
 - On axes, the same page says: "implementation of Font Variations along two axis—weight and width. With five pre-set 'instances' along the weight axis, and three 'instances' along the width axis". The changelog adds: "Width axes added in" (Windows 10 1803), and Central European characters (1809).
 - On duplexing, the same page says: "the width of each letter is exactly the same whether in Light, Bold, or any weight in-between!"
 
 ### Axes and instances (Measured, from `fvar` in `overlay/src/app/bahnschrift.ttf`)
+
 - `wght` 300 to 700, default 400. `wdth` 75 to 100, default 100. The file also has `avar`, `HVAR`, `MVAR` and `STAT`.
 - There are 15 named instances, five weights at three widths:
   - Weights: Light 300, SemiLight 350, Regular 400, SemiBold 600, Bold 700.
@@ -46,24 +49,27 @@ Each claim is labeled **Measured**, **Read** (from a cited source) or **Judgment
 - The name table license string reads: "Microsoft supplied font. You may use this font to create, display, and print content as permitted by the license terms or terms of use, of the Microsoft product".
 
 ### License (Read)
+
 The Microsoft font redistribution FAQ (https://learn.microsoft.com/en-us/typography/fonts/font-faq) says:
+
 - **On self-hosting:** "You do not have rights to: copy fonts from a Windows installation to a web server, a process known as web font 'self-hosting'", nor to "convert the font to the formats typically associated with web fonts, such as the WOFF or WOFF2 format."
 - **On naming it in CSS:** "Web content publishers are free to specify Windows supplied fonts in their font stacks … as the 'use' of the font occurs on the Windows device, not on your web server." That directly supports the `local("Bahnschrift")` plan.
 
 ### Weight 800: real or faked? (Measured, Chrome 158)
+
 The old app (Next 16.4.6) produced this rule: `@font-face{font-family:Bahnschrift;src:url(...ttf)format("truetype");font-display:swap}`, with no `font-weight` descriptor. I checked the built CSS in `overlay/.next/static/chunks/05c522a5v1lox.css`, and `next/font/local` adds `font-weight` only when you pass `weight`.
 
 I rendered "PRZERWA 0123" at 56px and hashed screenshots of each line:
 
-| Setup | Weight | Result |
-|---|---|---|
-| file, no descriptor (the old app) | 700 | hash A |
-| file, no descriptor (the old app) | **800** | **hash A** |
-| file, no descriptor, `font-synthesis: none` | 800 | hash A |
-| file, `font-weight: 300 700` | 700 / 800 | hash A / hash A |
-| `local("Bahnschrift")`, no descriptor | 800 | hash B |
-| `local("Bahnschrift")`, `300 700` | 800 | hash B |
-| system family name `Bahnschrift` | 800 | hash B |
+| Setup                                       | Weight    | Result          |
+| ------------------------------------------- | --------- | --------------- |
+| file, no descriptor (the old app)           | 700       | hash A          |
+| file, no descriptor (the old app)           | **800**   | **hash A**      |
+| file, no descriptor, `font-synthesis: none` | 800       | hash A          |
+| file, `font-weight: 300 700`                | 700 / 800 | hash A / hash A |
+| `local("Bahnschrift")`, no descriptor       | 800       | hash B          |
+| `local("Bahnschrift")`, `300 700`           | 800       | hash B          |
+| system family name `Bahnschrift`            | 800       | hash B          |
 
 Hash B differs from A only because the system copy is version 2.07 and the repo copy is 2.06. Canvas ink is also identical for 700 and 800: 23 006 vs 23 006.
 
@@ -81,41 +87,42 @@ Licenses: every Google Fonts family here has an `OFL.txt` in `google/fonts/ofl/<
 
 ### Vertical metrics and Polish coverage (Measured)
 
-| Font | x-height | cap height | Polish | Axes / weights |
-|---|---|---|---|---|
-| **Bahnschrift** | **507** | **710** | yes | wght 300–700, wdth 75–100 |
-| DINish (var.) | 507 | 690 | yes | wght 300–900, wdth 75–125, slnt |
-| D-DIN | 507 | 690 | **only ó** | static 400, 700 + Condensed, Expanded |
-| Barlow | 506 | 700 | yes | static 100–900 |
-| Barlow Semi Condensed | 506 | 700 | yes | static 100–900 |
-| Overpass | 511 | 700 | yes | wght 100–900 |
-| Archivo | 526 | 686 | yes | wght 100–900, wdth 62–125 |
-| Saira | 510 | 688 | yes | wght 100–900, wdth 50–125 |
-| Encode Sans | 540 | 740 | yes | wght 100–900, wdth 75–125 |
-| Roboto Condensed | 528 | 711 | yes | wght 100–900 |
-| Roboto Flex | 514 | 711 | yes | wght 100–1000, wdth 25–151, opsz, … |
-| Oswald | 578 | 810 | yes | wght 200–700 (**no 800**) |
-| Sofia Sans | 488 | 655 | yes | wght 1–1000 |
-| Alte DIN 1451 Mittelschrift | n/a | n/a | **no** (`ąćęłńśźż` missing) | static Regular only |
+| Font                        | x-height | cap height | Polish                      | Axes / weights                        |
+| --------------------------- | -------- | ---------- | --------------------------- | ------------------------------------- |
+| **Bahnschrift**             | **507**  | **710**    | yes                         | wght 300–700, wdth 75–100             |
+| DINish (var.)               | 507      | 690        | yes                         | wght 300–900, wdth 75–125, slnt       |
+| D-DIN                       | 507      | 690        | **only ó**                  | static 400, 700 + Condensed, Expanded |
+| Barlow                      | 506      | 700        | yes                         | static 100–900                        |
+| Barlow Semi Condensed       | 506      | 700        | yes                         | static 100–900                        |
+| Overpass                    | 511      | 700        | yes                         | wght 100–900                          |
+| Archivo                     | 526      | 686        | yes                         | wght 100–900, wdth 62–125             |
+| Saira                       | 510      | 688        | yes                         | wght 100–900, wdth 50–125             |
+| Encode Sans                 | 540      | 740        | yes                         | wght 100–900, wdth 75–125             |
+| Roboto Condensed            | 528      | 711        | yes                         | wght 100–900                          |
+| Roboto Flex                 | 514      | 711        | yes                         | wght 100–1000, wdth 25–151, opsz, …   |
+| Oswald                      | 578      | 810        | yes                         | wght 200–700 (**no 800**)             |
+| Sofia Sans                  | 488      | 655        | yes                         | wght 1–1000                           |
+| Alte DIN 1451 Mittelschrift | n/a      | n/a        | **no** (`ąćęłńśźż` missing) | static Regular only                   |
 
 ### Widths compared with Bahnschrift Regular (Measured)
+
 All candidates are at weight 400 and their normal width (`wdth` 100) unless stated. 100% means the same width as Bahnschrift.
 
-| Font | Name¹ | Digits `0–9` | `PRZERWA ŻÓŁTA ĆMA` | Same at 800 | Digit style² |
-|---|---|---|---|---|---|
-| **DINish** | 91.9% | 91.4% | 92.3% | 93.5% | prop. |
-| DINish, `wdth` 120 | 100.0% | 100.0% | 101.0% | — | prop. |
-| Barlow | 94.5% | 98.6% | 96.5% | 100.2% | prop. |
-| Barlow Semi Condensed | 84.5% | 87.6% | 83.3% | — | prop. |
-| Overpass | 100.1% | 112.9% | 104.5% | 107.5% | prop. |
-| Archivo | 99.5% | 109.7% | 108.7% | 115.4% | **tabular** |
-| Saira | 101.8% | 118.4% | 105.7% | 106.1% | prop. |
-| Saira Semi Condensed | 89.7% | 102.5% | 91.5% | — | prop. |
-| Encode Sans | 95.5% | 103.9% | 104.5% | 114.8% | prop. |
-| Roboto Flex | 97.4% | 109.9% | 100.7% | 107.7% | **tabular** |
-| Roboto Condensed | 87.0% | 96.1% | 89.6% | 91.6% | **tabular** |
-| Oswald | 77.5% | 91.5% | 78.8% | 86.2% (700) | prop. |
-| Sofia Sans | 94.7% | 105.9% | 93.0% | 96.4% | prop. |
+| Font                  | Name¹  | Digits `0–9` | `PRZERWA ŻÓŁTA ĆMA` | Same at 800 | Digit style² |
+| --------------------- | ------ | ------------ | ------------------- | ----------- | ------------ |
+| **DINish**            | 91.9%  | 91.4%        | 92.3%               | 93.5%       | prop.        |
+| DINish, `wdth` 120    | 100.0% | 100.0%       | 101.0%              | —           | prop.        |
+| Barlow                | 94.5%  | 98.6%        | 96.5%               | 100.2%      | prop.        |
+| Barlow Semi Condensed | 84.5%  | 87.6%        | 83.3%               | —           | prop.        |
+| Overpass              | 100.1% | 112.9%       | 104.5%              | 107.5%      | prop.        |
+| Archivo               | 99.5%  | 109.7%       | 108.7%              | 115.4%      | **tabular**  |
+| Saira                 | 101.8% | 118.4%       | 105.7%              | 106.1%      | prop.        |
+| Saira Semi Condensed  | 89.7%  | 102.5%       | 91.5%               | —           | prop.        |
+| Encode Sans           | 95.5%  | 103.9%       | 104.5%              | 114.8%      | prop.        |
+| Roboto Flex           | 97.4%  | 109.9%       | 100.7%              | 107.7%      | **tabular**  |
+| Roboto Condensed      | 87.0%  | 96.1%        | 89.6%               | 91.6%       | **tabular**  |
+| Oswald                | 77.5%  | 91.5%        | 78.8%               | 86.2% (700) | prop.        |
+| Sofia Sans            | 94.7%  | 105.9%       | 93.0%               | 96.4%       | prop.        |
 
 ¹ "Grzegorz Brzęczyszczykiewicz".
 ² prop. = proportional (a narrow `1`); tabular = every digit the same width.
@@ -125,16 +132,18 @@ All candidates are at weight 400 and their normal width (`wdth` 100) unless stat
 - Chrome agrees with these numbers. At 100px the name measured 1373 for Bahnschrift, 1266 for DINish and 1299.5 for Barlow. Roboto Flex is narrower in the browser, because its automatic optical size changes the shapes at display sizes.
 
 ### Stroke weight (Measured, canvas ink in Chrome)
+
 I counted the ink of "Grzegorz Brzęczyszczykiewicz 0147" at 120px:
 
-| Font | Weight: ink |
-|---|---|
-| Bahnschrift | 400: 50 713; 600: 58 108; 700: 65 106 |
-| DINish | 400: 35 851; 500: 44 144; 550: 48 543; 600: 52 417; 700: 60 076; 800: 68 050 |
+| Font        | Weight: ink                                                                  |
+| ----------- | ---------------------------------------------------------------------------- |
+| Bahnschrift | 400: 50 713; 600: 58 108; 700: 65 106                                        |
+| DINish      | 400: 35 851; 500: 44 144; 550: 48 543; 600: 52 417; 700: 60 076; 800: 68 050 |
 
 DINish is narrower, so the totals slightly understate how dark it looks. **Judgment:** DINish ≈ 550–600 looks like Bahnschrift Regular, and DINish ≈ 750 looks like Bahnschrift Bold. Screenshots confirm this: Bahnschrift Regular is unusually dark for a "Regular".
 
 ### Lineage, shapes and license, per font
+
 - **DINish** (Read): "derived from Altinn-DIN, which in turn is based on Datto's D-DIN. Datto commissioned Monotype to create D-DIN, designed by Charles Nix" (https://github.com/playbeing/dinish/blob/main/FONTLOG.txt).
   - License: OFL-1.1. The copyright line is "Copyright 2021 The DINish Project Authors", with **no Reserved Font Name** (https://github.com/playbeing/dinish/blob/main/OFL.txt). Subsetting it or converting it to WOFF2 therefore needs no renaming.
   - The README says the font has "special handling in OpenType for the Polish" language, and that "HTML/CSS picks up the kreska when you set the document language to Polish". It also offers `tnum` (https://github.com/playbeing/dinish).
@@ -160,6 +169,7 @@ DINish is narrower, so the totals slightly understate how dark it looks. **Judgm
 **Judgment, based on the measurements above.**
 
 **Fallback: DINish** (variable WOFF2, self-hosted, committed under OFL-1.1 with its `OFL.txt`).
+
 - **Look:** it is the only Polish-capable, cleanly licensed font that is actually DIN 1451. In side-by-side renders its letterforms are almost interchangeable with Bahnschrift's.
 - **Metrics:**
   - Its x-height is identical (507).
@@ -174,6 +184,7 @@ DINish is narrower, so the totals slightly understate how dark it looks. **Judgm
 **Runner-up: Barlow** (static WOFF2 files, or `@fontsource/barlow`). Its vertical metrics and widths are the closest of the mainstream families, it has 9 weights and Polish, and you can get it as a package. It looks less like DIN: rounded corners, a lighter Regular.
 
 **Should DINish replace Bahnschrift everywhere? (Judgment)** This is a trade-off for the user to decide:
+
 - **For replacing:**
   - The dashboard's scoreboard preview would match OBS pixel for pixel on every device.
   - There would be no `local()` dependence on which Windows version or Bahnschrift version a station has. Versions 2.06 and 2.07 already render slightly differently.
@@ -181,6 +192,7 @@ DINish is narrower, so the totals slightly understate how dark it looks. **Judgm
 - **Against replacing:** DINish Regular is visibly lighter and narrower than Bahnschrift Regular. You would need different weight numbers (about 550 for body text, about 750 for bold) to keep today's look on OBS.
 
 ### Reducing layout shift
+
 **Measured in Chrome only. Support data from MDN browser-compat-data** (https://github.com/mdn/browser-compat-data/blob/main/css/at-rules/font-face.json).
 
 - **Vertical:** DINish's hhea is 1025 / −242 (1.267 em), and Bahnschrift's is 994 / −206 (1.2 em). Put `ascent-override: 99.4%; descent-override: 20.6%; line-gap-override: 0%` on the DINish `@font-face` to get the same line box. Next.js computed the same 99.4% for its own Arial fallback (97.77% × 101.68%).
@@ -194,11 +206,25 @@ DINish is narrower, so the totals slightly understate how dark it looks. **Judgm
 A sketch, not tested beyond Chrome. The file path is illustrative.
 
 ```css
-@font-face { font-family: "KRK Display"; src: local("Bahnschrift"); font-weight: 300 700; font-stretch: 75% 100%; }
-@font-face { font-family: "KRK Display Fallback"; src: url("/fonts/DINish-VF.woff2") format("woff2");
-  font-weight: 300 900; font-stretch: 75% 125%;
-  ascent-override: 99.4%; descent-override: 20.6%; line-gap-override: 0%; }
-.overlay-text { font-family: "KRK Display", "KRK Display Fallback", sans-serif; font-stretch: 119%; }
+@font-face {
+  font-family: 'KRK Display';
+  src: local('Bahnschrift');
+  font-weight: 300 700;
+  font-stretch: 75% 100%;
+}
+@font-face {
+  font-family: 'KRK Display Fallback';
+  src: url('/fonts/DINish-VF.woff2') format('woff2');
+  font-weight: 300 900;
+  font-stretch: 75% 125%;
+  ascent-override: 99.4%;
+  descent-override: 20.6%;
+  line-gap-override: 0%;
+}
+.overlay-text {
+  font-family: 'KRK Display', 'KRK Display Fallback', sans-serif;
+  font-stretch: 119%;
+}
 ```
 
 Two limits remain. `font-weight` cannot be remapped per face, so on non-Windows devices DINish at weight 400 stays lighter than Bahnschrift at 400. A real CSS-only fix for that would need the `font-variation-settings` descriptor in `@font-face`, which I did not check. Also, `next/font/local` takes only file paths and builds its own fallback from Arial or Times New Roman (`next/dist/compiled/@next/font/dist/local/loader.js`), so this setup belongs in plain CSS, not in `next/font`.

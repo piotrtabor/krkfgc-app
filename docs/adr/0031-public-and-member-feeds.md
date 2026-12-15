@@ -1,6 +1,7 @@
 # Overlays and dashboards use separate feeds
 
 There are two SSE feeds per room, both fed by the same in-process broadcast:
+
 - **The overlay feed is public.** It carries only what the overlays render: the room's theme copy, the room-only settings they need, live state, asset URLs and the server time.
 - **The dashboard feed requires a member session.** It carries the same data plus "last saved by / at".
 

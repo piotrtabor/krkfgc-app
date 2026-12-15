@@ -3,6 +3,7 @@
 The old app ships Microsoft's Bahnschrift as a web font. Its license forbids hosting it on a website or converting it to WOFF, and v1's repo and site are both public (0023). So v1 uses **DINish** (SIL OFL 1.1, no Reserved Font Name, `github.com/playbeing/dinish`) everywhere in the overlay app: overlays, dashboard and customization. Its variable WOFF2 (about 166 KB) and its license file are committed with the app and self-hosted. Findings: `docs/research/bahnschrift-fallback.md`.
 
 DINish, like Bahnschrift, descends from DIN 1451, so its digits and letters have the same shapes. It covers Polish and has the same x-height as Bahnschrift. It is about 8% narrower and looks lighter at the same weight number, so the overlays set it to match:
+
 - `font-stretch: 119%` (its width axis), so names and scores fill the scoreboard boxes as they do today;
 - about 575 where the old app used Bahnschrift Regular, and about 750 where it used Bold. The old break message asks for 800, but Bahnschrift stops at 700, so viewers have always seen Bold, and that is the target;
 - an explicit `line-height` on overlay text boxes, because the two fonts' line heights differ;

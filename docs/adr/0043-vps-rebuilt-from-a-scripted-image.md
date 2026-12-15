@@ -3,6 +3,7 @@
 The app's server is a Hetzner CPX32 (4 vCPU, 8 GB RAM, x86). It previously ran a small hobby project, so instead of cleaning it up by hand we rebuilt it from a fresh **Ubuntu 26.04 LTS** image. Everything after the rebuild is done by `ops/vps/setup.sh`, run by the guided `ops/vps/rebuild-wizard.sh`, so the server's whole state is written down and a lost server can be rebuilt the same way.
 
 The setup:
+
 - Docker Engine and the Compose plugin come from Docker's own apt repository (it publishes packages for 26.04, checked 2026-12-07).
 - Container logs are capped at 3 × 10 MB, because logs are read with `docker compose logs` (0026) and must not fill the disk.
 - A `deploy` user, in the `docker` group, is what GitHub Actions logs in as (0023). Its key is used only for deploys.

@@ -68,9 +68,7 @@ const scoreboardDraftRules = tabDraftReducer<ScoreboardInput, ScoreboardDraft>((
 
 export type DraftState = TabDraftState<ScoreboardInput, ScoreboardDraft>
 export type DraftAction =
-  | TabDraftAction<ScoreboardInput, ScoreboardDraft>
-  | { type: 'reset' }
-  | { type: 'swapNames' }
+  TabDraftAction<ScoreboardInput, ScoreboardDraft> | { type: 'reset' } | { type: 'swapNames' }
 
 export function draftReducer(state: DraftState, action: DraftAction): DraftState {
   const current = shown(state)

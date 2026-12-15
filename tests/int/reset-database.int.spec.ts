@@ -8,9 +8,7 @@ it('resets only a database whose name ends in _test', () => {
   expect(testDatabaseName('postgres://krkfgc:krkfgc@localhost:5433/krkfgc_test')).toBe(
     'krkfgc_test',
   )
-  expect(() => testDatabaseName('postgres://krkfgc:krkfgc@localhost:5433/krkfgc')).toThrow(
-    /krkfgc/,
-  )
+  expect(() => testDatabaseName('postgres://krkfgc:krkfgc@localhost:5433/krkfgc')).toThrow(/krkfgc/)
   expect(() => testDatabaseName('postgres://localhost:5433/')).toThrow()
 })
 

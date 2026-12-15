@@ -7,10 +7,12 @@ Snapshot of the existing app, read at commit `66e6c09` ("feat: add krashout them
 `/` redirects to `/index`.
 
 ### `/index`: landing page
+
 - Navigation tiles for Dashboard, Score Overlay and Break Overlay.
 - A "Remote Player" tile that links to Beefweb's own web UI (the PartyKit hostname plus the Beefweb port). It appears only when both env vars are set. This is the only way the app "controls" music. The app itself only reads music data.
 
 ### `/gameScore`: score overlay
+
 - 1920×1080, transparent background, Bahnschrift font.
 - P1 and P2 boxes (name + score) on SVG backgrounds (`p1.svg`, `p2.svg`).
 - Title box at top center (`titlebox.svg`).
@@ -20,6 +22,7 @@ Snapshot of the existing app, read at commit `66e6c09` ("feat: add krashout them
 - Initial state comes from a server-side HTTP GET to the PartyKit room. Live updates arrive over a websocket.
 
 ### `/break`: break screen
+
 - Game-art marquee: 6 hardcoded images, grayscale, scrolling horizontally at full height.
 - Mask: 70% black plus a theme gradient (bijatyki: sky→red; krashout: #8d50fb→#9bf377).
 - Main logo (bijatyki | krashout), top left.
@@ -34,6 +37,7 @@ Snapshot of the existing app, read at commit `66e6c09` ("feat: add krashout them
 ### `/dashboard`: control panel (HTTP Basic auth), two tabs
 
 **Game Score tab**
+
 - Game select (7 games).
 - Desktop (≥1024 px): WYSIWYG preview. A screenshot of the game sits behind the themed boxes, with inputs on top of them. A red "DRAFT!" mask shows while edits are unsaved.
 - Mobile: a plain form.
@@ -46,6 +50,7 @@ Snapshot of the existing app, read at commit `66e6c09` ("feat: add krashout them
 - Draft indicator. Nothing goes live until Save.
 
 **Break tab**
+
 - Main logo, background theme, the show message / show music player / show tips toggles, message type.
 - Conditional fields: prefix + message (`custom`); hour, minutes, "starts tomorrow" (`timer`).
 - Save, Reset, draft indicator.
@@ -54,36 +59,38 @@ Snapshot of the existing app, read at commit `66e6c09` ("feat: add krashout them
 
 **`gameScore`**
 
-| Field | Values |
-| --- | --- |
-| `game` | bbcf \| acpr \| strive \| svg \| sf6 \| t8 \| uni2 |
-| `title` | string |
-| `p1name`, `p2name` | string |
-| `p1score`, `p2score` | number ≥ 0 |
-| `logo` | bijatyki \| kusoge \| krashout |
+| Field                | Values                                             |
+| -------------------- | -------------------------------------------------- |
+| `game`               | bbcf \| acpr \| strive \| svg \| sf6 \| t8 \| uni2 |
+| `title`              | string                                             |
+| `p1name`, `p2name`   | string                                             |
+| `p1score`, `p2score` | number ≥ 0                                         |
+| `logo`               | bijatyki \| kusoge \| krashout                     |
 
 **`breakConfig`**
 
-| Field | Values |
-| --- | --- |
-| `showMessage`, `showMusicPlayer`, `showTips` | boolean |
-| `messageType` | default \| timer \| custom |
-| `customPrefix?`, `customMessage` | string |
-| `hour` | 0–24 |
-| `minutes` | 0–59 |
-| `isTomorrow` | boolean |
-| `mainLogo` | bijatyki \| krashout |
-| `backgroundTheme` | bijatyki \| krashout |
+| Field                                        | Values                     |
+| -------------------------------------------- | -------------------------- |
+| `showMessage`, `showMusicPlayer`, `showTips` | boolean                    |
+| `messageType`                                | default \| timer \| custom |
+| `customPrefix?`, `customMessage`             | string                     |
+| `hour`                                       | 0–24                       |
+| `minutes`                                    | 0–59                       |
+| `isTomorrow`                                 | boolean                    |
+| `mainLogo`                                   | bijatyki \| krashout       |
+| `backgroundTheme`                            | bijatyki \| krashout       |
 
 **Music player** (read from Beefweb, not stored in the room): `duration`, `position`, `artist`, `album`, `title`, `playbackState`.
 
 **Protocol**
+
 - HTTP GET → `{gameScore, breakConfig}`.
 - WS `UPDATE_GAMESCORE` **replaces** the whole object. WS `UPDATE_BREAK_CONFIG` **merges** into it.
 - Clients send `data`; the server broadcasts `score`.
 - No server-side validation and no auth: any client that can connect can write.
 
 ## External dependencies
+
 - PartyKit dev server (:1999) and the `partysocket` client; `NEXT_PUBLIC_PARTYKIT_HOST`.
 - Beefweb / foobar2000 (`NEXT_PUBLIC_BEEFWEB_HOST`, optional). Needs CORS `*` and `allowRemote`.
 - Env auth: `DASHBOARD_USER`, `DASHBOARD_PASS`, `DASHBOARD_AUTH_ENABLED`. The proxy matches only `/dashboard` and skips the check when the Host is `localhost:3000`.
@@ -99,6 +106,7 @@ Snapshot of the existing app, read at commit `66e6c09` ("feat: add krashout them
   - footer and socials
 
 ## Known bugs and quirks (do not carry into v1)
+
 1. The theme lives in the break config but also skins the score overlay.
 2. The two updates behave differently (replace vs merge). An incoming update wipes a draft on the Break tab but not on the Score tab.
 3. The timer runs on the OBS PC's clock. `hour` accepts 24, and the countdown wraps at 24 h.

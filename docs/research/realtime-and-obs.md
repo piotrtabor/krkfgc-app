@@ -41,6 +41,7 @@ Researched 2026-12-04 from primary sources. Every claim cites its source URL inl
 ## 1. OBS Studio browser source
 
 ### 1a. CEF/Chromium version
+
 - The latest GitHub release is **OBS Studio 33.0.3**, dated 22 Nov. 33.0.0 was released 23 Oct 2026 ([releases](https://github.com/obsproject/obs-studio/releases), [latest](https://github.com/obsproject/obs-studio/releases/latest)).
 - The 33.0 release notes say: "Updated CEF from 127/6533 to 150/7871". They also call it "a massive update to the underlying framework used for browser sources and docks" ([releases](https://github.com/obsproject/obs-studio/releases)).
 - CEF branch 7871 is Chromium milestone 150. CEF's `CHROMIUM_BUILD_COMPATIBILITY.txt` on branch 7871 pins `refs/tags/150.0.7871.290` ([CEF 7871](https://raw.githubusercontent.com/chromiumembedded/cef/7871/CHROMIUM_BUILD_COMPATIBILITY.txt)). Chromium Dash maps milestone 150 to branch 7871 ([chromiumdash milestones API](https://chromiumdash.appspot.com/fetch_milestones?only_branched=true)).
@@ -51,11 +52,13 @@ Researched 2026-12-04 from primary sources. Every claim cites its source URL inl
 - The exact Chromium patch level inside the shipped OBS binary is **UNVERIFIED**. The branch/milestone (150/7871) is confirmed.
 
 ### 1b. EventSource and WebSocket
+
 - MDN lists EventSource as Baseline "Widely available… since January 2020" ([MDN EventSource](https://developer.mozilla.org/en-US/docs/Web/API/EventSource)). It lists WebSocket as Baseline since July 2015 ([MDN WebSocket](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket)). Chromium 150 is far newer than both dates.
 - obs-browser disables some Chromium features: `LocalNetworkAccessChecksWebSockets`, `MediaRouter`, `WebBluetooth` and others ([browser-app.cpp](https://github.com/obsproject/obs-browser/blob/master/browser-app.cpp)). None of these affect EventSource or WebSocket to a public HTTPS origin. Disabling Local Network Access checks for WebSockets actually relaxes restrictions for LAN servers.
 - No OBS document says "EventSource is supported" in so many words. This conclusion is inferred from the Chromium version (**UNVERIFIED** as an explicit OBS statement).
 
 ### 1c. "Shutdown source when not visible" and "Refresh browser when scene becomes active"
+
 - **KB wording:**
   - Shutdown: "Unloads the page when the source is no longer visible (by clicking the eye icon to hide, or not in the active scene)." Default Off ([KB](https://obsproject.com/kb/browser-source)).
   - Refresh: "Refresh the page when it becomes active (scene is switched to)." Default Off ([KB](https://obsproject.com/kb/browser-source)).
@@ -70,22 +73,25 @@ Researched 2026-12-04 from primary sources. Every claim cites its source URL inl
 - **JS events.** The page can listen for `obsSourceVisibleChanged` and `obsSourceActiveChanged` via `window.addEventListener`. The old `obsstudio.onVisibilityChange`/`onActiveChange` callbacks are legacy ([obs-browser README](https://github.com/obsproject/obs-browser)).
 
 ### 1d. Timer throttling for hidden/inactive sources
+
 - When a source is hidden and shutdown is off, obs-browser calls `browser->GetHost()->WasHidden(true)` ([obs-browser-source.cpp](https://github.com/obsproject/obs-browser/blob/master/obs-browser-source.cpp), `SendBrowserVisibility`). That is the CEF signal that the page is hidden.
 - In Chromium, hidden pages get **basic throttling**: timers are checked "once per second". After the page "has been hidden for more than 5 minutes", has a timer chain count of 5 or more, and has been silent for 30 s, it gets **intensive throttling**: timers are checked once per minute ([Chrome timer throttling](https://developer.chrome.com/blog/timer-throttling-in-chrome-88)). Pages that made sound in the last 30 s get only minimal throttling.
 - **UNVERIFIED:** whether `WasHidden(true)` in CEF off-screen rendering produces exactly these Chromium throttling tiers. It is the standard hidden-page path, but I found no OBS or CEF document that states it.
-- *Active* state (program vs. preview) does **not** call `WasHidden`. `SetActive` only dispatches a JS event ([obs-browser-source.cpp](https://github.com/obsproject/obs-browser/blob/master/obs-browser-source.cpp)). A source that is visible in preview but not live is therefore not "hidden".
+- _Active_ state (program vs. preview) does **not** call `WasHidden`. `SetActive` only dispatches a JS event ([obs-browser-source.cpp](https://github.com/obsproject/obs-browser/blob/master/obs-browser-source.cpp)). A source that is visible in preview but not live is therefore not "hidden".
 - **Implications:**
   - An open EventSource socket keeps receiving data while hidden, because network events are not timers.
   - The browser's internal reconnect delay may be stretched. Any JS watchdog based on `setTimeout`/`setInterval`, such as "no heartbeat for 30 s → reconnect", may fire late, by up to about 1 minute after 5 minutes hidden.
   - Because the page re-syncs when it becomes visible, that delay is acceptable.
 
 ### 1e. Custom CSS and transparent background
+
 - Custom CSS is a source property (`css`, multiline text) ([obs-browser-plugin.cpp](https://github.com/obsproject/obs-browser/blob/master/obs-browser-plugin.cpp)).
 - The default CSS is `body { background-color: rgba(0, 0, 0, 0); margin: 0px auto; overflow: hidden; }` ([obs-browser-plugin.cpp](https://github.com/obsproject/obs-browser/blob/master/obs-browser-plugin.cpp)).
 - The KB says the default CSS "sets the background to be transparent, removes margins on the body, and hides the scroll bar" ([KB](https://obsproject.com/kb/browser-source)).
 - The overlay page should therefore leave `html`/`body` without a background.
 
 ### 1f. Known issues with long-lived connections and reconnects
+
 - I found **no** obs-browser or obs-studio GitHub issue, and no KB article, documenting EventSource or WebSocket connections that fail to recover after a network drop.
 - OBS forum threads describe browser-source sockets dying and overlays "stopping updating after a while" until refreshed. These are user reports, not primary sources, so they are **UNVERIFIED** (e.g. https://obsproject.com/forum/threads/browser-source-stops-updating-after-a-while.180554/).
 - The 33.0 beta had a regression where local network requests failed in browser sources, fixed in RC1 ([releases](https://github.com/obsproject/obs-studio/releases)).
@@ -100,6 +106,7 @@ Researched 2026-12-04 from primary sources. Every claim cites its source URL inl
 All quotes are from https://html.spec.whatwg.org/multipage/server-sent-events.html.
 
 ### 2a. Reconnection, `retry:` and `Last-Event-ID`
+
 - "Clients will reconnect if the connection is closed."
 - The reconnection time "must initially be an implementation-defined value, probably in the region of a few seconds."
 - `retry:` sets the reconnection time when its value is all ASCII digits; otherwise it is ignored.
@@ -113,6 +120,7 @@ All quotes are from https://html.spec.whatwg.org/multipage/server-sent-events.ht
 - The stream must be UTF-8 with MIME type `text/event-stream`. `withCredentials: true` sends cookies cross-origin (CORS credentials mode "include").
 
 ### 2b. Responses that stop reconnection permanently
+
 - "if res's status is not 200, or if res's Content-Type is not `text/event-stream`, then **fail the connection**."
 - An aborted network error also fails the connection.
 - "Once the user agent has failed the connection, it does **not** attempt to reconnect." `readyState` becomes CLOSED and `error` fires.
@@ -121,14 +129,16 @@ All quotes are from https://html.spec.whatwg.org/multipage/server-sent-events.ht
 - **Server design consequences:**
   - Any 4xx/5xx from the SSE endpoint permanently kills the EventSource. This includes nginx `limit_conn`/`limit_req` 503s, 502/504 from the proxy while Next restarts, and 401 auth failures.
   - The client page must handle `error` events where `readyState === EventSource.CLOSED` by recreating the EventSource itself after a backoff.
-  - To shed load *without* killing clients, return 200 `text/event-stream` with a `retry:` value and then end the body. Use 204 or 4xx only when you really want the client to stop, such as an invalid overlay token.
+  - To shed load _without_ killing clients, return 200 `text/event-stream` with a `retry:` value and then end the body. Use 204 or 4xx only when you really want the client to stop, such as an invalid overlay token.
 
 ### 2c. Heartbeats and comments
+
 - Lines beginning with `:` are comments and are ignored.
 - The spec recommends: "authors can include a comment line (one starting with a ':' character) every 15 seconds or so", because "Legacy proxy servers are known to, in certain cases, drop HTTP connections after a short timeout."
 - The spec also warns that "HTTP chunking can have unexpected negative effects on the reliability of this protocol" when another layer is unaware of timing needs.
 
 ### 2d. Per-domain connection limits
+
 - The spec notes only that "Clients that support HTTP's per-server connection limitation might run into trouble", and suggests sharing one EventSource via a shared worker.
 - MDN gives the numbers. "When **not used over HTTP/2**, SSE suffers from a limitation to the maximum number of open connections… (6)… per browser + domain." Chrome and Firefox marked this "Won't fix". "When using HTTP/2, the maximum number of simultaneous HTTP streams is negotiated between the server and the client (defaults to 100)" ([MDN EventSource](https://developer.mozilla.org/en-US/docs/Web/API/EventSource)).
 
@@ -137,23 +147,27 @@ All quotes are from https://html.spec.whatwg.org/multipage/server-sent-events.ht
 Current versions on the npm registry: `next` 16.5.0 (2026-12-02) and `payload` 3.94.2 (2026-11-24) ([registry.npmjs.org/next](https://registry.npmjs.org/next), [registry.npmjs.org/payload](https://registry.npmjs.org/payload)).
 
 ### 3a. Streaming a `ReadableStream`
+
 - The route.js reference says: "You can also stream responses directly using the Web Streams API. Pass a `ReadableStream` to the `Response` constructor". The example is `return new Response(stream)` ([route.js docs](https://nextjs.org/docs/app/api-reference/file-conventions/route)).
 - For SSE, set `Content-Type: text/event-stream` and `Cache-Control: no-cache`, and enqueue encoded `data: …\n\n` frames.
 - The same page warns: "A streamed response ends when the request reaches its `maxDuration` … and a client that disconnects loses the rest of the response" ([route.js docs](https://nextjs.org/docs/app/api-reference/file-conventions/route)).
 - `maxDuration` is something "Deployment platforms can use" ([maxDuration](https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config/maxDuration)). That it is not enforced on plain `next start` is **UNVERIFIED**; the page doesn't say.
 
 ### 3b. `export const dynamic = 'force-dynamic'`
+
 - Without Cache Components, `'force-dynamic'` will "Force dynamic rendering, which will result in routes being rendered for each user at request time" ([Caching (Previous Model)](https://nextjs.org/docs/app/guides/caching-without-cache-components)).
 - Since v15, "The default caching for `GET` handlers was changed from static to dynamic" ([route.js version history](https://nextjs.org/docs/app/api-reference/file-conventions/route)). The export is therefore belt-and-braces.
 - In v16, "`dynamic`, `dynamicParams`, `revalidate`, and `fetchCache` [are] removed when Cache Components is enabled" ([route segment config](https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config)). Don't add it if the project enables `cacheComponents`.
 
 ### 3c. Detecting client disconnect
+
 - The handler receives a `NextRequest`, which extends Web `Request` ([route.js docs](https://nextjs.org/docs/app/api-reference/file-conventions/route)). The docs don't describe `request.signal`, but the source code shows how it works.
 - `signalFromNodeResponse()`/`createAbortController()` create an AbortController that aborts with `ResponseAborted` "If the `close` event is fired before the `finish` event" on the Node response. That signal is passed into the `NextRequest` ([next-request.ts adapter](https://github.com/vercel/next.js/blob/canary/packages/next/src/server/web/spec-extension/adapters/next-request.ts)).
 - `pipeToNodeResponse` also pipes the body with `readable.pipeTo(writer, { signal })`, which cancels the ReadableStream on client disconnect ([pipe-readable.ts](https://github.com/vercel/next.js/blob/canary/packages/next/src/server/pipe-readable.ts)).
 - **Cleanup pattern:** use `request.signal.addEventListener('abort', cleanup)` and/or the ReadableStream `cancel()` callback to unsubscribe and clear the heartbeat interval. Doing both is safest.
 
 ### 3d. Gotchas: compression, proxies, X-Accel-Buffering
+
 - **Compression.** "By default, Next.js uses `gzip` to compress rendered content and static files when using `next start` or a custom server", and it can be disabled with `compress: false` ([compress](https://nextjs.org/docs/app/api-reference/config/next-config-js/compress)).
   - Next's stream writer calls `res.flush()` after every `res.write(chunk)`: "Added by the `compression` middleware, this is a function that will flush the partially-compressed response to the client" ([pipe-readable.ts](https://github.com/vercel/next.js/blob/canary/packages/next/src/server/pipe-readable.ts)). Gzip therefore should not hold back SSE events.
   - If compression is offloaded to Caddy or nginx, set `compress: false`.
@@ -165,6 +179,7 @@ Current versions on the npm registry: `next` 16.5.0 (2026-12-02) and `payload` 3
 ## 4. Reverse proxy
 
 ### 4a. Caddy
+
 - **Flushing.** `reverse_proxy` `flush_interval` has no periodic flushing by default. However, the option "is ignored and responses are flushed immediately" when the response has `Content-Type: text/event-stream`, `Incremental: ?1`, or an unknown Content-Length ([reverse_proxy](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy)). `flush_interval -1` gives low-latency mode for other cases.
 - **Long-lived streams on reload.** `stream_timeout` has no default, and `stream_close_delay` defaults to none. "By default, WebSocket connections are forcibly closed" on config reload ([reverse_proxy](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy)).
 - **`encode` (compression).** Its default match includes `text/*`. SSE responses are not held back: "headers are sent to the client immediately" and "the body is streamed as it is written" ([encode](https://caddyserver.com/docs/caddyfile/directives/encode)).
@@ -172,11 +187,13 @@ Current versions on the npm registry: `next` 16.5.0 (2026-12-02) and `payload` 3
 - HTTP/2 to browsers comes with HTTPS, which removes the 6-connection SSE limit. That HTTP/2 is on by default is **UNVERIFIED** here; the automatic HTTPS page doesn't state it.
 
 ### 4b. nginx
+
 - **Buffering.** `proxy_buffering` defaults to `on`. "Buffering can also be enabled or disabled by passing 'yes' or 'no' in the 'X-Accel-Buffering' response header field", unless `proxy_ignore_headers X-Accel-Buffering` is set ([proxy module](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)).
 - **Read timeout.** `proxy_read_timeout` defaults to 60s. It is the timeout "between two successive read operations… If the proxied server does not transmit anything within this time, the connection is closed" ([proxy module](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)). A heartbeat comment every 15 s keeps the connection alive; alternatively, raise the timeout for the SSE location.
 - **HTTP version.** `proxy_http_version` defaults to 1.1 since nginx 1.29.7 (1.0 before) ([proxy module](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)). On older nginx, set `proxy_http_version 1.1;` and `proxy_set_header Connection "";` for streaming/keepalive (**UNVERIFIED** as an SSE requirement).
 
 ### 4c. Rate limiting and connection limiting
+
 - **nginx `limit_conn`.** It counts a connection "only if it has a request being processed by the server and the whole request header has already been read" ([limit_conn](https://nginx.org/en/docs/http/ngx_http_limit_conn_module.html)).
   - An SSE stream counts for its entire life, so `limit_conn` is a natural per-IP cap on concurrent streams.
   - The example uses `limit_conn_zone $binary_remote_addr zone=addr:10m;`. Rejections default to **503** (`limit_conn_status`).
@@ -192,10 +209,12 @@ Current versions on the npm registry: `next` 16.5.0 (2026-12-02) and `payload` 3
 Quotes are from the NOTIFY reference for PostgreSQL 19 (current docs) at https://www.postgresql.org/docs/current/sql-notify.html.
 
 ### 5a. Payload limit
+
 - The payload "must be shorter than 8000 bytes" in the default configuration.
 - Send IDs or small diffs and re-read state from the database, rather than whole documents.
 
 ### 5b. Delivery semantics
+
 - NOTIFY is delivered to "each client application that has previously executed `LISTEN channel`". There is no persistence for sessions that aren't connected; a listener that is down misses messages.
 - Inside a transaction, "the notify events are not delivered until and unless the transaction is committed."
 - Identical channel+payload notifications in the same transaction are folded into one.
@@ -204,6 +223,7 @@ Quotes are from the NOTIFY reference for PostgreSQL 19 (current docs) at https:/
 - `pg_notify(text, text)` is the function form.
 
 ### 5c. node-postgres usage and reconnects
+
 - node-postgres shows LISTEN on a standalone `new pg.Client()`, with `client.query('LISTEN foo')` and `client.on('notification', msg => …)`; `msg` has `channel`, `payload` and `processId` ([pg Client API](https://node-postgres.com/apis/client)).
 - The client "maintains a long-lived connection" and can be disconnected while idle, so attach an `error` listener. `end` is emitted once on disconnect ([pg Client API](https://node-postgres.com/apis/client)).
 - Use a dedicated Client, not a pooled one, because a pool returns clients and LISTEN is per session. The pool-specific statement is **UNVERIFIED** in the docs I read; the Client page simply uses a standalone Client.
@@ -215,6 +235,7 @@ Quotes are from the NOTIFY reference for PostgreSQL 19 (current docs) at https:/
 - Because notifications sent while disconnected are lost (5b), after a reconnect the app should re-read current state and push a snapshot to SSE clients.
 
 ### 5d. Needed with a single Node process?
+
 - If every write goes through the same Node process that holds the SSE connections, an in-process `EventEmitter` is enough. That covers Payload admin edits and API routes calling Payload's local API or hooks. This is an inference; LISTEN/NOTIFY exists to cross process boundaries (5b).
 - LISTEN/NOTIFY becomes useful when there is more than one process. Examples:
   - pm2 cluster or multiple `next start` instances
@@ -226,6 +247,7 @@ Quotes are from the NOTIFY reference for PostgreSQL 19 (current docs) at https:/
 ## 6. Alternatives
 
 ### 6a. PartyKit / PartyServer
+
 - **The hosted PartyKit platform is gone.** The PartyKit docs banner says: "The hosted PartyKit platform is shutting down. Deploys stop on 16 October and the platform shuts down on 23 October 2026", and links a migration guide ([docs.partykit.io](https://docs.partykit.io/)).
 - The original repo says: "Current development of this project is in cloudflare/partykit" ([partykit/partykit](https://github.com/partykit/partykit)).
 - **PartyServer** (npm `partyserver` 0.5.10, Aug 2026) is described as "PartyKit, for Workers… Powered by Durable Objects" ([cloudflare/partykit](https://github.com/cloudflare/partykit), [npm](https://registry.npmjs.org/partyserver)). `Server` "extends `DurableObject`". It is deployed with `wrangler` and a Durable Object binding ([partyserver README](https://github.com/cloudflare/partykit/tree/main/packages/partyserver)).
@@ -237,7 +259,8 @@ Quotes are from the NOTIFY reference for PostgreSQL 19 (current docs) at https:/
 - **Verdict:** PartyServer doesn't fit "self-hosted on one VPS".
 
 ### 6b. WebSockets with Next.js
-- **No WebSocket upgrade in route handlers.** RFC #95514 (Tim Neutkens, 6 Jul 2026, status *Draft*, target *Experimental*) states Next.js "currently has no first-class way for an App Route Handler to accept an incoming WebSocket connection". It notes the router closes upgrade requests that resolve to app routes, and proposes `NextResponse.upgrade()` behind `experimental.webSocketRouteHandlers` ([RFC](https://github.com/vercel/next.js/discussions/95514)).
+
+- **No WebSocket upgrade in route handlers.** RFC #95514 (Tim Neutkens, 6 Jul 2026, status _Draft_, target _Experimental_) states Next.js "currently has no first-class way for an App Route Handler to accept an incoming WebSocket connection". It notes the router closes upgrade requests that resolve to app routes, and proposes `NextResponse.upgrade()` behind `experimental.webSocketRouteHandlers` ([RFC](https://github.com/vercel/next.js/discussions/95514)).
 - That flag is not in `config-shared.ts` on canary as of today ([config-shared.ts](https://github.com/vercel/next.js/blob/canary/packages/next/src/server/config-shared.ts)), so it has not shipped.
 - **Custom server docs** ([custom server](https://nextjs.org/docs/app/guides/custom-server)):
   - A custom server "should only be used when the integrated router of Next.js can't meet your app requirements."
@@ -246,6 +269,7 @@ Quotes are from the NOTIFY reference for PostgreSQL 19 (current docs) at https:/
 - The **current** Next.js docs do **not** contain the older wording that custom servers remove optimizations; it is absent from both the app and pages guides ([pages version](https://nextjs.org/docs/pages/guides/custom-server)). The Socket.IO guide still repeats it (6c).
 
 ### 6c. Socket.IO with a custom Next server
+
 - Socket.IO's official guide uses a root `server.js`: `const httpServer = createServer(handler); const io = new Server(httpServer);`. The Socket.IO server "can share the same underlying HTTP server with Next.js" ([Socket.IO + Next.js](https://socket.io/how-to/use-with-nextjs)).
 - Scripts change to `node server.js`, and the client goes in a `"use client"` module.
 - The guide says you can't deploy this to Vercel. It also repeats the caveat that a custom server loses "serverless functions and automatic static optimization" ([Socket.IO + Next.js](https://socket.io/how-to/use-with-nextjs)).
@@ -253,6 +277,7 @@ Quotes are from the NOTIFY reference for PostgreSQL 19 (current docs) at https:/
 - **Trade-off:** you give up `output: 'standalone'` and gain bidirectional transport plus built-in reconnection. SSE needs none of this, because score pushes are one-directional.
 
 ### 6d. Pusher Channels and Ably
+
 - **Pusher Channels Sandbox (free):** "100" concurrent connections and "200k" messages per day. The cheapest paid plan is Startup at $49/month, with about 1M messages/day and 500 connections ([Pusher pricing](https://pusher.com/channels/pricing/)).
   - Event data limit: "should not be larger than 10KB" (413 if larger) ([Pusher REST API](https://pusher.com/docs/channels/library_auth_reference/rest-api/)).
 - **Pusher private channel auth:**
@@ -263,11 +288,12 @@ Quotes are from the NOTIFY reference for PostgreSQL 19 (current docs) at https:/
   - The limits page lists 6,000,000 messages/month (about 200k/day), 500 peak connections, 500 peak channels, 50 msg/s per connection and per channel, and 64 KiB max message size ([Ably limits](https://ably.com/docs/platform/pricing/limits)).
   - The cheapest paid plan is Pro, $29/month billed annually ([ably.com/pricing](https://ably.com/pricing)).
 - **Ably auth:**
-  - Browsers use token auth via `authUrl`/`authCallback`. Your server issues a JWT or TokenRequest signed with the API key, with *capabilities* that restrict channels and operations.
+  - Browsers use token auth via `authUrl`/`authCallback`. Your server issues a JWT or TokenRequest signed with the API key, with _capabilities_ that restrict channels and operations.
   - Token auth is "the recommended authentication method to use client-side" so the API key isn't exposed ([Ably token auth](https://ably.com/docs/auth/token)).
 - **Fit:** both free tiers comfortably cover a handful of overlays plus admin screens. Both add an external dependency and a second auth flow. For read-only public overlays, a public channel plus server-side publishing would be enough.
 
 ## Implications for the SSE design (synthesis, not sourced claims)
+
 - **Server:**
   - Always answer the SSE endpoint with `200` + `text/event-stream`, plus `Cache-Control: no-cache` and `X-Accel-Buffering: no`.
   - Send a full snapshot first, a `retry:` value, and a `:` heartbeat every 15 s or less.

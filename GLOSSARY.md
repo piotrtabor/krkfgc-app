@@ -55,7 +55,7 @@ One player's number of games won in the current match, e.g. the 2 in 2–1. Neve
 _Avoid_: Points
 
 **Break message**:
-The large text on the break overlay. It is one of three kinds: *default* (the theme's default message), *custom* (free text with an optional line above it) or *timer* (a countdown to a timer target).
+The large text on the break overlay. It is one of three kinds: _default_ (the theme's default message), _custom_ (free text with an optional line above it) or _timer_ (a countdown to a timer target).
 _Avoid_: Banner, announcement
 
 **Timer target**:

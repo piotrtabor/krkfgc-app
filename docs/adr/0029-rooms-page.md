@@ -1,6 +1,7 @@
 # The rooms page is the station setup hub
 
 The rooms page (`/rooms`) replaces the current app's `/index`. For each room it shows:
+
 - its name, slug and who created it;
 - its theme name, and a warning badge if any images are too short for its resolution;
 - links to the dashboard and customization;
