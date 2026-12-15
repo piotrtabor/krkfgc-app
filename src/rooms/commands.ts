@@ -2,6 +2,7 @@ import type { Actor } from '@/access/actor'
 import { getPayloadClient } from '@/lib/payload'
 import { relationId } from '@/lib/relationId'
 import { rateLimit } from '@/limits'
+import { BreakInput, type BreakState, DEFAULT_BREAK, toBreakState } from '@/live-state/break'
 import { ScoreboardInput } from '@/live-state/scoreboard'
 import { notifyRoomsChanged } from '@/realtime/broadcast'
 
@@ -91,6 +92,8 @@ export async function createRoom(
         createdBy: actor.userId,
         themeName: theme.name,
         colors: { ...theme.colors },
+        overlayTexts: { ...theme.overlayTexts },
+        tips: (theme.tips ?? []).map(({ text }) => ({ text })),
         roomSettings: {
           games: games.map(({ id }) => id),
           titlePresets: DEFAULT_TITLE_PRESETS.map((text) => ({ text })),
@@ -103,6 +106,7 @@ export async function createRoom(
           p1Score: 0,
           p2Score: 0,
         },
+        liveBreak: DEFAULT_BREAK,
       },
     })
   } catch (error) {
@@ -124,6 +128,18 @@ export async function createRoom(
   return { ok: true, slug }
 }
 
+async function findRoom(slug: string) {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: 'rooms',
+    where: { slug: { equals: slug } },
+    depth: 0,
+    limit: 1,
+    overrideAccess: true,
+  })
+  return docs[0] ?? null
+}
+
 export type SaveScoreboardResult = CommandResult<{ saved: ScoreboardInput; savedAt: string }>
 
 export async function saveScoreboard(
@@ -140,16 +156,7 @@ export async function saveScoreboard(
     return { ok: false, error: 'invalid', details: fieldErrors(parsed.error.issues) }
   }
   const payload = await getPayloadClient()
-
-  const room = (
-    await payload.find({
-      collection: 'rooms',
-      where: { slug: { equals: slug } },
-      depth: 0,
-      limit: 1,
-      overrideAccess: true,
-    })
-  ).docs[0]
+  const room = await findRoom(slug)
   if (!room) return { ok: false, error: 'not-found' }
 
   const offered = (room.roomSettings?.games ?? []).map(relationId)
@@ -181,4 +188,41 @@ export async function saveScoreboard(
   // As stored (trimmed), so the dashboard's draft closes on exactly these.
   // `savedAt` lets the tab tell its own save from anyone else's (issue 05).
   return { ok: true, saved: parsed.data, savedAt }
+}
+
+export type SaveBreakResult = CommandResult<{ saved: BreakState; savedAt: string }>
+
+export async function saveBreak(
+  actor: Actor | null,
+  slug: string,
+  input: unknown,
+): Promise<SaveBreakResult> {
+  if (!actor) return { ok: false, error: 'unauthenticated' }
+  // The same per-member bucket as the scoreboard tab (0016).
+  const verdict = rateLimit('save', String(actor.userId))
+  if (!verdict.ok) return { ok: false, error: 'rate-limited', retryAfterS: verdict.retryAfterS }
+
+  const parsed = BreakInput.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, error: 'invalid', details: fieldErrors(parsed.error.issues) }
+  }
+  // HH:MM becomes an instant here, on the server's clock (0010).
+  const state = toBreakState(parsed.data, Date.now())
+  if (!state.ok) return { ok: false, error: 'invalid', details: { [state.field]: state.message } }
+
+  const room = await findRoom(slug)
+  if (!room) return { ok: false, error: 'not-found' }
+
+  // A save replaces the whole break group; the last save wins (0009).
+  const savedAt = new Date().toISOString()
+  const payload = await getPayloadClient()
+  await payload.update({
+    collection: 'rooms',
+    id: room.id,
+    overrideAccess: true,
+    data: { liveBreak: { ...state.state, savedBy: actor.userId, savedAt } },
+  })
+
+  await notifyRoomsChanged([slug])
+  return { ok: true, saved: state.state, savedAt }
 }

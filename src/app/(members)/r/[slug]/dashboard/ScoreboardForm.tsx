@@ -2,7 +2,6 @@
 
 import { ArrowLeftRight, Eraser, Save, Undo2 } from 'lucide-react'
 
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -13,21 +12,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { formatTimeAgo } from '@/dashboard/timeAgo'
-import { useRoomDraft } from '@/dashboard/useRoomDraft'
-import { useNow } from '@/lib/useNow'
-import type { DashboardSnapshot } from '@/rooms/snapshot'
+import type { ScoreboardDraft } from '@/dashboard/draft'
+import type { TabDraft } from '@/dashboard/useDashboard'
+import type { FeedStatus } from '@/realtime/client'
 
-import { saveScoreboardAction } from './actions'
+import { FieldError, TabHeader } from './TabHeader'
 
-function FieldError({ message }: { message?: string }) {
-  return message ? <p className="text-sm text-destructive">{message}</p> : null
+type ScoreboardTab = TabDraft<ScoreboardDraft> & {
+  reset: () => void
+  swapNames: () => void
+  games: { id: number; name: string }[]
+  titlePresets: string[]
 }
 
-export function ScoreboardForm({ slug, initial }: { slug: string; initial: DashboardSnapshot }) {
-  const tab = useRoomDraft(slug, initial, (values) => saveScoreboardAction(slug, values))
+export function ScoreboardForm({ tab, status }: { tab: ScoreboardTab; status: FeedStatus }) {
   const { shown, edit, errors } = tab
-  const now = useNow()
 
   // Controlled, so they follow remote saves when there is no draft (0047).
   const preset = tab.titlePresets.includes(shown.title) ? shown.title : null
@@ -51,27 +50,7 @@ export function ScoreboardForm({ slug, initial }: { slug: string; initial: Dashb
         tab.save()
       }}
     >
-      <div className="flex flex-wrap items-center gap-3 text-sm">
-        <p
-          data-testid="last-saved"
-          data-new={tab.lastSaveIsNew}
-          className={
-            tab.lastSaveIsNew
-              ? 'rounded bg-amber-200 px-1 text-amber-950 dark:bg-amber-500/30 dark:text-amber-100'
-              : 'text-muted-foreground'
-          }
-        >
-          {tab.lastSave
-            ? `Last saved by ${tab.lastSave.by}${now === null ? '' : ` · ${formatTimeAgo(tab.lastSave.at, now)}`}`
-            : 'Not saved yet'}
-        </p>
-        {tab.isDraft && <Badge variant="destructive">DRAFT!</Badge>}
-        {tab.status === 'closed' && (
-          <p className="text-destructive">
-            Live updates stopped. Reload the page, and sign in again if it asks.
-          </p>
-        )}
-      </div>
+      <TabHeader tab={tab} status={status} />
 
       <fieldset disabled={tab.pending} className="grid gap-4">
         <div className="grid gap-4 sm:grid-cols-2">

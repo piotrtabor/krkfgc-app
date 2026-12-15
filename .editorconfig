@@ -1,0 +1,6 @@
+# Editors save LF, matching .gitattributes. Prettier reads this file too.
+root = true
+
+[*]
+end_of_line = lf
+insert_final_newline = true

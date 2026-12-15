@@ -1,2 +1,4 @@
-# Shell scripts run on Linux (the VPS, CI): keep LF even on Windows checkouts.
-*.sh text eol=lf
+# Every text file is LF, in the repo and on disk, whatever core.autocrlf
+# says: Prettier, the VPS and CI all expect LF, and a Windows checkout with
+# CRLF made Prettier flag every file. Binary files are detected and left alone.
+* text=auto eol=lf

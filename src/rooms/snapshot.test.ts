@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Game, Room } from '@/payload-types'
+import type { Game, Room, User } from '@/payload-types'
 
 import { toSnapshot } from './snapshot'
 
@@ -14,6 +14,15 @@ const colors = {
   titleBoxTop: '#000007',
   titleBoxBottom: '#000008',
   text: '#ffffff',
+  breakGradientTop: '#000009',
+  breakGradientBottom: '#00000a',
+}
+
+const overlayTexts = {
+  defaultMessage: 'Zaraz wracamy!',
+  timerPrefix: 'Stream rozpocznie się za',
+  tipsHeading: 'Czy wiesz, że...',
+  footer: 'krkfgc.pl',
 }
 
 const game: Game = {
@@ -25,6 +34,8 @@ const game: Game = {
   updatedAt: '',
 }
 
+const saver = { id: 3, displayName: 'Ania', email: 'ania@example.com' } as User
+
 const room = (liveGame: Room['liveScoreboard']['game']): Room => ({
   id: 1,
   slug: 'stacja-1',
@@ -32,6 +43,11 @@ const room = (liveGame: Room['liveScoreboard']['game']): Room => ({
   createdBy: 3,
   themeName: 'bijatyki',
   colors,
+  overlayTexts,
+  tips: [
+    { id: 'a', text: 'Tip one' },
+    { id: 'b', text: 'Tip two' },
+  ],
   roomSettings: {},
   liveScoreboard: {
     game: liveGame,
@@ -41,12 +57,31 @@ const room = (liveGame: Room['liveScoreboard']['game']): Room => ({
     p1Score: 1,
     p2Score: 2,
   },
+  liveBreak: {
+    showMessage: true,
+    messageType: 'timer',
+    customAbove: null,
+    customText: 'Top 8',
+    timerTarget: '2026-12-14T17:00:00.000Z',
+    showTips: false,
+    savedBy: saver,
+    savedAt: '2026-12-14T16:00:00.000Z',
+  },
   createdAt: '',
   updatedAt: '',
 })
 
+const breakSlice = {
+  showMessage: true,
+  messageType: 'timer',
+  customAbove: '',
+  customText: 'Top 8',
+  timerTarget: '2026-12-14T17:00:00.000Z',
+  showTips: false,
+}
+
 describe('toSnapshot', () => {
-  it('projects the room, its colors and its populated game', () => {
+  it('projects the room, its colors, its populated game and its break', () => {
     expect(toSnapshot(room(game), 'overlay')).toEqual({
       slug: 'stacja-1',
       colors,
@@ -58,6 +93,14 @@ describe('toSnapshot', () => {
         p2Score: 2,
         game: { name: 'Tekken 8', shortCode: 't8', hudLayout: game.hudLayout },
       },
+      break: {
+        ...breakSlice,
+        texts: overlayTexts,
+        tips: ['Tip one', 'Tip two'],
+        // No library images yet (issue 07, Decisions).
+        mainLogo: null,
+        marquee: [],
+      },
     })
   })
 
@@ -68,5 +111,31 @@ describe('toSnapshot', () => {
   it('never sends member data to overlays (0031)', () => {
     const json = JSON.stringify(toSnapshot(room(game), 'overlay'))
     expect(json).not.toContain('createdBy')
+    expect(json).not.toContain('Ania')
+    expect(json).not.toContain('saved')
+  })
+
+  it('gives the dashboard each tab as saved, with who saved it last', () => {
+    const { dashboard } = toSnapshot(room(game), 'dashboard')
+    expect(dashboard.break).toEqual({
+      saved: breakSlice,
+      lastSave: { by: 'Ania', at: '2026-12-14T16:00:00.000Z' },
+    })
+    expect(dashboard.scoreboard).toEqual({
+      saved: { game: 7, title: 'Top 8', p1Name: 'A', p2Name: '', p1Score: 1, p2Score: 2 },
+      lastSave: null,
+    })
+  })
+
+  it('starts a room that has never saved a break with the defaults', () => {
+    const fresh = { ...room(game), liveBreak: {} as Room['liveBreak'] }
+    expect(toSnapshot(fresh, 'overlay').break).toMatchObject({
+      showMessage: true,
+      messageType: 'default',
+      customAbove: '',
+      customText: '',
+      timerTarget: null,
+      showTips: true,
+    })
   })
 })

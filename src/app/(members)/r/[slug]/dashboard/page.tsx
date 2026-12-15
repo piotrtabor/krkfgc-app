@@ -8,7 +8,7 @@ import { siteUrl } from '@/lib/siteUrl'
 import { loadSnapshot } from '@/rooms/snapshot'
 
 import { MembersShell } from '../../../MembersShell'
-import { ScoreboardForm } from './ScoreboardForm'
+import { Dashboard } from './Dashboard'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,19 +18,24 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
   const snapshot = await loadSnapshot(slug, 'dashboard')
   if (!snapshot) notFound()
 
-  const overlayUrl = siteUrl(`/r/${slug}/scoreboard`)
+  const overlays = [
+    { name: 'Scoreboard', url: siteUrl(`/r/${slug}/scoreboard`) },
+    { name: 'Break', url: siteUrl(`/r/${slug}/break`) },
+  ]
   return (
     <MembersShell title={`Dashboard: ${slug}`} member={member}>
       <Link href="/rooms" className="flex items-center gap-1 text-sm underline">
         <ChevronLeft className="size-4" /> Rooms
       </Link>
-      <p className="text-sm">
-        Scoreboard overlay:{' '}
-        <CopyButton value={overlayUrl} label="Copy scoreboard URL">
-          <code>{overlayUrl}</code>
-        </CopyButton>
-      </p>
-      <ScoreboardForm slug={slug} initial={snapshot} />
+      {overlays.map(({ name, url }) => (
+        <p key={name} className="text-sm">
+          {name} overlay:{' '}
+          <CopyButton value={url} label={`Copy ${name.toLowerCase()} URL`}>
+            <code>{url}</code>
+          </CopyButton>
+        </p>
+      ))}
+      <Dashboard slug={slug} initial={snapshot} />
     </MembersShell>
   )
 }

@@ -1,4 +1,4 @@
-import { type Audience, loadSnapshot } from '@/rooms/snapshot'
+import { type Audience, type DashboardSnapshot, type Snapshot, loadSnapshot } from '@/rooms/snapshot'
 
 /**
  * Room broadcast: the in-process registry of open feeds (0015).
@@ -45,11 +45,28 @@ export function sseEvent(event: string, data: unknown): string {
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`
 }
 
+/**
+ * A feed's `snapshot` message. `serverTime` lets an overlay correct its
+ * clock for the countdown (0010; issue 07, Decisions).
+ */
+export type FeedMessage<S> = { snapshot: S; serverTime: number }
+
+/**
+ * A room's snapshot with the server's time: what a feed sends, and what an
+ * overlay page renders first. The snapshot is null for an unknown slug.
+ */
+export async function loadFeedMessage(
+  slug: string,
+  audience: Audience,
+): Promise<FeedMessage<Snapshot | DashboardSnapshot | null>> {
+  return { snapshot: await loadSnapshot(slug, audience), serverTime: Date.now() }
+}
+
 async function snapshotEvent(slug: string, audience: Audience): Promise<string> {
-  const snapshot = await loadSnapshot(slug, audience)
+  const message = await loadFeedMessage(slug, audience)
   // An unknown slug still gets a normal response, so EventSource keeps the
   // connection and picks the room up once it exists (0015, 0048).
-  return snapshot ? sseEvent('snapshot', snapshot) : sseEvent('not-found', { slug })
+  return message.snapshot ? sseEvent('snapshot', message) : sseEvent('not-found', { slug })
 }
 
 export function openRoomFeed({

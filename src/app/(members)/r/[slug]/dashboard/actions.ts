@@ -2,9 +2,14 @@
 
 import { actingMember } from '@/access/session'
 import type { ScoreboardDraft } from '@/dashboard/draft'
-import { saveScoreboard } from '@/rooms/commands'
+import type { BreakInput } from '@/live-state/break'
+import { saveBreak, saveScoreboard } from '@/rooms/commands'
 
-// A one-line adapter over the command (0038).
+// One-line adapters over the commands (0038).
 export async function saveScoreboardAction(slug: string, input: ScoreboardDraft) {
   return saveScoreboard(await actingMember(), slug, input)
+}
+
+export async function saveBreakAction(slug: string, input: BreakInput) {
+  return saveBreak(await actingMember(), slug, input)
 }

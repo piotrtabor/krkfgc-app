@@ -3,35 +3,52 @@
 import { useSyncExternalStore } from 'react'
 
 /**
- * One shared clock for "3 min ago" text (issue 05, Decisions). The interval
- * runs only while something subscribes. The server snapshot is `null`, so
- * server HTML never holds a time that the browser would render differently.
+ * Shared clocks: one per tick length, for "3 min ago" text (10 s, issue 05,
+ * Decisions) and the break overlay's countdown and tips (`CLOCK_TICK_MS`). A clock's
+ * interval runs only while something subscribes. The server snapshot is
+ * `null`, so server HTML never holds a time that the browser would render
+ * differently.
  */
-const TICK_MS = 10_000
-const listeners = new Set<() => void>()
-let now = Date.now()
-let timer: ReturnType<typeof setInterval> | undefined
-
-function subscribe(listener: () => void) {
-  listeners.add(listener)
-  now = Date.now()
-  timer ??= setInterval(() => {
-    now = Date.now()
-    listeners.forEach((notify) => notify())
-  }, TICK_MS)
-  return () => {
-    listeners.delete(listener)
-    if (listeners.size === 0) {
-      clearInterval(timer)
-      timer = undefined
-    }
-  }
+type Clock = {
+  now: number
+  listeners: Set<() => void>
+  timer?: ReturnType<typeof setInterval>
+  subscribe: (listener: () => void) => () => void
 }
 
-export function useNow(): number | null {
+const clocks = new Map<number, Clock>()
+
+function clockFor(tickMs: number): Clock {
+  const existing = clocks.get(tickMs)
+  if (existing) return existing
+  const clock: Clock = {
+    now: Date.now(),
+    listeners: new Set(),
+    subscribe(listener) {
+      clock.listeners.add(listener)
+      clock.now = Date.now()
+      clock.timer ??= setInterval(() => {
+        clock.now = Date.now()
+        clock.listeners.forEach((notify) => notify())
+      }, tickMs)
+      return () => {
+        clock.listeners.delete(listener)
+        if (clock.listeners.size === 0) {
+          clearInterval(clock.timer)
+          clock.timer = undefined
+        }
+      }
+    },
+  }
+  clocks.set(tickMs, clock)
+  return clock
+}
+
+export function useNow(tickMs = 10_000): number | null {
+  const clock = clockFor(tickMs)
   return useSyncExternalStore(
-    subscribe,
-    () => now,
+    clock.subscribe,
+    () => clock.now,
     () => null,
   )
 }

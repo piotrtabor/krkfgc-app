@@ -5,6 +5,7 @@ import type { Payload } from 'payload'
 import { z } from 'zod'
 
 import { ThemeColors } from '@/themes/colors'
+import { DEFAULT_OVERLAY_TEXTS, OverlayTexts, Tip } from '@/themes/texts'
 
 const SeedData = z.object({
   games: z.array(
@@ -19,7 +20,15 @@ const SeedData = z.object({
       }),
     }),
   ),
-  themes: z.array(z.object({ name: z.string(), colors: ThemeColors })),
+  themes: z.array(
+    z.object({
+      name: z.string(),
+      colors: ThemeColors,
+      overlayTexts: OverlayTexts.default(DEFAULT_OVERLAY_TEXTS),
+      // Optional like the texts: a theme without tips gets none (the overlay hides them).
+      tips: z.array(Tip).default([]),
+    }),
+  ),
 })
 export type SeedData = z.infer<typeof SeedData>
 
@@ -60,7 +69,10 @@ export async function seed(payload: Payload, data: SeedData) {
       where: { name: { equals: theme.name } },
     })
     if (found.totalDocs === 0) {
-      await payload.create({ collection: 'themes', data: theme })
+      await payload.create({
+        collection: 'themes',
+        data: { ...theme, tips: theme.tips.map((text) => ({ text })) },
+      })
       created.push(`theme ${theme.name}`)
     }
   }

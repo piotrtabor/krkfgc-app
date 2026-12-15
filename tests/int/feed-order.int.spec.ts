@@ -1,7 +1,7 @@
 import { beforeAll, expect, it, vi } from 'vitest'
 
 import { getPayloadClient } from '@/lib/payload'
-import { openRoomFeed } from '@/realtime/broadcast'
+import { type FeedMessage, openRoomFeed } from '@/realtime/broadcast'
 import { createRoom, saveScoreboard } from '@/rooms/commands'
 import type { Snapshot } from '@/rooms/snapshot'
 import { readSeedData, seed } from '@/seed/seed'
@@ -47,7 +47,9 @@ it('sends snapshots in read order, so a slow first read never overwrites a newer
 
   // Meanwhile a member saves 3.
   const room = (
-    await (await getPayloadClient()).find({
+    await (
+      await getPayloadClient()
+    ).find({
       collection: 'rooms',
       where: { slug: { equals: slug } },
       depth: 0,
@@ -74,7 +76,9 @@ it('sends snapshots in read order, so a slow first read never overwrites a newer
   await saved
   const first = await feed.next()
   const second = await feed.next()
-  expect([first, second].map((e) => (e.data as Snapshot).scoreboard.p1Score)).toEqual([0, 3])
+  expect(
+    [first, second].map((e) => (e.data as FeedMessage<Snapshot>).snapshot.scoreboard.p1Score),
+  ).toEqual([0, 3])
 
   controller.abort()
   await feed.close().catch(() => {})

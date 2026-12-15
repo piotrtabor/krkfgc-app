@@ -1,5 +1,6 @@
-import * as migration_20261214_180244_initial from './20261214_180244_initial';
-import * as migration_20261214_202112_scoreboard_tab from './20261214_202112_scoreboard_tab';
+import * as migration_20261214_180244_initial from './20261214_180244_initial'
+import * as migration_20261214_202112_scoreboard_tab from './20261214_202112_scoreboard_tab'
+import * as migration_20261214_221630_break_tab from './20261214_221630_break_tab'
 
 export const migrations = [
   {
@@ -10,6 +11,11 @@ export const migrations = [
   {
     up: migration_20261214_202112_scoreboard_tab.up,
     down: migration_20261214_202112_scoreboard_tab.down,
-    name: '20261214_202112_scoreboard_tab'
+    name: '20261214_202112_scoreboard_tab',
   },
-];
+  {
+    up: migration_20261214_221630_break_tab.up,
+    down: migration_20261214_221630_break_tab.down,
+    name: '20261214_221630_break_tab',
+  },
+]

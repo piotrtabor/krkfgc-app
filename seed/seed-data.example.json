@@ -20,8 +20,21 @@
         "boxFrameEdge": "#29aae1",
         "titleBoxTop": "#8a181b",
         "titleBoxBottom": "#b62025",
-        "text": "#ffffff"
-      }
+        "text": "#ffffff",
+        "breakGradientTop": "#c10007",
+        "breakGradientBottom": "#0084d1"
+      },
+      "overlayTexts": {
+        "defaultMessage": "Zaraz wracamy!",
+        "timerPrefix": "Stream rozpocznie się za",
+        "tipsHeading": "Czy wiesz, że...",
+        "footer": "krkfgc.pl"
+      },
+      "tips": [
+        "Placeholder tip one: the real tips live in seed-data.local.json.",
+        "Placeholder tip two.",
+        "Placeholder tip three."
+      ]
     },
     {
       "name": "krashout",
@@ -34,8 +47,21 @@
         "boxFrameEdge": "#b88dfc",
         "titleBoxTop": "#5a2fb0",
         "titleBoxBottom": "#8d50fb",
-        "text": "#ffffff"
-      }
+        "text": "#ffffff",
+        "breakGradientTop": "#9bf377",
+        "breakGradientBottom": "#8d50fb"
+      },
+      "overlayTexts": {
+        "defaultMessage": "Zaraz wracamy!",
+        "timerPrefix": "Stream rozpocznie się za",
+        "tipsHeading": "Czy wiesz, że...",
+        "footer": "krkfgc.pl"
+      },
+      "tips": [
+        "Placeholder tip one: the real tips live in seed-data.local.json.",
+        "Placeholder tip two.",
+        "Placeholder tip three."
+      ]
     }
   ]
 }

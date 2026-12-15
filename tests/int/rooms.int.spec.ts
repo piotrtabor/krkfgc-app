@@ -2,8 +2,8 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import type { Actor } from '@/access/actor'
 import { getPayloadClient } from '@/lib/payload'
-import { openFeedCount, openRoomFeed } from '@/realtime/broadcast'
-import { createRoom, saveScoreboard } from '@/rooms/commands'
+import { type FeedMessage, openFeedCount, openRoomFeed } from '@/realtime/broadcast'
+import { createRoom, saveBreak, saveScoreboard } from '@/rooms/commands'
 import type { DashboardSnapshot, Snapshot } from '@/rooms/snapshot'
 import { DEFAULT_TITLE_PRESETS } from '@/rooms/rules'
 import { readSeedData, seed } from '@/seed/seed'
@@ -22,6 +22,18 @@ const scoreboard = (change: Record<string, unknown> = {}) => ({
   p2Name: '',
   p1Score: 0,
   p2Score: 0,
+  ...change,
+})
+
+/** A valid break save; tests change what they need. */
+const breakTab = (change: Record<string, unknown> = {}) => ({
+  showMessage: true,
+  messageType: 'custom',
+  customAbove: '',
+  customText: 'Top 8',
+  // Midnight tomorrow in Warsaw is always in the future.
+  timer: { hh: 0, mm: 0, tomorrow: true },
+  showTips: true,
   ...change,
 })
 
@@ -73,7 +85,23 @@ describe('createRoom', () => {
     expect(room.liveScoreboard.title).toBe('')
   })
 
-  it("offers every game and the default title presets, until customization edits them (10)", async () => {
+  it("copies the theme's break gradient, overlay texts and tips", async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Break', slug })
+    const payload = await getPayloadClient()
+    const theme = (
+      await payload.find({ collection: 'themes', where: { name: { equals: 'bijatyki' } } })
+    ).docs[0]
+    const room = await storedRoom(slug)
+
+    expect(room.colors.breakGradientTop).toBe(theme.colors.breakGradientTop)
+    expect(room.overlayTexts).toEqual(theme.overlayTexts)
+    expect(room.overlayTexts.tipsHeading).toBe('Czy wiesz, że...')
+    expect(room.tips?.map((tip) => tip.text)).toEqual(theme.tips?.map((tip) => tip.text))
+    expect(room.tips?.length).toBeGreaterThan(0)
+  })
+
+  it('offers every game and the default title presets, until customization edits them (10)', async () => {
     const slug = uniqueSlug()
     await createRoom(actor, { name: 'Lists', slug })
     const room = await storedRoom(slug)
@@ -152,7 +180,7 @@ describe('saveScoreboard', () => {
     // values here shows the write happened before the broadcast.
     const update = await feed.next()
     expect(update.event).toBe('snapshot')
-    expect((update.data as Snapshot).scoreboard).toMatchObject(input)
+    expect((update.data as FeedMessage<Snapshot>).snapshot.scoreboard).toMatchObject(input)
 
     const payload = await getPayloadClient()
     const stored = (await payload.find({ collection: 'rooms', where: { slug: { equals: slug } } }))
@@ -172,7 +200,11 @@ describe('saveScoreboard', () => {
     const live = (await storedRoom(slug)).liveScoreboard
     // The tab that saved knows its own save by this time (issue 05, Decisions).
     expect(result.ok && result.savedAt).toBe(live.savedAt)
-    expect(live).toMatchObject({ game: gameId('sf6'), title: 'Grand Finals', savedBy: actor.userId })
+    expect(live).toMatchObject({
+      game: gameId('sf6'),
+      title: 'Grand Finals',
+      savedBy: actor.userId,
+    })
     expect(new Date(live.savedAt!).getTime()).toBeGreaterThanOrEqual(before - 1000)
   })
 
@@ -244,13 +276,112 @@ describe('saveScoreboard', () => {
   })
 
   it('returns not-found for an unknown room', async () => {
-    expect(
-      await saveScoreboard(actor, uniqueSlug('missing'), scoreboard()),
-    ).toEqual({ ok: false, error: 'not-found' })
+    expect(await saveScoreboard(actor, uniqueSlug('missing'), scoreboard())).toEqual({
+      ok: false,
+      error: 'not-found',
+    })
+  })
+})
+
+describe('saveBreak', () => {
+  it('persists the save with the timer as an instant, then sends the new snapshot (0010, 0028)', async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Break feed', slug })
+    const feed = openFeed(slug)
+    await feed.next()
+
+    const result = await saveBreak(actor, slug, breakTab({ messageType: 'timer', showTips: false }))
+    expect(result).toMatchObject({ ok: true, saved: { messageType: 'timer', showTips: false } })
+
+    const update = (await feed.next()).data as FeedMessage<Snapshot>
+    const target = update.snapshot.break.timerTarget!
+    expect(update.snapshot.break).toMatchObject({ messageType: 'timer', showTips: false })
+    // Midnight in Warsaw is 23:00 or 22:00 UTC, within the next 24 hours.
+    expect(new Date(target).getUTCMinutes()).toBe(0)
+    expect([22, 23]).toContain(new Date(target).getUTCHours())
+    expect(new Date(target).getTime() - Date.now()).toBeLessThanOrEqual(24 * 3_600_000)
+
+    const live = (await storedRoom(slug)).liveBreak
+    expect(new Date(live.timerTarget!).toISOString()).toBe(target)
+    expect(live).toMatchObject({ savedBy: actor.userId })
+    expect(result.ok && result.savedAt).toBe(live.savedAt)
+  })
+
+  it('rejects a timer time that has passed, saying what to do, and changes nothing', async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Late', slug })
+    // Midnight today in Warsaw is never in the future.
+    const past = breakTab({ messageType: 'timer', timer: { hh: 0, mm: 0, tomorrow: false } })
+    expect(await saveBreak(actor, slug, past)).toEqual({
+      ok: false,
+      error: 'invalid',
+      details: { timer: '0:00 has passed. Tick "tomorrow" for 0:00 tomorrow.' },
+    })
+    expect((await storedRoom(slug)).liveBreak.messageType).toBe('default')
+  })
+
+  it('returns field messages for invalid input', async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Bad break', slug })
+    expect(await saveBreak(actor, slug, breakTab({ customText: 'x'.repeat(65) }))).toMatchObject({
+      ok: false,
+      error: 'invalid',
+      details: { customText: 'A message is at most 64 characters' },
+    })
+  })
+
+  it('shares the save limit with the scoreboard tab (0016)', async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Busy break', slug })
+    const { actor: busy } = await createMember()
+    for (let i = 0; i < 60; i++) await saveScoreboard(busy, slug, { p1Score: -1 })
+    expect(await saveBreak(busy, slug, breakTab())).toMatchObject({
+      ok: false,
+      error: 'rate-limited',
+    })
+  })
+
+  it('refuses without an actor, and returns not-found for an unknown room', async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Guarded break', slug })
+    expect(await saveBreak(null, slug, breakTab())).toEqual({ ok: false, error: 'unauthenticated' })
+    expect((await storedRoom(slug)).liveBreak.customText).toBe('')
+    expect(await saveBreak(actor, uniqueSlug('missing'), breakTab())).toEqual({
+      ok: false,
+      error: 'not-found',
+    })
   })
 })
 
 describe('room feed', () => {
+  it("sends the server's time with every message, for the countdown (issue 07, Decisions)", async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Clock', slug })
+    const before = Date.now()
+    const { data } = await openFeed(slug).next()
+    const { serverTime } = data as FeedMessage<Snapshot>
+    expect(serverTime).toBeGreaterThanOrEqual(before)
+    expect(serverTime).toBeLessThanOrEqual(Date.now())
+  })
+
+  it('gives the dashboard the saved break and who saved it, but never the overlay', async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Break members', slug })
+    await saveBreak(actor, slug, breakTab({ customAbove: 'Next', customText: 'Finals' }))
+    const savedAt = (await storedRoom(slug)).liveBreak.savedAt!
+
+    const dashboard = (
+      (await openFeed(slug, 'dashboard').next()).data as FeedMessage<DashboardSnapshot>
+    ).snapshot.dashboard
+    expect(dashboard.break.saved).toMatchObject({ customAbove: 'Next', customText: 'Finals' })
+    expect(dashboard.break.lastSave).toEqual({ by: actor.displayName, at: savedAt })
+
+    const overlay = JSON.stringify((await openFeed(slug).next()).data)
+    expect(overlay).toContain('Finals')
+    expect(overlay).not.toContain(actor.displayName)
+    expect(overlay).not.toContain(savedAt)
+  })
+
   it('gives the overlay the title, but never a display name or a save time (F3)', async () => {
     const slug = uniqueSlug()
     await createRoom(actor, { name: 'Public', slug })
@@ -259,31 +390,40 @@ describe('room feed', () => {
 
     const { event, data } = await openFeed(slug).next()
     expect(event).toBe('snapshot')
-    expect((data as Snapshot).scoreboard).toMatchObject({ title: 'Grand Finals', p1Name: 'Daigo' })
+    expect((data as FeedMessage<Snapshot>).snapshot.scoreboard).toMatchObject({
+      title: 'Grand Finals',
+      p1Name: 'Daigo',
+    })
     const json = JSON.stringify(data)
     expect(json).not.toContain(actor.displayName)
     expect(json).not.toContain(savedAt)
     expect(json).not.toContain(savedAt.slice(0, 16))
-    expect(data).not.toHaveProperty('dashboard')
+    expect((data as FeedMessage<Snapshot>).snapshot).not.toHaveProperty('dashboard')
   })
 
-  it('gives the dashboard who saved when, and the room\'s games and title presets', async () => {
+  it("gives the dashboard who saved when, and the room's games and title presets", async () => {
     const slug = uniqueSlug()
     await createRoom(actor, { name: 'Members', slug })
     const before = await openFeed(slug, 'dashboard').next()
-    expect((before.data as DashboardSnapshot).dashboard.lastSave).toBeNull()
+    expect(
+      (before.data as FeedMessage<DashboardSnapshot>).snapshot.dashboard.scoreboard.lastSave,
+    ).toBeNull()
 
     const input = scoreboard({ game: gameId('sf6'), title: 'Top 8', p1Score: 2 })
     await saveScoreboard(actor, slug, input)
     const { data } = await openFeed(slug, 'dashboard').next()
-    const { dashboard } = data as DashboardSnapshot
-    expect(dashboard.scoreboard).toEqual(input)
-    expect(dashboard.lastSave).toEqual({
+    const { dashboard } = (data as FeedMessage<DashboardSnapshot>).snapshot
+    expect(dashboard.scoreboard.saved).toEqual(input)
+    expect(dashboard.scoreboard.lastSave).toEqual({
       by: actor.displayName,
       at: (await storedRoom(slug)).liveScoreboard.savedAt,
     })
     expect(dashboard.games.map((game) => game.shortCode)).toEqual(games.map((g) => g.shortCode))
-    expect(dashboard.games[0]).toEqual({ id: games[0].id, name: expect.any(String), shortCode: games[0].shortCode })
+    expect(dashboard.games[0]).toEqual({
+      id: games[0].id,
+      name: expect.any(String),
+      shortCode: games[0].shortCode,
+    })
     expect(dashboard.titlePresets).toEqual([...DEFAULT_TITLE_PRESETS])
   })
 
@@ -296,7 +436,9 @@ describe('room feed', () => {
     await payload.delete({ collection: 'users', id: user.id, overrideAccess: true })
 
     const { data } = await openFeed(slug, 'dashboard').next()
-    expect((data as DashboardSnapshot).dashboard.lastSave).toMatchObject({
+    expect(
+      (data as FeedMessage<DashboardSnapshot>).snapshot.dashboard.scoreboard.lastSave,
+    ).toMatchObject({
       by: 'a removed member',
     })
   })
@@ -309,7 +451,7 @@ describe('room feed', () => {
     await createRoom(actor, { name: 'Later', slug })
     const created = await feed.next()
     expect(created.event).toBe('snapshot')
-    expect((created.data as Snapshot).slug).toBe(slug)
+    expect((created.data as FeedMessage<Snapshot>).snapshot.slug).toBe(slug)
   })
 
   it('forgets a feed when it closes', async () => {

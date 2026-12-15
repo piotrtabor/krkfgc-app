@@ -141,7 +141,21 @@ export interface Room {
     titleBoxTop: string;
     titleBoxBottom: string;
     text: string;
+    breakGradientTop: string;
+    breakGradientBottom: string;
   };
+  overlayTexts: {
+    defaultMessage: string;
+    timerPrefix: string;
+    tipsHeading: string;
+    footer: string;
+  };
+  tips?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
   roomSettings?: {
     games?: (number | Game)[] | null;
     titlePresets?:
@@ -158,6 +172,16 @@ export interface Room {
     p1Score: number;
     p2Score: number;
     title?: string | null;
+    savedBy?: (number | null) | User;
+    savedAt?: string | null;
+  };
+  liveBreak: {
+    showMessage: boolean;
+    messageType: 'default' | 'custom' | 'timer';
+    customAbove?: string | null;
+    customText?: string | null;
+    timerTarget?: string | null;
+    showTips: boolean;
     savedBy?: (number | null) | User;
     savedAt?: string | null;
   };
@@ -232,7 +256,21 @@ export interface Theme {
     titleBoxTop: string;
     titleBoxBottom: string;
     text: string;
+    breakGradientTop: string;
+    breakGradientBottom: string;
   };
+  overlayTexts: {
+    defaultMessage: string;
+    timerPrefix: string;
+    tipsHeading: string;
+    footer: string;
+  };
+  tips?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -339,6 +377,22 @@ export interface RoomsSelect<T extends boolean = true> {
         titleBoxTop?: T;
         titleBoxBottom?: T;
         text?: T;
+        breakGradientTop?: T;
+        breakGradientBottom?: T;
+      };
+  overlayTexts?:
+    | T
+    | {
+        defaultMessage?: T;
+        timerPrefix?: T;
+        tipsHeading?: T;
+        footer?: T;
+      };
+  tips?:
+    | T
+    | {
+        text?: T;
+        id?: T;
       };
   roomSettings?:
     | T
@@ -360,6 +414,18 @@ export interface RoomsSelect<T extends boolean = true> {
         p1Score?: T;
         p2Score?: T;
         title?: T;
+        savedBy?: T;
+        savedAt?: T;
+      };
+  liveBreak?:
+    | T
+    | {
+        showMessage?: T;
+        messageType?: T;
+        customAbove?: T;
+        customText?: T;
+        timerTarget?: T;
+        showTips?: T;
         savedBy?: T;
         savedAt?: T;
       };
@@ -402,6 +468,22 @@ export interface ThemesSelect<T extends boolean = true> {
         titleBoxTop?: T;
         titleBoxBottom?: T;
         text?: T;
+        breakGradientTop?: T;
+        breakGradientBottom?: T;
+      };
+  overlayTexts?:
+    | T
+    | {
+        defaultMessage?: T;
+        timerPrefix?: T;
+        tipsHeading?: T;
+        footer?: T;
+      };
+  tips?:
+    | T
+    | {
+        text?: T;
+        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;
