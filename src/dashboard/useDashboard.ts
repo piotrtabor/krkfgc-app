@@ -183,7 +183,8 @@ export function useDashboard(
     signIn: {
       open: signInOpen,
       setOpen: setSignInOpen,
-      // The feed has been getting 401s; it needn't wait for its next retry.
+      // A signed-out feed has stopped, and a live one may still carry the old
+      // session: either way, connect again now with the new one.
       onSignedIn: () => {
         setSignInOpen(false)
         reconnectNow()
