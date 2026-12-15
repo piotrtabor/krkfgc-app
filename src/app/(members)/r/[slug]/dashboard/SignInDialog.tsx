@@ -17,8 +17,9 @@ import { signInAgainAction, type SignInAgainState } from '../../../login/actions
 import { signInMessages } from '../../../login/messages'
 
 /**
- * Opens when a save finds the session expired (0030). Signing in keeps the
- * page and its drafts; the member then saves again (issue 08, Decisions).
+ * Opens when a save or the feed finds the session expired (0030). Signing in
+ * keeps the page and its drafts; the member then saves again (issue 08,
+ * Decisions).
  */
 export function SignInDialog({
   open,
