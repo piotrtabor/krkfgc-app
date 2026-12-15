@@ -74,18 +74,25 @@ async function snapshotEvent(slug: string, audience: Audience): Promise<string> 
   return message.snapshot ? sseEvent('snapshot', message) : sseEvent('not-found', { slug })
 }
 
+/** How often a feed sends `ping`; the client watchdog waits 2.5× this (0015). */
+export const HEARTBEAT_MS = 15_000
+
 export function openRoomFeed({
   slug,
   audience,
   signal,
+  heartbeatMs = HEARTBEAT_MS,
 }: {
   slug: string
   audience: Audience
   signal?: AbortSignal
+  heartbeatMs?: number
 }): Response {
   let subscriber: Subscriber | undefined
+  let heartbeat: ReturnType<typeof setInterval> | undefined
 
   const remove = () => {
+    clearInterval(heartbeat)
     if (!subscriber) return
     const set = registry.get(slug)
     set?.delete(subscriber)
@@ -121,6 +128,13 @@ export function openRoomFeed({
         const event = await snapshotEvent(slug, audience)
         subscriber?.send(event)
       })
+      // After the first message, so a feed always starts with the room. A
+      // named event, not an SSE comment: EventSource never passes comments
+      // to JavaScript, so the watchdog couldn't see them (0015). A feed that
+      // closed meanwhile gets no heartbeat.
+      if (subscriber) {
+        heartbeat = setInterval(() => subscriber?.send(sseEvent('ping', {})), heartbeatMs)
+      }
     },
     cancel: remove,
   })
