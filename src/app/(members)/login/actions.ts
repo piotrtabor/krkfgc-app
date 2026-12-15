@@ -23,6 +23,26 @@ export async function loginAction(_previous: LoginState, form: FormData): Promis
   redirect(safeNext(form.get('next')))
 }
 
+export type SignInAgainState =
+  { ok: true } | { ok: false; error: SignInError; email: string } | null
+
+// The dashboard's sign-in dialog, when a save finds the session expired
+// (0030). Like loginAction, but it stays on the page, so the draft stays.
+export async function signInAgainAction(
+  _previous: SignInAgainState,
+  form: FormData,
+): Promise<SignInAgainState> {
+  const result = await signIn(
+    { email: form.get('email'), password: form.get('password') },
+    await headers(),
+  )
+  if (!result.ok) {
+    return { ok: false, error: result.error, email: String(form.get('email') ?? '') }
+  }
+  ;(await cookies()).set(result.cookie)
+  return { ok: true }
+}
+
 // A POST from a form, never a link: Next.js prefetches links, and another
 // site could trigger a sign-out link too.
 export async function signOutAction(): Promise<void> {

@@ -2,19 +2,12 @@
 
 import { useActionState } from 'react'
 
-import type { SignInError } from '@/access/signIn'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
 import { loginAction, type LoginState } from './actions'
-
-const messages: Record<SignInError, string> = {
-  invalid: 'Wrong email or password.',
-  locked:
-    'This account is locked for 10 minutes after too many failed logins. Wait, or ask an admin to unlock it.',
-  'rate-limited': 'Too many failed logins from this network. Try again in 15 minutes.',
-}
+import { signInMessages } from './messages'
 
 export function LoginForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(loginAction, null)
@@ -45,7 +38,7 @@ export function LoginForm({ next }: { next: string }) {
       </div>
       {state && (
         <p className="text-sm text-destructive" role="alert">
-          {messages[state.error]}
+          {signInMessages[state.error]}
         </p>
       )}
       <Button type="submit" disabled={pending}>

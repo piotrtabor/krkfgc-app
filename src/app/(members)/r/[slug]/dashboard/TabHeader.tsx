@@ -34,11 +34,7 @@ export function TabHeader({ tab, status }: { tab: TabDraft<unknown>; status: Fee
           : 'Not saved yet'}
       </p>
       {tab.isDraft && <Badge variant="destructive">DRAFT!</Badge>}
-      {feedNotices[status] && (
-        <p role="status" className="text-destructive">
-          {feedNotices[status]}
-        </p>
-      )}
+      {feedNotices[status] && <p className="text-destructive">{feedNotices[status]}</p>}
     </div>
   )
 }

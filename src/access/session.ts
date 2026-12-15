@@ -6,12 +6,25 @@ import { refreshedToken, currentMember } from './member'
 import { loginPath } from './next'
 
 /**
+ * The request's headers, with the cookies as they are now. A server action
+ * that sets a cookie re-renders the page in the same request: `cookies()`
+ * then holds the new session, but `headers()` still holds the request's.
+ * Without this, signing in from the dashboard's dialog re-rendered the page
+ * as signed out, which went through /login and back and lost the drafts.
+ */
+async function headersWithCurrentCookies(): Promise<Headers> {
+  const result = new Headers(await headers())
+  result.set('cookie', (await cookies()).toString())
+  return result
+}
+
+/**
  * The member viewing a members' page; a signed-out visitor goes to /login
  * and comes back to `path` afterwards (0046). It only checks the session
  * (0055).
  */
 export async function memberOrLogin(path: string): Promise<Actor> {
-  const member = await currentMember(await headers())
+  const member = await currentMember(await headersWithCurrentCookies())
   if (!member) redirect(loginPath(path))
   return member
 }
