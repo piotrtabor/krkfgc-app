@@ -16,7 +16,7 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 
 PR #13 (issue 08) is merged. Issue 09 (library in /admin) is on branch `issue-09-library-in-admin`: `/slice` steps 1 and 2 are done. The survey and 8 numbered design choices are in issue 09's `## Survey (2026-12-16)`.
 
-**Next:** `git switch issue-09-library-in-admin`, open `docs/issues/09-library-in-admin.md`, and start `/slice 09` at step 3 with choice 1 (where uploaded files live).
+**Next:** `git switch issue-09-library-in-admin`, open `docs/issues/09-library-in-admin.md`, and start `/slice 09` at step 3 with choice 1 (where uploaded files live). Log every local `pnpm test:e2e` run in `docs/e2e-log.md` (experiment started 2026-12-16).
 
 ## Earlier (2026-12-15, late): issue 08 built, PR #13 open
 
