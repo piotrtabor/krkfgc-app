@@ -4,6 +4,8 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 
 import { Games } from './collections/Games'
+import { BoxImages, GameScreenshots, Logos, MarqueeImages } from './collections/library'
+import { MAX_UPLOAD_BYTES } from './collections/library/uploadCollection'
 import { Rooms } from './collections/Rooms'
 import { Themes } from './collections/Themes'
 import { Users } from './collections/Users'
@@ -29,7 +31,8 @@ export default buildConfig({
     },
   },
   serverURL: serverUrl(),
-  collections: [Rooms, Games, Themes, Users],
+  collections: [Rooms, Games, Themes, Logos, MarqueeImages, BoxImages, GameScreenshots, Users],
+  upload: { limits: { fileSize: MAX_UPLOAD_BYTES } },
   // Unused: server code reads through the Local API, and /admin uses REST (0052).
   graphQL: { disable: true },
   secret: process.env.PAYLOAD_SECRET || '',

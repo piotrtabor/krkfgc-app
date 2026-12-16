@@ -136,3 +136,30 @@ export function readEvents(response: Response) {
 
   return { next, close: () => reader.cancel() }
 }
+
+/**
+ * A file upload to Payload's REST API, as the `/admin` form sends it:
+ * multipart, with the other fields as JSON in `_payload`.
+ */
+export async function restUpload(
+  path: string,
+  {
+    token,
+    file,
+    data = {},
+  }: { token?: string; file: { name: string; type: string; bytes: Uint8Array }; data?: object },
+) {
+  const form = new FormData()
+  form.set('file', new Blob([file.bytes], { type: file.type }), file.name)
+  form.set('_payload', JSON.stringify(data))
+  const headers = new Headers({ 'x-forwarded-for': uniqueIp() })
+  if (token) headers.set('authorization', `JWT ${token}`)
+  const request = new Request(`http://localhost:3000/api${path}`, {
+    method: 'POST',
+    headers,
+    body: form,
+  })
+  const slug = path.split('?')[0].split('/').filter(Boolean)
+  const response = await handlers.POST(request, { params: Promise.resolve({ slug }) })
+  return { status: response.status, headers: response.headers, body: await response.json() }
+}

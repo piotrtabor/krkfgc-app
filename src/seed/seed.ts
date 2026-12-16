@@ -5,6 +5,8 @@ import type { Payload } from 'payload'
 import { z } from 'zod'
 
 import { ThemeColors } from '@/themes/colors'
+
+import { grayPng } from './grayPng'
 import { DEFAULT_OVERLAY_TEXTS, OverlayTexts, Tip } from '@/themes/texts'
 
 const SeedData = z.object({
@@ -32,11 +34,13 @@ const SeedData = z.object({
 })
 export type SeedData = z.infer<typeof SeedData>
 
+const SEED_DIR = path.resolve(process.cwd(), 'seed')
+
 /**
  * Reads `seed/seed-data.local.json` (gitignored, real content) if it exists,
  * otherwise `seed/seed-data.example.json` (placeholders) (0027).
  */
-export function readSeedData(seedDir = path.resolve(process.cwd(), 'seed')): {
+export function readSeedData(seedDir = SEED_DIR): {
   file: string
   data: SeedData
 } {
@@ -49,7 +53,11 @@ export function readSeedData(seedDir = path.resolve(process.cwd(), 'seed')): {
  * Creates the games and themes that don't exist yet. Existing ones are left
  * alone, so running the seed again never overwrites edits made in /admin.
  */
-export async function seed(payload: Payload, data: SeedData) {
+export async function seed(
+  payload: Payload,
+  data: SeedData,
+  assetsDir = path.join(SEED_DIR, 'assets'),
+) {
   const created: string[] = []
 
   for (const game of data.games) {
@@ -58,7 +66,12 @@ export async function seed(payload: Payload, data: SeedData) {
       where: { shortCode: { equals: game.shortCode } },
     })
     if (found.totalDocs === 0) {
-      await payload.create({ collection: 'games', data: game })
+      const screenshot = await payload.create({
+        collection: 'game-screenshots',
+        data: { name: game.name },
+        file: screenshotFile(assetsDir, game.shortCode),
+      })
+      await payload.create({ collection: 'games', data: { ...game, screenshot: screenshot.id } })
       created.push(`game ${game.shortCode}`)
     }
   }
@@ -78,6 +91,17 @@ export async function seed(payload: Payload, data: SeedData) {
   }
 
   return created
+}
+
+/**
+ * `assets/screenshots/<shortCode>.png` from the gitignored seed assets
+ * (0027), or a gray 1920×1080 stand-in when it isn't there.
+ */
+function screenshotFile(assetsDir: string, shortCode: string) {
+  const name = `${shortCode}.png`
+  const file = path.join(assetsDir, 'screenshots', name)
+  const data = fs.existsSync(file) ? fs.readFileSync(file) : Buffer.from(grayPng(1920, 1080))
+  return { name, data, mimetype: 'image/png', size: data.length }
 }
 
 type MemberSeed = { email: string; password: string; displayName: string }

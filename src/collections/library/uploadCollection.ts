@@ -1,0 +1,37 @@
+import path from 'node:path'
+import type { CollectionConfig } from 'payload'
+
+/** Uploads are at most 10 MB (L5, 0016). Payload refuses a larger one with a 413. */
+export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+
+/**
+ * Where uploaded files live: `media/` in the working folder, which is a
+ * Docker volume in production (issue 09, Decisions). Tests point
+ * `MEDIA_DIR` elsewhere, so they never mix with development uploads.
+ */
+const mediaDir = () => process.env.MEDIA_DIR ?? path.resolve(process.cwd(), 'media')
+
+/**
+ * A library collection of images (0007). Any member manages them in /admin
+ * (0024); anyone can read them, because the public overlays show them.
+ * Payload reads each image's size from its header bytes, without sharp
+ * (0052), and SVG is allowed (0021).
+ */
+export function libraryUpload(slug: string, label: string): CollectionConfig {
+  return {
+    slug,
+    labels: { singular: label, plural: `${label}s` },
+    admin: { useAsTitle: 'name' },
+    access: {
+      read: () => true,
+      create: ({ req }) => Boolean(req.user),
+      update: ({ req }) => Boolean(req.user),
+      delete: ({ req }) => Boolean(req.user),
+    },
+    upload: {
+      staticDir: path.join(mediaDir(), slug),
+      mimeTypes: ['image/*'],
+    },
+    fields: [{ name: 'name', type: 'text', required: true }],
+  }
+}

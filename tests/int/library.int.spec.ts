@@ -1,0 +1,113 @@
+import { randomUUID } from 'node:crypto'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { beforeAll, describe, expect, it } from 'vitest'
+
+import { getPayloadClient } from '@/lib/payload'
+import { seed } from '@/seed/seed'
+
+import { createMember, restUpload } from './helpers'
+import { bigPng, png, svg } from './images'
+
+const LIBRARY_UPLOADS = ['logos', 'marquee-images', 'box-images', 'game-screenshots'] as const
+
+const name = () => `Item ${randomUUID().slice(0, 8)}`
+
+let token: string
+beforeAll(async () => {
+  await getPayloadClient()
+  ;({ token } = await createMember())
+})
+
+describe.each(LIBRARY_UPLOADS)('%s (L2, L5)', (collection) => {
+  it('a member uploads a PNG, and it records the size without sharp (0052)', async () => {
+    const response = await restUpload(`/${collection}`, {
+      token,
+      file: { name: 'a.png', type: 'image/png', bytes: png(64, 32) },
+      data: { name: name() },
+    })
+
+    expect(response.status).toBe(201)
+    expect(response.body.doc).toMatchObject({ width: 64, height: 32, mimeType: 'image/png' })
+  })
+
+  it('a signed-out request is refused', async () => {
+    const response = await restUpload(`/${collection}`, {
+      file: { name: 'a.png', type: 'image/png', bytes: png(8, 8) },
+      data: { name: name() },
+    })
+
+    expect(response.status).toBe(403)
+  })
+
+  it('an 11 MB upload is refused', async () => {
+    const response = await restUpload(`/${collection}`, {
+      token,
+      file: { name: 'big.png', type: 'image/png', bytes: bigPng(11 * 1024 * 1024) },
+      data: { name: name() },
+    })
+
+    expect(response.status).toBe(413)
+  })
+})
+
+it('an SVG is allowed, and its size comes from its attributes (L5)', async () => {
+  const response = await restUpload('/logos', {
+    token,
+    file: { name: 'logo.svg', type: 'image/svg+xml', bytes: svg(120, 136) },
+    data: { name: name() },
+  })
+
+  expect(response.status).toBe(201)
+  expect(response.body.doc).toMatchObject({ width: 120, height: 136, mimeType: 'image/svg+xml' })
+})
+
+it('a game needs a screenshot (L1)', async () => {
+  const payload = await getPayloadClient()
+  await expect(
+    payload.create({
+      collection: 'games',
+      data: {
+        name: 'No Screenshot',
+        shortCode: `ns-${randomUUID().slice(0, 6)}`,
+        hudLayout: { playersTop: 0, playersGap: 400, titleTop: 0, logoTop: 922 },
+      },
+    } as never),
+  ).rejects.toThrow(/screenshot/i)
+})
+
+describe('the seed (issue 09, Decisions)', () => {
+  const game = (shortCode: string) => ({
+    name: `Game ${shortCode}`,
+    shortCode,
+    hudLayout: { playersTop: 0, playersGap: 400, titleTop: 0, logoTop: 922 },
+  })
+
+  it("uploads a game's screenshot from the assets folder", async () => {
+    const payload = await getPayloadClient()
+    const shortCode = `sa-${randomUUID().slice(0, 6)}`
+    const assets = fs.mkdtempSync(path.join(os.tmpdir(), 'seed-assets-'))
+    fs.mkdirSync(path.join(assets, 'screenshots'))
+    fs.writeFileSync(path.join(assets, 'screenshots', `${shortCode}.png`), png(320, 180))
+
+    await seed(payload, { games: [game(shortCode)], themes: [] }, assets)
+
+    const [created] = (
+      await payload.find({ collection: 'games', where: { shortCode: { equals: shortCode } } })
+    ).docs
+    expect(created.screenshot).toMatchObject({ width: 320, height: 180 })
+  })
+
+  it('uses a gray 1920×1080 stand-in when the assets folder has none', async () => {
+    const payload = await getPayloadClient()
+    const shortCode = `sb-${randomUUID().slice(0, 6)}`
+
+    await seed(payload, { games: [game(shortCode)], themes: [] }, os.tmpdir())
+
+    const [created] = (
+      await payload.find({ collection: 'games', where: { shortCode: { equals: shortCode } } })
+    ).docs
+    expect(created.screenshot).toMatchObject({ width: 1920, height: 1080 })
+  })
+})

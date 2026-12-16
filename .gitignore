@@ -10,6 +10,8 @@ next-env.d.ts
 
 # private seed data: the real tips stay out of this public repo (ADR 0027)
 seed/seed-data.local.json
+# and the library's real images, which pnpm seed uploads (issue 09)
+seed/assets/
 
 # local agent settings (ADR 0027)
 .claude/settings.local.json
