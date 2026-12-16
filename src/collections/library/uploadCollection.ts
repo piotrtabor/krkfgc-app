@@ -12,6 +12,18 @@ export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 const mediaDir = () => process.env.MEDIA_DIR ?? path.resolve(process.cwd(), 'media')
 
 /**
+ * Every uploaded file is served sandboxed, so a script hidden in an SVG
+ * can't run on our domain, where member sessions live (L6, 0021). It
+ * replaces the narrower policy Payload sends for SVGs only. Images in `<img>`
+ * or a CSS background, as the overlays use them, are unaffected.
+ */
+function sandboxed(headers: Headers) {
+  headers.set('Content-Security-Policy', 'sandbox')
+  headers.set('X-Content-Type-Options', 'nosniff')
+  return headers
+}
+
+/**
  * A library collection of images (0007). Any member manages them in /admin
  * (0024); anyone can read them, because the public overlays show them.
  * Payload reads each image's size from its header bytes, without sharp
@@ -31,6 +43,7 @@ export function libraryUpload(slug: string, label: string): CollectionConfig {
     upload: {
       staticDir: path.join(mediaDir(), slug),
       mimeTypes: ['image/*'],
+      modifyResponseHeaders: ({ headers }) => sandboxed(headers),
     },
     fields: [{ name: 'name', type: 'text', required: true }],
   }

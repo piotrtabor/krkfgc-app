@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { getPayloadClient } from '@/lib/payload'
 import { seed } from '@/seed/seed'
 
-import { createMember, restUpload } from './helpers'
+import { createMember, restRaw, restUpload } from './helpers'
 import { bigPng, png, svg } from './images'
 
 const LIBRARY_UPLOADS = ['logos', 'marquee-images', 'box-images', 'game-screenshots'] as const
@@ -109,5 +109,26 @@ describe('the seed (issue 09, Decisions)', () => {
       await payload.find({ collection: 'games', where: { shortCode: { equals: shortCode } } })
     ).docs
     expect(created.screenshot).toMatchObject({ width: 1920, height: 1080 })
+  })
+})
+
+describe('uploaded files are served sandboxed (L6, 0021)', () => {
+  it.each([
+    ['an SVG', 'logo.svg', 'image/svg+xml', svg(120, 136)],
+    ['a PNG', 'logo.png', 'image/png', png(8, 8)],
+  ])('%s has both headers', async (_, fileName, type, bytes) => {
+    for (const collection of LIBRARY_UPLOADS) {
+      const uploaded = await restUpload(`/${collection}`, {
+        token,
+        file: { name: fileName, type, bytes },
+        data: { name: name() },
+      })
+
+      const response = await restRaw(`/${collection}/file/${uploaded.body.doc.filename}`)
+
+      expect(response.status).toBe(200)
+      expect(response.headers.get('content-security-policy')).toBe('sandbox')
+      expect(response.headers.get('x-content-type-options')).toBe('nosniff')
+    }
   })
 })

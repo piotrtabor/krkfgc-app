@@ -163,3 +163,12 @@ export async function restUpload(
   const response = await handlers.POST(request, { params: Promise.resolve({ slug }) })
   return { status: response.status, headers: response.headers, body: await response.json() }
 }
+
+/** A `GET` to Payload's REST API that returns the raw response, for files. */
+export async function restRaw(path: string) {
+  const request = new Request(`http://localhost:3000/api${path}`, {
+    headers: new Headers({ 'x-forwarded-for': uniqueIp() }),
+  })
+  const slug = path.split('?')[0].split('/').filter(Boolean)
+  return handlers.GET(request, { params: Promise.resolve({ slug }) })
+}
