@@ -12,11 +12,24 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 6. Codebase design      | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040)                            | `docs/module-map.md`                           |
 | 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03, 05, 07, 08 and 16 done; 09 in progress (order below)   | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
 
-## Where we stopped (2026-12-16): issue 09 choices decided, build next
+## Where we stopped (2026-12-16, evening): issue 09 parts 1–3 built
 
-PR #13 (issue 08) is merged. Issue 09 (library in /admin) is on branch `issue-09-library-in-admin`: `/slice` steps 1–3 are done: all 8 design choices are decided and recorded in issue 09's `## Decisions` (Docker volume `media`, no sharp, a required screenshot in `game-screenshots`, a scoreboard logo with "No logo", `?v=` from `updatedAt`, headers from `modifyResponseHeaders`, an explicit usages map, a gitignored `seed/assets/`).
+Issue 09 is on branch `issue-09-library-in-admin` (pushed). All 8 design choices are in issue 09's `## Decisions`, plus two made while building. The user confirmed the test seams for all seven parts. Built and committed, test first:
 
-**Next:** `git switch issue-09-library-in-admin`, open `docs/issues/09-library-in-admin.md`, and continue `/slice 09` at step 4 (build, test first), in the order in issue 09's `## Build order`. Log every local `pnpm test:e2e` run in `docs/e2e-log.md` (experiment started 2026-12-16).
+1. Four upload collections (logos, marquee-images, box-images, game-screenshots), 10 MB limit, sizes without sharp, files in `media/` (a Docker volume in production), a screenshot required on every game, the seed uploads screenshots (`seed/assets/` or a gray stand-in). Migration `library_uploads`.
+2. Uploaded files served with `Content-Security-Policy: sandbox` and `nosniff`.
+3. `assetUrl(doc)` (`?v=` from `updatedAt`).
+
+**Open question, waiting for the user's answer:** deleting a game screenshot that a game uses. Today the database quietly clears the game's screenshot (`ON DELETE SET NULL`). Recommendation A: block it like any other use, with `findUsages` returning one list of users of any kind (`[{ collection: 'games', id, name }]`) instead of the module map's `{ rooms, themes }`, and update `docs/module-map.md`. Option B: keep `{ rooms, themes }` and leave screenshots unguarded.
+
+**Next:** get that answer, then continue `/slice 09` step 4 with part 4 (`findUsages` and the delete guard). Agreed seams for the remaining parts:
+
+- 4: `DELETE /api/games/:id` through REST (refused, names the room); `findUsages` called directly; a test that walks the Payload config for relationships missing from the usages map.
+- 5: an overlay feed in an int test, then a logo edited through REST: a new snapshot with a new `?v=` URL; an unused logo sends nothing.
+- 6: room commands (defaults, save, refuse a logo not offered), `toSnapshot` unit tests, a `ScoreboardOverlay` render test, and the logo added to two existing e2e tests (save shows on overlay; dropdowns follow a remote save).
+- 7: `seed` uploads logos from `seed/assets/logos/`, or a gray stand-in.
+
+Log every local `pnpm test:e2e` run in `docs/e2e-log.md` (experiment started 2026-12-16). Docker Desktop has to be running for the tests (`pnpm db:up`).
 
 ## Earlier (2026-12-15, late): issue 08 built, PR #13 open
 
