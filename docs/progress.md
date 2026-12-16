@@ -12,11 +12,11 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 6. Codebase design      | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040)                            | `docs/module-map.md`                           |
 | 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03, 05, 07, 08 and 16 done; 09 in progress (order below)   | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
 
-## Where we stopped (2026-12-16): issue 09 surveyed, choices next
+## Where we stopped (2026-12-16): issue 09 choices decided, build next
 
-PR #13 (issue 08) is merged. Issue 09 (library in /admin) is on branch `issue-09-library-in-admin`: `/slice` steps 1 and 2 are done. The survey and 8 numbered design choices are in issue 09's `## Survey (2026-12-16)`.
+PR #13 (issue 08) is merged. Issue 09 (library in /admin) is on branch `issue-09-library-in-admin`: `/slice` steps 1–3 are done: all 8 design choices are decided and recorded in issue 09's `## Decisions` (Docker volume `media`, no sharp, a required screenshot in `game-screenshots`, a scoreboard logo with "No logo", `?v=` from `updatedAt`, headers from `modifyResponseHeaders`, an explicit usages map, a gitignored `seed/assets/`).
 
-**Next:** `git switch issue-09-library-in-admin`, open `docs/issues/09-library-in-admin.md`, and start `/slice 09` at step 3 with choice 1 (where uploaded files live). Log every local `pnpm test:e2e` run in `docs/e2e-log.md` (experiment started 2026-12-16).
+**Next:** `git switch issue-09-library-in-admin`, open `docs/issues/09-library-in-admin.md`, and continue `/slice 09` at step 4 (build, test first), in the order in issue 09's `## Build order`. Log every local `pnpm test:e2e` run in `docs/e2e-log.md` (experiment started 2026-12-16).
 
 ## Earlier (2026-12-15, late): issue 08 built, PR #13 open
 
