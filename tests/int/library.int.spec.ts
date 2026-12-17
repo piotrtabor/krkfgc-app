@@ -8,7 +8,7 @@ import { getPayloadClient } from '@/lib/payload'
 import { seed } from '@/seed/seed'
 
 import { createMember, restRaw, restUpload } from './helpers'
-import { bigPng, png, svg } from './images'
+import { bigPng, png, svg, unsizedSvg, viewBoxSvg } from './images'
 
 const LIBRARY_UPLOADS = ['logos', 'marquee-images', 'box-images', 'game-screenshots'] as const
 
@@ -61,6 +61,33 @@ it('an SVG is allowed, and its size comes from its attributes (L5)', async () =>
 
   expect(response.status).toBe(201)
   expect(response.body.doc).toMatchObject({ width: 120, height: 136, mimeType: 'image/svg+xml' })
+})
+
+describe('an image needs a size (issue 09, Decisions)', () => {
+  it.each(LIBRARY_UPLOADS)(
+    '%s: an SVG with no width, height or viewBox is refused, saying why',
+    async (collection) => {
+      const response = await restUpload(`/${collection}`, {
+        token,
+        file: { name: 'unsized.svg', type: 'image/svg+xml', bytes: unsizedSvg() },
+        data: { name: name() },
+      })
+
+      expect(response.status).toBe(400)
+      expect(JSON.stringify(response.body.errors)).toMatch(/width and height, or a viewBox/)
+    },
+  )
+
+  it('an SVG sized by its viewBox is accepted', async () => {
+    const response = await restUpload('/marquee-images', {
+      token,
+      file: { name: 'm.svg', type: 'image/svg+xml', bytes: viewBoxSvg(700, 540) },
+      data: { name: name() },
+    })
+
+    expect(response.status).toBe(201)
+    expect(response.body.doc).toMatchObject({ width: 700, height: 540 })
+  })
 })
 
 it('a game needs a screenshot (L1)', async () => {

@@ -8,7 +8,19 @@ export const svg = (width: number, height: number) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="${width}" height="${height}" fill="#808080"/></svg>`,
   )
 
-/** A PNG padded past `bytes` with a trailing chunk, still recognized as a PNG. */
+/** An SVG with no size: no `width`, `height` or `viewBox`. */
+export const unsizedSvg = () =>
+  new TextEncoder().encode(
+    '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10" fill="#808080"/></svg>',
+  )
+
+/** An SVG sized only by its `viewBox`. */
+export const viewBoxSvg = (width: number, height: number) =>
+  new TextEncoder().encode(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="#808080"/></svg>`,
+  )
+
+/** A PNG padded with zero bytes to `bytes`, still recognized as a PNG by its header. */
 export function bigPng(bytes: number): Uint8Array {
   const small = png(10, 10)
   const big = new Uint8Array(bytes)

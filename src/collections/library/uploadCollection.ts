@@ -1,5 +1,5 @@
 import path from 'node:path'
-import type { CollectionConfig } from 'payload'
+import { APIError, type CollectionBeforeOperationHook, type CollectionConfig } from 'payload'
 
 import { notifyUsersOnChange, refuseDeleteInUse } from './hooks'
 import type { LibraryCollection } from './usages'
@@ -27,6 +27,26 @@ function sandboxed(headers: Headers) {
 }
 
 /**
+ * Refuses an SVG with no size before Payload's own probe does, which would
+ * only say "There was a problem while uploading the file" (issue 09,
+ * Decisions). Without a size the overlays can't lay the image out.
+ */
+const refuseUnsizedSvg: CollectionBeforeOperationHook = ({ req }) => {
+  const file = req.file
+  if (!file || file.mimetype !== 'image/svg+xml') return
+  const root = /<svg\b[^>]*>/i.exec(file.data.toString('utf8'))?.[0] ?? ''
+  const sized = /\swidth=/i.test(root) && /\sheight=/i.test(root)
+  if (!sized && !/\sviewBox=/i.test(root)) {
+    throw new APIError(
+      'This SVG has no size. Give its <svg> element a width and height, or a viewBox.',
+      400,
+      null,
+      true,
+    )
+  }
+}
+
+/**
  * A library collection of images (0007). Any member manages them in /admin
  * (0024); anyone can read them, because the public overlays show them.
  * Payload reads each image's size from its header bytes, without sharp
@@ -47,6 +67,7 @@ export function libraryUpload(
       delete: ({ req }) => Boolean(req.user),
     },
     hooks: {
+      beforeOperation: [refuseUnsizedSvg],
       beforeDelete: [refuseDeleteInUse(slug)],
       afterChange: [notifyUsersOnChange(slug)],
     },
