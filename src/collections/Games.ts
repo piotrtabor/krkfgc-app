@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { refuseDeleteInUse } from './library/usages'
+import { notifyUsersOnChange, refuseDeleteInUse } from './library/hooks'
 
 /** A fighting game (0034). */
 export const Games: CollectionConfig = {
@@ -9,7 +9,10 @@ export const Games: CollectionConfig = {
   access: {
     read: () => true,
   },
-  hooks: { beforeDelete: [refuseDeleteInUse('games')] },
+  hooks: {
+    beforeDelete: [refuseDeleteInUse('games')],
+    afterChange: [notifyUsersOnChange('games')],
+  },
   fields: [
     { name: 'name', type: 'text', required: true },
     { name: 'shortCode', type: 'text', required: true, unique: true, index: true },

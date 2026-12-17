@@ -1,3 +1,5 @@
+import type { PayloadRequest } from 'payload'
+
 import { acquireFeed } from '@/limits'
 import { HEARTBEAT_MS } from '@/realtime/heartbeat'
 import {
@@ -67,17 +69,22 @@ export type FeedMessage<S> = { snapshot: S; serverTime: number; build: string | 
 export async function loadFeedMessage(
   slug: string,
   audience: Audience,
+  req?: PayloadRequest,
 ): Promise<FeedMessage<Snapshot | DashboardSnapshot | null>> {
   return {
-    snapshot: await loadSnapshot(slug, audience),
+    snapshot: await loadSnapshot(slug, audience, req),
     serverTime: Date.now(),
     // Set when the image is built; the same value Next stamps on each page.
     build: process.env.NEXT_DEPLOYMENT_ID || null,
   }
 }
 
-async function snapshotEvent(slug: string, audience: Audience): Promise<string> {
-  const message = await loadFeedMessage(slug, audience)
+async function snapshotEvent(
+  slug: string,
+  audience: Audience,
+  req?: PayloadRequest,
+): Promise<string> {
+  const message = await loadFeedMessage(slug, audience, req)
   // An unknown slug still gets a normal response, so EventSource keeps the
   // connection and picks the room up once it exists (0015, 0048).
   return message.snapshot ? sseEvent('snapshot', message) : sseEvent('not-found', { slug })
@@ -191,8 +198,14 @@ export function openRoomFeed({
 /**
  * Sends a fresh snapshot to every feed open on these rooms. The snapshot is
  * built once per room and audience, not once per connection.
+ *
+ * A Payload hook passes its `req`: it runs before the save commits, and only
+ * reads in the same transaction see the change (issue 09, Decisions).
  */
-export async function notifyRoomsChanged(slugs: string[]): Promise<void> {
+export async function notifyRoomsChanged(
+  slugs: string[],
+  { req }: { req?: PayloadRequest } = {},
+): Promise<void> {
   await Promise.all(
     slugs.map((slug) =>
       inRoomQueue(slug, async () => {
@@ -202,7 +215,7 @@ export async function notifyRoomsChanged(slugs: string[]): Promise<void> {
         for (const subscriber of [...subscribers]) {
           let event = byAudience.get(subscriber.audience)
           if (!event) {
-            event = snapshotEvent(slug, subscriber.audience)
+            event = snapshotEvent(slug, subscriber.audience, req)
             byAudience.set(subscriber.audience, event)
           }
           subscriber.send(await event)

@@ -1,9 +1,4 @@
-import {
-  APIError,
-  type CollectionBeforeDeleteHook,
-  type Payload,
-  type PayloadRequest,
-} from 'payload'
+import type { Payload, PayloadRequest } from 'payload'
 
 /** The collections a delete guard protects: what rooms, themes and games pick from (0007, 0034). */
 export const LIBRARY_COLLECTIONS = [
@@ -64,19 +59,3 @@ export async function findUsages(
   }
   return usages
 }
-
-const LABELS: Record<User['collection'], string> = { rooms: 'room', themes: 'theme', games: 'game' }
-
-/**
- * Refuses to delete a library item in use, naming its users (L3, 0007), so a
- * room, theme or game never points at a missing item. A 409: the request is
- * fine, the item's state is what stops it.
- */
-export const refuseDeleteInUse =
-  (collection: LibraryCollection): CollectionBeforeDeleteHook =>
-  async ({ req, id }) => {
-    const usages = await findUsages(req.payload, collection, id, req)
-    if (usages.length === 0) return
-    const names = usages.map((usage) => `${LABELS[usage.collection]} "${usage.name}"`).join(', ')
-    throw new APIError(`Can't delete: used by ${names}. Remove it there first.`, 409, null, true)
-  }

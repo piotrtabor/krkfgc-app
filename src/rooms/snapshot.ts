@@ -1,6 +1,8 @@
 import { relationId } from '@/lib/relationId'
 import { type BreakState, breakStateKeys, DEFAULT_BREAK } from '@/live-state/break'
 import type { ScoreboardInput } from '@/live-state/scoreboard'
+import type { PayloadRequest } from 'payload'
+
 import type { Game, Room, User } from '@/payload-types'
 import { getPayloadClient } from '@/lib/payload'
 import type { ThemeColors } from '@/themes/colors'
@@ -136,18 +138,29 @@ export function toSnapshot(room: Room, audience: Audience): Snapshot | Dashboard
 }
 
 /** One read of the room with its related items, then the projection. */
-export async function loadSnapshot(slug: string, audience: 'overlay'): Promise<Snapshot | null>
+export async function loadSnapshot(
+  slug: string,
+  audience: 'overlay',
+  req?: PayloadRequest,
+): Promise<Snapshot | null>
 export async function loadSnapshot(
   slug: string,
   audience: 'dashboard',
+  req?: PayloadRequest,
 ): Promise<DashboardSnapshot | null>
 export async function loadSnapshot(
   slug: string,
   audience: Audience,
+  req?: PayloadRequest,
 ): Promise<Snapshot | DashboardSnapshot | null>
+/**
+ * `req` reads inside that request's transaction, so a hook sees the change
+ * it runs for before the commit (issue 09, Decisions).
+ */
 export async function loadSnapshot(
   slug: string,
   audience: Audience,
+  req?: PayloadRequest,
 ): Promise<Snapshot | DashboardSnapshot | null> {
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
@@ -156,6 +169,7 @@ export async function loadSnapshot(
     depth: 1,
     limit: 1,
     overrideAccess: true,
+    req,
   })
   return docs[0] ? toSnapshot(docs[0], audience) : null
 }
