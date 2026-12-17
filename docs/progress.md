@@ -12,7 +12,23 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 6. Codebase design      | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040)                            | `docs/module-map.md`                           |
 | 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03, 05, 07, 08, 09 and 16 done; 10 next (order below)      | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
 
-## Where we stopped (2026-12-17): issue 09 built, PR #15 open
+## Where we stopped (2026-12-17, evening): PR #15 reviewed, waiting for the merge
+
+The file-by-file review of PR #15 is done (8 steps, logic and tests first). CI is green, the e2e tests pass locally (logged), and the user checked the logo dropdown and overlay in the browser. Changes from the review, all test first:
+
+- Uploads: an SVG sized in percent (`width="100%"`, no `viewBox`) counts as unsized, as in Payload's own probe. A test pins Payload's refusal of an SVG with a script (since 3.90), under our `sandbox` header.
+- **Offering isn't using:** only a field that shows an item blocks its delete (scoreboard game and logo, a game's screenshot). An offered-only item is deleted, the database removes it from the offer lists, and those dashboards get a fresh snapshot. `findUsages(…, { req, blockingOnly })`; `USAGES` entries say `blocksDelete`; one `libraryHooks(collection)`.
+- A failed live update in a library hook is logged, not thrown, so it never rolls back the member's edit.
+- New rooms start on the **oldest** logo, as for games (was: first by name).
+- The seed's output marks gray stand-ins, so a missing file in `seed/assets/` shows in the logs at the cutover (15).
+- Two flaky tests fixed: a random logo name could become the default; `library.int.spec.ts` didn't seed first, so its games could be the oldest. `--sequence.shuffle.files` reproduces order bugs.
+- The `req.context` trap in Payload hooks is a rule in AGENTS.md.
+- Issue 10 got a line: removing the shown logo from the offered logos switches the room to "No logo"; the shown game needs a rule too.
+- The logo dropdown: 36px thumbnails, centered labels, "No logo" aligned. `seed-data.local.json` on this machine got the `logos` list.
+
+**Next:** the user merges PR #15. Then issue 10 (customization).
+
+## Earlier (2026-12-17): issue 09 built, PR #15 open
 
 Issue 09 (library in `/admin`) is built on `issue-09-library-in-admin`, PR #15 (https://github.com/piotrtabor/krkfgc-app/pull/15). All seven parts are built test first, every acceptance check is verified by tests, and the issue is `done`. The code review (standards and spec) is done; its fixes are on the branch. Decisions are in issue 09's `## Decisions`. The ones a later issue builds on:
 
@@ -25,7 +41,7 @@ Issue 09 (library in `/admin`) is built on `issue-09-library-in-admin`, PR #15 (
 
 This machine was set up during the session: `.env`, Playwright's Chromium and the GitHub CLI (`gh`, signed in) are installed. `pnpm db:up` is needed after Docker starts.
 
-**Next:** CI on PR #15 green, then the user reviews and merges. Then issue 10 (customization).
+**Next:** the review of PR #15 (done, above).
 
 ## Earlier (2026-12-15, late): issue 08 built, PR #13 open
 
