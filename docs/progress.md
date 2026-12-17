@@ -10,26 +10,22 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 4. Domain modeling      | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary                                              | `GLOSSARY.md`, `docs/adr/`                     |
 | 5. Prototype            | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered) | branch `prototype/obs-sse`; result in ADR 0015 |
 | 6. Codebase design      | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040)                            | `docs/module-map.md`                           |
-| 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03, 05, 07, 08 and 16 done; 09 in progress (order below)   | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
+| 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03, 05, 07, 08, 09 and 16 done; 10 next (order below)      | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
 
-## Where we stopped (2026-12-16, evening): issue 09 parts 1–3 built
+## Where we stopped (2026-12-17): issue 09 built, PR #15 open
 
-Issue 09 is on branch `issue-09-library-in-admin` (pushed). All 8 design choices are in issue 09's `## Decisions`, plus two made while building. The user confirmed the test seams for all seven parts. Built and committed, test first:
+Issue 09 (library in `/admin`) is built on `issue-09-library-in-admin`, PR #15 (https://github.com/piotrtabor/krkfgc-app/pull/15). All seven parts are built test first, every acceptance check is verified by tests, and the issue is `done`. The code review (standards and spec) is done; its fixes are on the branch. Decisions are in issue 09's `## Decisions`. The ones a later issue builds on:
 
-1. Four upload collections (logos, marquee-images, box-images, game-screenshots), 10 MB limit, sizes without sharp, files in `media/` (a Docker volume in production), a screenshot required on every game, the seed uploads screenshots (`seed/assets/` or a gray stand-in). Migration `library_uploads`.
-2. Uploaded files served with `Content-Security-Policy: sandbox` and `nosniff`.
-3. `assetUrl(doc)` (`?v=` from `updatedAt`).
+- `findUsages(payload, collection, id, req?)` reads the `USAGES` map in `src/collections/library/usages.ts`; a test fails when a field pointing at a library collection is missing from it. Issue 10's theme image fields go in that map.
+- Deleting an item in use is refused with a 409 that names its users, including a game's screenshot.
+- Library edits reach overlays through an `afterChange` hook that reads the snapshot with the hook's `req`, inside the save's transaction (Payload hooks run before the commit). No delayed second notify: the user accepted the rare case of a failed commit.
+- Rooms offer logos (`roomSettings.logos`) and show one (`liveScoreboard.logo`, null is "No logo"). A new game or logo reaches only rooms created after it; existing rooms get it through customization (10), as the user decided.
+- `pnpm seed` uploads logos and screenshots from `seed/assets/` or gray stand-ins. `media/` and `seed/assets/` are in `.dockerignore`: the local production stack caught the image carrying root-owned uploads.
+- An SVG with no size is refused with a clear message in all four collections.
 
-**Open question, waiting for the user's answer:** deleting a game screenshot that a game uses. Today the database quietly clears the game's screenshot (`ON DELETE SET NULL`). Recommendation A: block it like any other use, with `findUsages` returning one list of users of any kind (`[{ collection: 'games', id, name }]`) instead of the module map's `{ rooms, themes }`, and update `docs/module-map.md`. Option B: keep `{ rooms, themes }` and leave screenshots unguarded.
+This machine was set up during the session: `.env`, Playwright's Chromium and the GitHub CLI (`gh`, signed in) are installed. `pnpm db:up` is needed after Docker starts.
 
-**Next:** get that answer, then continue `/slice 09` step 4 with part 4 (`findUsages` and the delete guard). Agreed seams for the remaining parts:
-
-- 4: `DELETE /api/games/:id` through REST (refused, names the room); `findUsages` called directly; a test that walks the Payload config for relationships missing from the usages map.
-- 5: an overlay feed in an int test, then a logo edited through REST: a new snapshot with a new `?v=` URL; an unused logo sends nothing.
-- 6: room commands (defaults, save, refuse a logo not offered), `toSnapshot` unit tests, a `ScoreboardOverlay` render test, and the logo added to two existing e2e tests (save shows on overlay; dropdowns follow a remote save).
-- 7: `seed` uploads logos from `seed/assets/logos/`, or a gray stand-in.
-
-Log every local `pnpm test:e2e` run in `docs/e2e-log.md` (experiment started 2026-12-16). Docker Desktop has to be running for the tests (`pnpm db:up`).
+**Next:** CI on PR #15 green, then the user reviews and merges. Then issue 10 (customization).
 
 ## Earlier (2026-12-15, late): issue 08 built, PR #13 open
 

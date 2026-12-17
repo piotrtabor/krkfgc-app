@@ -1,6 +1,6 @@
 # 09 Library in /admin
 
-Status: todo
+Status: done
 Covers: L1, L2, L3, L4, L5, L6, D1 (the logo), O1 (the logo)
 Depends on: 05
 
@@ -21,12 +21,12 @@ Members manage games, logos, marquee images and box images in `/admin`, without 
 
 ## Acceptance checks
 
-- [ ] A member adds a new game in `/admin`, and it can be picked on a dashboard right away.
-- [ ] Replacing a logo's image updates an open overlay without a reload, and the URL changes.
-- [ ] A logo picked on the dashboard shows on the scoreboard overlay after Save, and its dropdown follows a remote change when there is no draft.
-- [ ] Deleting a game a room uses is refused, with the room's name in the message.
-- [ ] An 11 MB upload is refused.
-- [ ] An uploaded SVG's response has both headers (integration test).
+- [x] A member adds a new game in `/admin`, and every room created after it offers it on the dashboard (`tests/int/rooms.int.spec.ts`). Existing rooms get it through customization (10).
+- [x] Replacing a logo's image updates an open overlay without a reload, and the URL changes.
+- [x] A logo picked on the dashboard shows on the scoreboard overlay after Save, and its dropdown follows a remote change when there is no draft.
+- [x] Deleting a game a room uses is refused, with the room's name in the message.
+- [x] An 11 MB upload is refused.
+- [x] An uploaded SVG's response has both headers (integration test).
 
 ## Decisions
 
@@ -40,6 +40,7 @@ Members manage games, logos, marquee images and box images in `/admin`, without 
 - **`findUsages` reads an explicit map** (2026-12-16). For each library collection, the room and theme fields that point at it (`roomSettings.logos`, `liveScoreboard.logo`, `roomSettings.games`, `liveScoreboard.game`; issue 10 adds the theme fields). A test walks the Payload config and fails when a relationship to a library collection is missing from the map. The `afterChange` hook uses the same map to find the rooms to notify. Rejected: deriving the map from the config at startup (harder to read and debug, for about six fields); Payload `join` fields (one field each, and admin columns members don't need).
 - **Deleting a game screenshot a game uses is blocked** (2026-12-17). Like every other in-use library item (L3), so a game never quietly loses its required screenshot to the database's `ON DELETE SET NULL`. `findUsages(collection, id)` returns one list of users of any kind, `[{ collection, id, name }]` (for example `{ collection: 'games', id: 3, name: 'Tekken 8' }`), and the usages map gains `games.screenshot`. The module map is updated. Rejected: keeping `{ rooms, themes }` and leaving screenshots unguarded.
 - **A library edit is sent from inside the save's transaction** (2026-12-17, while building). Payload's `afterChange` runs before the commit, so a snapshot read on another connection still shows the old values (a test caught it). The hook passes its `req` to `notifyRoomsChanged`, and the snapshot is read in the same transaction. If the commit then failed, overlays would show the unsaved value until the room's next update; only the commit runs after the hook, so the user accepted that, without a second, delayed notify as a safety net. Rejected: waiting for Payload to clear `req.transactionID` (relies on Payload internals); Next's `after()` (works only inside a Next request, not in tests or the Local API). Only rooms are notified: a game screenshot isn't in any snapshot yet.
+- **A new game reaches only rooms created after it** (2026-12-17, in review). `createRoom` copies the game list, so an existing room offers a new game only once customization (10) edits its list. The user decided that's enough: a new game doesn't have to appear in existing rooms right away, and the acceptance check was reworded to match.
 - **Starting images come from a gitignored `seed/assets/` folder** (2026-12-16). `pnpm seed` uploads the logos, marquee images, box SVGs and game screenshots from it, so one command fills any database (dev, test.krkfgc.pl, the cutover). The folder is copied to the VPS like `seed-data.local.json`. Without it, the seed uses small placeholder images that can be committed. Rejected: uploading by hand in `/admin` (about 12 uploads, plus 7 screenshots, every time a database starts empty).
 - **This issue seeds logos and game screenshots only** (2026-12-16, while building). Marquee and box images are first used in issue 10, so its seed adds them, where a test can show them in use. A missing file gets a gray stand-in generated in code (`src/seed/grayPng.ts`), so no placeholder image is committed.
 - **The screenshot is checked on save, not marked `required`** (2026-12-16, while building). Payload's `required` makes the column NOT NULL, which the migration can't add to databases that already hold games. A `validate` function refuses a save without one, as `required` would.
