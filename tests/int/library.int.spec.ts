@@ -8,7 +8,7 @@ import { getPayloadClient } from '@/lib/payload'
 import { seed } from '@/seed/seed'
 
 import { createMember, restRaw, restUpload } from './helpers'
-import { bigPng, percentSvg, png, svg, unsizedSvg, viewBoxSvg } from './images'
+import { bigPng, percentSvg, png, scriptSvg, svg, unsizedSvg, viewBoxSvg } from './images'
 
 const LIBRARY_UPLOADS = ['logos', 'marquee-images', 'box-images', 'game-screenshots'] as const
 
@@ -177,6 +177,22 @@ describe('the seed (issue 09, Decisions)', () => {
     expect(created.screenshot).toMatchObject({ width: 1920, height: 1080 })
   })
 })
+
+it.each(LIBRARY_UPLOADS)(
+  '%s: an SVG with a script is refused (L6, 0021)',
+  // Payload refuses it since 3.90; this pins that across upgrades, under our
+  // own sandbox header.
+  async (collection) => {
+    const response = await restUpload(`/${collection}`, {
+      token,
+      file: { name: 'evil.svg', type: 'image/svg+xml', bytes: scriptSvg() },
+      data: { name: name() },
+    })
+
+    expect(response.status).toBe(400)
+    expect(JSON.stringify(response.body.errors)).toMatch(/harmful content/)
+  },
+)
 
 describe('uploaded files are served sandboxed (L6, 0021)', () => {
   it.each([

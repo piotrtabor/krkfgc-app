@@ -20,6 +20,12 @@ export const percentSvg = () =>
     '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><rect width="10" height="10" fill="#808080"/></svg>',
   )
 
+/** A sized SVG carrying a script, which must never be stored. */
+export const scriptSvg = () =>
+  new TextEncoder().encode(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><script>alert(1)</script></svg>',
+  )
+
 /** An SVG sized only by its `viewBox`. */
 export const viewBoxSvg = (width: number, height: number) =>
   new TextEncoder().encode(
