@@ -4,6 +4,7 @@ import { ScoreboardInput } from './scoreboard'
 
 const valid = {
   game: 3,
+  logo: 5,
   title: 'Grand Finals',
   p1Name: 'Daigo',
   p2Name: 'Justin',
@@ -16,6 +17,10 @@ describe('ScoreboardInput', () => {
     expect(
       ScoreboardInput.parse({ ...valid, title: ' Grand Finals ', p1Name: '  Daigo ' }),
     ).toEqual(valid)
+  })
+
+  it('accepts "No logo" (null)', () => {
+    expect(ScoreboardInput.parse({ ...valid, logo: null })).toEqual({ ...valid, logo: null })
   })
 
   it('accepts empty names and title', () => {

@@ -81,6 +81,18 @@ export async function createRoom(
   ).docs
   const game = games[0]
   if (!game) return { ok: false, error: 'no-game' }
+  // Every logo too, showing the first by name; an empty library means "No
+  // logo" (issue 09, Decisions).
+  const logos = (
+    await payload.find({
+      collection: 'logos',
+      sort: 'name',
+      pagination: false,
+      depth: 0,
+      select: {},
+      overrideAccess: true,
+    })
+  ).docs
 
   try {
     await payload.create({
@@ -96,10 +108,12 @@ export async function createRoom(
         tips: (theme.tips ?? []).map(({ text }) => ({ text })),
         roomSettings: {
           games: games.map(({ id }) => id),
+          logos: logos.map(({ id }) => id),
           titlePresets: DEFAULT_TITLE_PRESETS.map((text) => ({ text })),
         },
         liveScoreboard: {
           game: game.id,
+          logo: logos[0]?.id ?? null,
           title: '',
           p1Name: '',
           p2Name: '',
@@ -165,6 +179,14 @@ export async function saveScoreboard(
       ok: false,
       error: 'invalid',
       details: { game: "This room doesn't offer that game" },
+    }
+  }
+  const offeredLogos = (room.roomSettings?.logos ?? []).map(relationId)
+  if (parsed.data.logo !== null && !offeredLogos.includes(parsed.data.logo)) {
+    return {
+      ok: false,
+      error: 'invalid',
+      details: { logo: "This room doesn't offer that logo" },
     }
   }
 

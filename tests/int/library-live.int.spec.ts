@@ -3,7 +3,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import { getPayloadClient } from '@/lib/payload'
 import { type FeedMessage, openRoomFeed } from '@/realtime/broadcast'
-import { createRoom } from '@/rooms/commands'
+import { createRoom, saveScoreboard } from '@/rooms/commands'
 import type { Snapshot } from '@/rooms/snapshot'
 import { readSeedData, seed } from '@/seed/seed'
 
@@ -55,6 +55,11 @@ async function newGame() {
   })
 }
 
+async function firstGameId() {
+  const payload = await getPayloadClient()
+  return (await payload.find({ collection: 'games', sort: 'createdAt', limit: 1 })).docs[0].id
+}
+
 /** A room showing this game on its scoreboard. */
 async function roomShowing(gameId: number) {
   const slug = uniqueSlug()
@@ -85,6 +90,43 @@ describe('a library edit reaches open overlays (L4, 0007)', () => {
 
     const update = (await feed.next()).data as FeedMessage<Snapshot>
     expect(update.snapshot.scoreboard.game?.hudLayout.logoTop).toBe(900)
+  })
+
+  it("a logo edited in /admin: the room's overlay gets a new URL", async () => {
+    const slug = uniqueSlug()
+    const uploaded = await restUpload('/logos', {
+      token,
+      file: { name: 'logo.png', type: 'image/png', bytes: png(12, 14) },
+      data: { name: `Logo ${slug}` },
+    })
+    const logo = uploaded.body.doc.id as number
+    // Made after the logo, so the room offers it and can show it.
+    expect(await createRoom(actor, { name: `Room ${slug}`, slug })).toMatchObject({ ok: true })
+    expect(
+      await saveScoreboard(actor, slug, {
+        game: await firstGameId(),
+        logo,
+        title: '',
+        p1Name: '',
+        p2Name: '',
+        p1Score: 0,
+        p2Score: 0,
+      }),
+    ).toMatchObject({ ok: true })
+    const feed = openFeed(slug)
+    const before = ((await feed.next()).data as FeedMessage<Snapshot>).snapshot.scoreboard.logo
+
+    // Payload stores updatedAt in milliseconds; make sure the edit lands in a new one.
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    const response = await rest('PATCH', `/logos/${logo}`, {
+      token,
+      body: { name: `Renamed ${slug}` },
+    })
+    expect(response.status).toBe(200)
+
+    const after = ((await feed.next()).data as FeedMessage<Snapshot>).snapshot.scoreboard.logo
+    expect(after?.url).toMatch(/\?v=\d+$/)
+    expect(after?.url).not.toBe(before?.url)
   })
 
   it('an unused game edited: the overlay gets nothing', async () => {

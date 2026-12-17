@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Game, Room, User } from '@/payload-types'
+import type { Game, Logo, Room, User } from '@/payload-types'
 
 import { toSnapshot } from './snapshot'
 
@@ -33,6 +33,14 @@ const game: Game = {
   createdAt: '',
   updatedAt: '',
 }
+
+const logo = (id: number, name: string): Logo => ({
+  id,
+  name,
+  url: `/api/logos/file/${name}.png`,
+  createdAt: '',
+  updatedAt: '2026-12-16T10:00:00.000Z',
+})
 
 const saver = { id: 3, displayName: 'Ania', email: 'ania@example.com' } as User
 
@@ -92,6 +100,7 @@ describe('toSnapshot', () => {
         p1Score: 1,
         p2Score: 2,
         game: { name: 'Tekken 8', shortCode: 't8', hudLayout: game.hudLayout },
+        logo: null,
       },
       break: {
         ...breakSlice,
@@ -122,9 +131,45 @@ describe('toSnapshot', () => {
       lastSave: { by: 'Ania', at: '2026-12-14T16:00:00.000Z' },
     })
     expect(dashboard.scoreboard).toEqual({
-      saved: { game: 7, title: 'Top 8', p1Name: 'A', p2Name: '', p1Score: 1, p2Score: 2 },
+      saved: {
+        game: 7,
+        logo: null,
+        title: 'Top 8',
+        p1Name: 'A',
+        p2Name: '',
+        p1Score: 1,
+        p2Score: 2,
+      },
       lastSave: null,
     })
+  })
+
+  it("gives the overlay the shown logo's versioned URL (L4)", () => {
+    const shown = {
+      ...room(game),
+      liveScoreboard: { ...room(game).liveScoreboard, logo: logo(4, 'kusoge') },
+    }
+    expect(toSnapshot(shown, 'overlay').scoreboard.logo).toEqual({
+      url: '/api/logos/file/kusoge.png?v=1797415200000',
+    })
+  })
+
+  it('has no logo when the room shows "No logo"', () => {
+    expect(toSnapshot(room(game), 'overlay').scoreboard.logo).toBeNull()
+  })
+
+  it('gives the dashboard the logo saved and the logos offered', () => {
+    const offering = {
+      ...room(game),
+      roomSettings: { logos: [logo(4, 'kusoge'), logo(5, 'bijatyki')] },
+      liveScoreboard: { ...room(game).liveScoreboard, logo: logo(4, 'kusoge') },
+    }
+    const { dashboard } = toSnapshot(offering, 'dashboard')
+    expect(dashboard.scoreboard.saved.logo).toBe(4)
+    expect(dashboard.logos).toEqual([
+      { id: 4, name: 'kusoge', url: '/api/logos/file/kusoge.png?v=1797415200000' },
+      { id: 5, name: 'bijatyki', url: '/api/logos/file/bijatyki.png?v=1797415200000' },
+    ])
   })
 
   it('starts a room that has never saved a break with the defaults', () => {

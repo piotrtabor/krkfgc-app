@@ -3,7 +3,8 @@ import { type BreakState, breakStateKeys, DEFAULT_BREAK } from '@/live-state/bre
 import type { ScoreboardInput } from '@/live-state/scoreboard'
 import type { PayloadRequest } from 'payload'
 
-import type { Game, Room, User } from '@/payload-types'
+import { assetUrl } from '@/collections/library/assetUrl'
+import type { Game, Logo, Room, User } from '@/payload-types'
 import { getPayloadClient } from '@/lib/payload'
 import type { ThemeColors } from '@/themes/colors'
 import type { OverlayTexts } from '@/themes/texts'
@@ -31,6 +32,8 @@ export type Snapshot = {
     p1Score: number
     p2Score: number
     game: { name: string; shortCode: string; hudLayout: HudLayout } | null
+    /** Null: "No logo", and the overlay draws none (issue 09, Decisions). */
+    logo: { url: string } | null
   }
   break: BreakState & {
     texts: OverlayTexts
@@ -64,9 +67,13 @@ export type DashboardSnapshot = Snapshot & {
     scoreboard: SavedTab<ScoreboardInput>
     break: SavedTab<BreakState>
     games: { id: number; name: string; shortCode: string }[]
+    logos: { id: number; name: string; url: string }[]
     titlePresets: string[]
   }
 }
+
+const isPopulated = (item: number | Logo | null | undefined): item is Logo =>
+  typeof item === 'object' && item !== null
 
 function lastSave(savedBy: number | User | null | undefined, savedAt: string | null | undefined) {
   if (!savedAt) return null
@@ -89,6 +96,7 @@ export function toSnapshot(room: Room, audience: Audience): Snapshot | Dashboard
     breakStateKeys.map((key) => [key, room.liveBreak?.[key] ?? DEFAULT_BREAK[key]]),
   ) as BreakState
   const game = typeof live.game === 'object' ? (live.game as Game) : null
+  const logo = isPopulated(live.logo) ? live.logo : null
 
   const snapshot: Snapshot = {
     slug: room.slug,
@@ -106,6 +114,7 @@ export function toSnapshot(room: Room, audience: Audience): Snapshot | Dashboard
             hudLayout: { ...game.hudLayout },
           }
         : null,
+      logo: logo?.url ? { url: assetUrl({ url: logo.url, updatedAt: logo.updatedAt }) } : null,
     },
     break: {
       ...savedBreak,
@@ -122,7 +131,15 @@ export function toSnapshot(room: Room, audience: Audience): Snapshot | Dashboard
     ...snapshot,
     dashboard: {
       scoreboard: {
-        saved: { game: relationId(live.game), title, p1Name, p2Name, p1Score, p2Score },
+        saved: {
+          game: relationId(live.game),
+          logo: live.logo ? relationId(live.logo) : null,
+          title,
+          p1Name,
+          p2Name,
+          p1Score,
+          p2Score,
+        },
         lastSave: lastSave(live.savedBy, live.savedAt),
       },
       break: {
@@ -132,6 +149,14 @@ export function toSnapshot(room: Room, audience: Audience): Snapshot | Dashboard
       games: (room.roomSettings?.games ?? [])
         .filter((item): item is Game => typeof item === 'object')
         .map(({ id, name, shortCode }) => ({ id, name, shortCode })),
+      logos: (room.roomSettings?.logos ?? [])
+        .filter(isPopulated)
+        .filter((item) => item.url)
+        .map(({ id, name, url, updatedAt }) => ({
+          id,
+          name,
+          url: assetUrl({ url: url!, updatedAt }),
+        })),
       titlePresets: (room.roomSettings?.titlePresets ?? []).map((preset) => preset.text),
     },
   }

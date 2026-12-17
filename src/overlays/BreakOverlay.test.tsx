@@ -26,7 +26,15 @@ const snapshot = (): Snapshot => ({
     breakGradientTop: '#c10007',
     breakGradientBottom: '#0084d1',
   },
-  scoreboard: { title: '', p1Name: 'A', p2Name: 'B', p1Score: 0, p2Score: 0, game: null },
+  scoreboard: {
+    title: '',
+    p1Name: 'A',
+    p2Name: 'B',
+    p1Score: 0,
+    p2Score: 0,
+    game: null,
+    logo: null,
+  },
   break: {
     showMessage: true,
     messageType: 'default',
