@@ -10,7 +10,12 @@ export const LIBRARY_COLLECTIONS = [
 ] as const
 export type LibraryCollection = (typeof LIBRARY_COLLECTIONS)[number]
 
-type User = { collection: 'rooms' | 'themes' | 'games'; field: string }
+/**
+ * A field pointing at a library item. `blocksDelete` is false for a room's
+ * offer list: offering isn't using, and deleting the item removes it from
+ * every list (the database's ON DELETE CASCADE; issue 09, Decisions).
+ */
+type User = { collection: 'rooms' | 'themes' | 'games'; field: string; blocksDelete: boolean }
 
 /**
  * For each library collection, the fields that point at it. Written out
@@ -19,35 +24,37 @@ type User = { collection: 'rooms' | 'themes' | 'games'; field: string }
  */
 export const USAGES: Record<LibraryCollection, User[]> = {
   games: [
-    { collection: 'rooms', field: 'roomSettings.games' },
-    { collection: 'rooms', field: 'liveScoreboard.game' },
+    { collection: 'rooms', field: 'roomSettings.games', blocksDelete: false },
+    { collection: 'rooms', field: 'liveScoreboard.game', blocksDelete: true },
   ],
   logos: [
-    { collection: 'rooms', field: 'roomSettings.logos' },
-    { collection: 'rooms', field: 'liveScoreboard.logo' },
+    { collection: 'rooms', field: 'roomSettings.logos', blocksDelete: false },
+    { collection: 'rooms', field: 'liveScoreboard.logo', blocksDelete: true },
   ],
   'marquee-images': [],
   'box-images': [],
-  'game-screenshots': [{ collection: 'games', field: 'screenshot' }],
+  'game-screenshots': [{ collection: 'games', field: 'screenshot', blocksDelete: true }],
 }
 
 export type Usage = { collection: User['collection']; id: number; name: string }
 
 /**
- * Everything that uses a library item, each user once however many of its
- * fields point at the item (L3). One list of any kind, so a game guards its
- * screenshot as a room guards its game (issue 09, Decisions).
+ * Everything that points at a library item, each user once however many of
+ * its fields point at it (L3). One list of any kind, so a game guards its
+ * screenshot as a room guards its game (issue 09, Decisions). With
+ * `blockingOnly`, only the users whose fields block a delete.
  */
 export async function findUsages(
   payload: Payload,
   collection: LibraryCollection,
   id: number | string,
-  req?: PayloadRequest,
+  { req, blockingOnly = false }: { req?: PayloadRequest; blockingOnly?: boolean } = {},
 ): Promise<Usage[]> {
   const usages: Usage[] = []
-  const userCollections = new Set(USAGES[collection].map((user) => user.collection))
+  const fields = USAGES[collection].filter((user) => user.blocksDelete || !blockingOnly)
+  const userCollections = new Set(fields.map((user) => user.collection))
   for (const userCollection of userCollections) {
-    const users = USAGES[collection].filter((user) => user.collection === userCollection)
+    const users = fields.filter((user) => user.collection === userCollection)
     const { docs } = await payload.find({
       collection: userCollection,
       // `in` matches both a single relationship and one entry of a hasMany.

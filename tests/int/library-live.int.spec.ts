@@ -3,7 +3,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { getPayloadClient } from '@/lib/payload'
 import { type FeedMessage, openRoomFeed } from '@/realtime/broadcast'
 import { createRoom, saveScoreboard } from '@/rooms/commands'
-import type { Snapshot } from '@/rooms/snapshot'
+import type { Audience, DashboardSnapshot, Snapshot } from '@/rooms/snapshot'
 import { readSeedData, seed } from '@/seed/seed'
 
 import {
@@ -31,11 +31,9 @@ afterEach(async () => {
   await Promise.all(open.splice(0).map((close) => close()))
 })
 
-function openFeed(slug: string) {
+function openFeed(slug: string, audience: Audience = 'overlay') {
   const controller = new AbortController()
-  const events = readEvents(
-    openRoomFeed({ slug, audience: 'overlay', ip: 'test', signal: controller.signal }),
-  )
+  const events = readEvents(openRoomFeed({ slug, audience, ip: 'test', signal: controller.signal }))
   open.push(async () => {
     controller.abort()
     await events.close().catch(() => {})
@@ -125,5 +123,24 @@ describe('a library edit reaches open overlays (L4, 0007)', () => {
     await rest('PATCH', `/games/${unused.id}`, { token, body: { name: 'Renamed' } })
 
     await expect(feed.next(1000)).rejects.toThrow('No SSE event arrived in time')
+  })
+})
+
+describe('a library delete reaches open dashboards (L3)', () => {
+  it("a game a room only offers, deleted in /admin: the dashboard's list loses it", async () => {
+    const game = await createGame(token)
+    const slug = uniqueSlug()
+    // Made after the game, so the room offers it.
+    expect(await createRoom(actor, { name: `Room ${slug}`, slug })).toMatchObject({ ok: true })
+    const feed = openFeed(slug, 'dashboard')
+    const games = async () =>
+      ((await feed.next()).data as FeedMessage<DashboardSnapshot>).snapshot.dashboard.games.map(
+        ({ id }) => id,
+      )
+    expect(await games()).toContain(game.id)
+
+    expect((await rest('DELETE', `/games/${game.id}`, { token })).status).toBe(200)
+
+    expect(await games()).not.toContain(game.id)
   })
 })

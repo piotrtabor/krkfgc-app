@@ -1,4 +1,6 @@
 import type { Field } from 'payload'
+
+import type { Room } from '@/payload-types'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { LIBRARY_COLLECTIONS, USAGES, findUsages } from '@/collections/library/usages'
@@ -28,10 +30,28 @@ async function roomOffering() {
   return room
 }
 
+/** Puts a game or logo on the room's scoreboard: what blocks a delete. */
+async function show(room: Room, item: { game?: number; logo?: number | null }) {
+  const payload = await getPayloadClient()
+  await payload.update({
+    collection: 'rooms',
+    id: room.id,
+    data: { liveScoreboard: { ...room.liveScoreboard, ...item } },
+  })
+}
+
+/** What the room offers on its dashboard, as ids. */
+async function offered(room: Room) {
+  const payload = await getPayloadClient()
+  const stored = await payload.findByID({ collection: 'rooms', id: room.id, depth: 0 })
+  return { games: stored.roomSettings?.games, logos: stored.roomSettings?.logos }
+}
+
 describe('deleting a library item in use is refused (L3, 0007)', () => {
-  it('a game a room offers: the message names the room, and the game stays', async () => {
+  it('a game a room shows: the message names the room, and the game stays', async () => {
     const game = await createGame(token)
     const room = await roomOffering()
+    await show(room, { game: game.id })
 
     const response = await rest('DELETE', `/games/${game.id}`, { token })
 
@@ -56,9 +76,22 @@ describe('deleting a library item in use is refused (L3, 0007)', () => {
     expect(stored.screenshot).toBe(screenshot)
   })
 
-  it("a game deleted from /admin's list (bulk delete) stays, and the message names the room", async () => {
+  it('a logo a room shows: the message names the room, and the logo stays', async () => {
+    const logo = await uploadImage('logos', token)
+    const room = await roomOffering()
+    await show(room, { logo: logo.id })
+
+    const response = await rest('DELETE', `/logos/${logo.id}`, { token })
+
+    expect(response.status).toBe(409)
+    expect(JSON.stringify(response.body.errors)).toContain(room.name)
+    expect((await offered(room)).logos).toContain(logo.id)
+  })
+
+  it("a game shown, deleted from /admin's list (bulk delete): it stays, and the message names the room", async () => {
     const game = await createGame(token)
     const room = await roomOffering()
+    await show(room, { game: game.id })
 
     const response = await rest('DELETE', `/games?where[id][in][0]=${game.id}`, { token })
 
@@ -67,6 +100,30 @@ describe('deleting a library item in use is refused (L3, 0007)', () => {
     expect(
       await payload.count({ collection: 'games', where: { id: { equals: game.id } } }),
     ).toEqual({ totalDocs: 1 })
+  })
+
+  it("a game a room only offers is deleted, and leaves the room's list", async () => {
+    const game = await createGame(token)
+    const room = await roomOffering()
+    expect((await offered(room)).games).toContain(game.id)
+
+    const response = await rest('DELETE', `/games/${game.id}`, { token })
+
+    expect(response.status).toBe(200)
+    expect((await offered(room)).games).not.toContain(game.id)
+  })
+
+  it("a logo a room only offers is deleted, and leaves the room's list", async () => {
+    const logo = await uploadImage('logos', token)
+    const room = await roomOffering()
+    // createRoom shows the first logo by name, which may be this one.
+    await show(room, { logo: null })
+    expect((await offered(room)).logos).toContain(logo.id)
+
+    const response = await rest('DELETE', `/logos/${logo.id}`, { token })
+
+    expect(response.status).toBe(200)
+    expect((await offered(room)).logos).not.toContain(logo.id)
   })
 
   it('an unused item is deleted', async () => {
@@ -96,6 +153,17 @@ describe('findUsages', () => {
     ])
   })
 
+  it('with blockingOnly, leaves out a room that only offers the item', async () => {
+    const game = await createGame(token)
+    const room = await roomOffering()
+    const payload = await getPayloadClient()
+
+    expect(await findUsages(payload, 'games', game.id)).toEqual([
+      { collection: 'rooms', id: room.id, name: room.name },
+    ])
+    expect(await findUsages(payload, 'games', game.id, { blockingOnly: true })).toEqual([])
+  })
+
   it('returns an empty list for an unused item', async () => {
     const payload = await getPayloadClient()
     expect(
@@ -118,6 +186,11 @@ function relationFields(collection: string, fields: Field[], prefix = '') {
       found.push({ collection, field: path, relationTo })
     }
     if ('fields' in field) found.push(...relationFields(collection, field.fields, nested(field)))
+    if (field.type === 'blocks') {
+      for (const block of field.blocks) {
+        found.push(...relationFields(collection, block.fields, nested(field)))
+      }
+    }
     if (field.type === 'tabs') {
       for (const tab of field.tabs) {
         const tabPrefix = 'name' in tab && tab.name ? `${prefix}${tab.name}.` : prefix

@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { APIError, type CollectionBeforeOperationHook, type CollectionConfig } from 'payload'
 
-import { notifyUsersOnChange, refuseDeleteInUse } from './hooks'
+import { libraryHooks } from './hooks'
 import type { LibraryCollection } from './usages'
 
 /** Uploads are at most 10 MB (L5, 0016). Payload refuses a larger one with a 413. */
@@ -72,9 +72,8 @@ export function libraryUpload(
       delete: ({ req }) => Boolean(req.user),
     },
     hooks: {
+      ...libraryHooks(slug),
       beforeOperation: [refuseUnsizedSvg],
-      beforeDelete: [refuseDeleteInUse(slug)],
-      afterChange: [notifyUsersOnChange(slug)],
     },
     upload: {
       staticDir: path.join(mediaDir(), slug),
