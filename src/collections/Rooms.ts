@@ -35,7 +35,7 @@ export const Rooms: CollectionConfig = {
       type: 'group',
       fields: [
         { name: 'games', type: 'relationship', relationTo: 'games', hasMany: true },
-        // The logos the scoreboard tab offers (issue 09, Decisions); issue 10 edits them.
+        // The logos the scoreboard tab offers (issue 09, Decisions).
         { name: 'logos', type: 'upload', relationTo: 'logos', hasMany: true },
         {
           name: 'titlePresets',

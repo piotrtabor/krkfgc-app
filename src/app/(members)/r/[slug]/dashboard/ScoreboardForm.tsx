@@ -15,6 +15,7 @@ import {
 import type { ScoreboardDraft } from '@/dashboard/draft'
 import type { TabDraft } from '@/dashboard/useDashboard'
 import type { FeedStatus } from '@/realtime/client'
+import type { OfferedLogo } from '@/rooms/snapshot'
 
 import { FieldError, TabHeader } from './TabHeader'
 
@@ -22,7 +23,7 @@ type ScoreboardTab = TabDraft<ScoreboardDraft> & {
   reset: () => void
   swapNames: () => void
   games: { id: number; name: string }[]
-  logos: { id: number; name: string; url: string }[]
+  logos: OfferedLogo[]
   titlePresets: string[]
 }
 

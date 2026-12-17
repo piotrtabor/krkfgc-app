@@ -18,7 +18,7 @@ const NAME_SIZE = 26
 // Below this a name is hard to read on a 720p stream, so it ends in an
 // ellipsis instead of shrinking further.
 const NAME_MIN_SIZE = 16
-// The event logo's box, centered under the HUD (0019).
+// The scoreboard logo's box, centered under the HUD (0019).
 const LOGO_WIDTH = 120
 const LOGO_HEIGHT = 136
 
@@ -60,7 +60,7 @@ function Name({ name, testId }: { name: string; testId: string }) {
 
 /**
  * The scoreboard overlay (0037): P1 and P2 boxes with names and scores, the
- * title box and the event logo, placed by the game's HUD layout.
+ * title box and the scoreboard logo, placed by the game's HUD layout.
  */
 export function ScoreboardOverlay({ snapshot }: { snapshot: Snapshot }) {
   const { scoreboard, colors } = snapshot

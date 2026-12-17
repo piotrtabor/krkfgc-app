@@ -45,6 +45,9 @@ export type Snapshot = {
   }
 }
 
+/** A logo the scoreboard tab offers, with its versioned URL for the dropdown's image. */
+export type OfferedLogo = { id: number; name: string; url: string }
+
 /** Who saved a tab last, and when. Dashboard only (0009, 0031). */
 export type LastSave = {
   /** The saver's display name, or "a removed member". */
@@ -67,7 +70,7 @@ export type DashboardSnapshot = Snapshot & {
     scoreboard: SavedTab<ScoreboardInput>
     break: SavedTab<BreakState>
     games: { id: number; name: string; shortCode: string }[]
-    logos: { id: number; name: string; url: string }[]
+    logos: OfferedLogo[]
     titlePresets: string[]
   }
 }
