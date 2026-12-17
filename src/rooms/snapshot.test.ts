@@ -164,6 +164,8 @@ describe('toSnapshot', () => {
       roomSettings: { logos: [logo(4, 'kusoge'), logo(5, 'bijatyki')] },
       liveScoreboard: { ...room(game).liveScoreboard, logo: logo(4, 'kusoge') },
     }
+    // The offered list is members-only: an overlay gets only the shown logo (0031).
+    expect(toSnapshot(offering, 'overlay')).not.toHaveProperty('dashboard')
     const { dashboard } = toSnapshot(offering, 'dashboard')
     expect(dashboard.scoreboard.saved.logo).toBe(4)
     expect(dashboard.logos).toEqual([
