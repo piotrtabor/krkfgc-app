@@ -91,7 +91,7 @@ describe('the seed (issue 09, Decisions)', () => {
     fs.mkdirSync(path.join(assets, 'screenshots'))
     fs.writeFileSync(path.join(assets, 'screenshots', `${shortCode}.png`), png(320, 180))
 
-    await seed(payload, { games: [game(shortCode)], themes: [] }, assets)
+    await seed(payload, { games: [game(shortCode)], themes: [], logos: [] }, assets)
 
     const [created] = (
       await payload.find({ collection: 'games', where: { shortCode: { equals: shortCode } } })
@@ -99,11 +99,39 @@ describe('the seed (issue 09, Decisions)', () => {
     expect(created.screenshot).toMatchObject({ width: 320, height: 180 })
   })
 
+  it('uploads a logo from the assets folder, PNG or SVG, once', async () => {
+    const payload = await getPayloadClient()
+    const name = `logo-${randomUUID().slice(0, 6)}`
+    const assets = fs.mkdtempSync(path.join(os.tmpdir(), 'seed-assets-'))
+    fs.mkdirSync(path.join(assets, 'logos'))
+    fs.writeFileSync(path.join(assets, 'logos', `${name}.svg`), svg(120, 136))
+    const data = { games: [], themes: [], logos: [name] }
+
+    expect(await seed(payload, data, assets)).toEqual([`logo ${name}`])
+    expect(await seed(payload, data, assets)).toEqual([])
+
+    const found = await payload.find({ collection: 'logos', where: { name: { equals: name } } })
+    expect(found.docs).toHaveLength(1)
+    expect(found.docs[0]).toMatchObject({ mimeType: 'image/svg+xml', width: 120, height: 136 })
+  })
+
+  it('uses a gray 120×136 logo when the assets folder has none', async () => {
+    const payload = await getPayloadClient()
+    const name = `logo-${randomUUID().slice(0, 6)}`
+
+    await seed(payload, { games: [], themes: [], logos: [name] }, os.tmpdir())
+
+    const [created] = (
+      await payload.find({ collection: 'logos', where: { name: { equals: name } } })
+    ).docs
+    expect(created).toMatchObject({ mimeType: 'image/png', width: 120, height: 136 })
+  })
+
   it('uses a gray 1920×1080 stand-in when the assets folder has none', async () => {
     const payload = await getPayloadClient()
     const shortCode = `sb-${randomUUID().slice(0, 6)}`
 
-    await seed(payload, { games: [game(shortCode)], themes: [] }, os.tmpdir())
+    await seed(payload, { games: [game(shortCode)], themes: [], logos: [] }, os.tmpdir())
 
     const [created] = (
       await payload.find({ collection: 'games', where: { shortCode: { equals: shortCode } } })

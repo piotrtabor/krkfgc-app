@@ -31,8 +31,11 @@ const SeedData = z.object({
       tips: z.array(Tip).default([]),
     }),
   ),
+  // Logo names; each one's image is `assets/logos/<name>.png` or `.svg`.
+  // Optional, so a local seed file written before issue 09 still reads.
+  logos: z.array(z.string()).default([]),
 })
-export type SeedData = z.infer<typeof SeedData>
+export type SeedData = z.input<typeof SeedData>
 
 const SEED_DIR = path.resolve(process.cwd(), 'seed')
 
@@ -59,8 +62,9 @@ export async function seed(
   assetsDir = path.join(SEED_DIR, 'assets'),
 ) {
   const created: string[] = []
+  const { games, themes, logos } = SeedData.parse(data)
 
-  for (const game of data.games) {
+  for (const game of games) {
     const found = await payload.count({
       collection: 'games',
       where: { shortCode: { equals: game.shortCode } },
@@ -76,7 +80,7 @@ export async function seed(
     }
   }
 
-  for (const theme of data.themes) {
+  for (const theme of themes) {
     const found = await payload.count({
       collection: 'themes',
       where: { name: { equals: theme.name } },
@@ -90,7 +94,34 @@ export async function seed(
     }
   }
 
+  for (const name of logos) {
+    const found = await payload.count({ collection: 'logos', where: { name: { equals: name } } })
+    if (found.totalDocs === 0) {
+      await payload.create({ collection: 'logos', data: { name }, file: logoFile(assetsDir, name) })
+      created.push(`logo ${name}`)
+    }
+  }
+
   return created
+}
+
+/**
+ * `assets/logos/<name>.png` or `.svg` from the gitignored seed assets
+ * (0027), or a gray stand-in the size of the scoreboard's logo box.
+ */
+function logoFile(assetsDir: string, name: string) {
+  for (const [ext, mimetype] of [
+    ['png', 'image/png'],
+    ['svg', 'image/svg+xml'],
+  ]) {
+    const file = path.join(assetsDir, 'logos', `${name}.${ext}`)
+    if (fs.existsSync(file)) {
+      const data = fs.readFileSync(file)
+      return { name: `${name}.${ext}`, data, mimetype, size: data.length }
+    }
+  }
+  const data = Buffer.from(grayPng(120, 136))
+  return { name: `${name}.png`, data, mimetype: 'image/png', size: data.length }
 }
 
 /**
