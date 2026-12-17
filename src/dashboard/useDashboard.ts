@@ -195,6 +195,7 @@ export function useDashboard(
       reset: () => scoreboard.dispatch({ type: 'reset' }),
       swapNames: () => scoreboard.dispatch({ type: 'swapNames' }),
       games: current.dashboard.games,
+      logos: current.dashboard.logos,
       titlePresets: current.dashboard.titlePresets,
     },
     break: { ...breakTab, hasTips: current.break.tips.length > 0 },

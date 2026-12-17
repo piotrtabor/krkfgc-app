@@ -8,7 +8,7 @@ import type { DashboardSnapshot, Snapshot } from '@/rooms/snapshot'
 import { DEFAULT_TITLE_PRESETS } from '@/rooms/rules'
 import { readSeedData, seed } from '@/seed/seed'
 
-import { createMember, readEvents, uniqueSlug } from './helpers'
+import { createMember, readEvents, uniqueSlug, uploadImage } from './helpers'
 
 let actor: Actor
 let games: { id: number; shortCode: string }[]
@@ -17,6 +17,7 @@ const gameId = (shortCode: string) => games.find((game) => game.shortCode === sh
 /** A valid scoreboard save; tests change what they need. */
 const scoreboard = (change: Record<string, unknown> = {}) => ({
   game: gameId('bbcf'),
+  logo: null,
   title: '',
   p1Name: '',
   p2Name: '',
@@ -110,6 +111,26 @@ describe('createRoom', () => {
       ...DEFAULT_TITLE_PRESETS,
     ])
     expect(DEFAULT_TITLE_PRESETS).toContain('KRK FGC SF6 Swiss')
+  })
+
+  it('offers every logo and shows the oldest, as for games (issue 09, Decisions)', async () => {
+    const { token } = await createMember()
+    // An older logo last by name, then the newest, first by name: the room
+    // must start on the older one, whatever else the library holds.
+    await uploadImage('logos', token, `zzz ${uniqueSlug()}`)
+    const firstByName = await uploadImage('logos', token, `000 ${uniqueSlug()}`)
+    const payload = await getPayloadClient()
+    const find = async (sort: string) =>
+      (await payload.find({ collection: 'logos', sort, pagination: false })).docs
+    expect((await find('name'))[0].id).toBe(firstByName.id)
+    const logos = await find('createdAt')
+    const slug = uniqueSlug()
+
+    await createRoom(actor, { name: 'Logos', slug })
+
+    const room = await storedRoom(slug)
+    expect([...room.roomSettings!.logos!].sort()).toEqual(logos.map((logo) => logo.id).sort())
+    expect(room.liveScoreboard.logo).toBe(logos[0].id)
   })
 
   it('refuses a slug that is already used', async () => {
@@ -226,6 +247,38 @@ describe('saveScoreboard', () => {
       details: { game: "This room doesn't offer that game" },
     })
     expect((await storedRoom(slug)).liveScoreboard.game).toBe(gameId('bbcf'))
+  })
+
+  it('saves a logo the room offers, and "No logo"', async () => {
+    const { token } = await createMember()
+    const uploaded = await uploadImage('logos', token)
+    const logo = uploaded.id
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Logo save', slug })
+
+    expect(await saveScoreboard(actor, slug, scoreboard({ logo }))).toMatchObject({ ok: true })
+    expect((await storedRoom(slug)).liveScoreboard.logo).toBe(logo)
+
+    expect(await saveScoreboard(actor, slug, scoreboard({ logo: null }))).toMatchObject({
+      ok: true,
+    })
+    expect((await storedRoom(slug)).liveScoreboard.logo).toBeNull()
+  })
+
+  it("refuses a logo the room doesn't offer", async () => {
+    const { token } = await createMember()
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Logo offer', slug })
+    // Uploaded after the room, so the room doesn't offer it.
+    const uploaded = await uploadImage('logos', token)
+    const before = (await storedRoom(slug)).liveScoreboard.logo
+
+    expect(await saveScoreboard(actor, slug, scoreboard({ logo: uploaded.id }))).toMatchObject({
+      ok: false,
+      error: 'invalid',
+      details: { logo: "This room doesn't offer that logo" },
+    })
+    expect((await storedRoom(slug)).liveScoreboard.logo).toBe(before)
   })
 
   it('refuses the 61st save in a minute with how long to wait (0016)', async () => {

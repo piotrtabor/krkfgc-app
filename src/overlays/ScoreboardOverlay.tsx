@@ -18,6 +18,9 @@ const NAME_SIZE = 26
 // Below this a name is hard to read on a 720p stream, so it ends in an
 // ellipsis instead of shrinking further.
 const NAME_MIN_SIZE = 16
+// The scoreboard logo's box, centered under the HUD (0019).
+const LOGO_WIDTH = 120
+const LOGO_HEIGHT = 136
 
 const cell: CSSProperties = {
   position: 'absolute',
@@ -56,8 +59,8 @@ function Name({ name, testId }: { name: string; testId: string }) {
 }
 
 /**
- * The scoreboard overlay (0037): P1 and P2 boxes with names and scores, and
- * the title box, placed by the game's HUD layout.
+ * The scoreboard overlay (0037): P1 and P2 boxes with names and scores, the
+ * title box and the scoreboard logo, placed by the game's HUD layout.
  */
 export function ScoreboardOverlay({ snapshot }: { snapshot: Snapshot }) {
   const { scoreboard, colors } = snapshot
@@ -103,6 +106,26 @@ export function ScoreboardOverlay({ snapshot }: { snapshot: Snapshot }) {
           </div>
         </div>
       </div>
+      {scoreboard.logo && (
+        <div
+          style={{
+            position: 'absolute',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            top: layout?.logoTop ?? 0,
+            width: LOGO_WIDTH,
+            height: LOGO_HEIGHT,
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- a library URL, versioned for caching (L4) */}
+          <img
+            data-testid="scoreboard-logo"
+            src={scoreboard.logo.url}
+            alt=""
+            style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+          />
+        </div>
+      )}
     </div>
   )
 }

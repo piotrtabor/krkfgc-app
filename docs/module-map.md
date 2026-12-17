@@ -81,8 +81,8 @@ Hides: Payload auth calls, roles (0004), the users-collection `create` trap, loc
 
 ### 8. Library (Payload collections + hooks) — `src/collections/library/`
 
-Collections: Games, Logos, MarqueeImages, BoxImages (0007, 0034). Games hold name, short code, dashboard screenshot and HUD layout numbers (required in v1).
-Interface (beyond Payload's own): `findUsages(collection, id) → { rooms, themes }`, `assetUrl(doc) → string` (content-versioned).
+Collections: Games, Logos, MarqueeImages, BoxImages, GameScreenshots (0007, 0034). Games hold name, short code, dashboard screenshot and HUD layout numbers (required in v1).
+Interface (beyond Payload's own): `findUsages(payload, collection, id, { req?, blockingOnly? }) → [{ collection, id, name }]` (every user of the item: rooms, themes, games; `req` reads inside a hook's transaction; `blockingOnly` leaves out fields that don't block a delete, such as a room's offer lists), `assetUrl(doc) → string` (content-versioned).
 Hides: the `beforeDelete` in-use block and its message, the `afterChange` hook that finds affected rooms and calls `notifyRoomsChanged` (live library edits, 0007), upload size and type rules (0016, 0021). Managed in `/admin` (0024).
 
 ### 9. Overlay renderer (browser) — `src/overlays/`

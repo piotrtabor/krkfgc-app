@@ -15,6 +15,7 @@ import {
 
 const saved: ScoreboardInput = {
   game: 1,
+  logo: 2,
   title: 'KRK FGC SF6 Swiss',
   p1Name: 'Daigo',
   p2Name: 'Justin',
@@ -50,10 +51,11 @@ describe('draftReducer', () => {
     expect(undone).toEqual({ saved: remote, savedAt: T1, draft: null })
   })
 
-  it('Reset clears names and scores, keeping the game and title', () => {
+  it('Reset clears names and scores, keeping the game, logo and title', () => {
     const state = draftReducer(clean, { type: 'reset' })
     expect(shown(state)).toEqual({
       game: 1,
+      logo: 2,
       title: 'KRK FGC SF6 Swiss',
       p1Name: '',
       p2Name: '',

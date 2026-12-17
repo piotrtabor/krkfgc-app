@@ -32,6 +32,9 @@ COPY --from=build /app/public ./public
 COPY seed/seed-data.example.json ./seed/
 # Next.js writes its cache here at runtime.
 RUN mkdir -p .next/cache && chown node:node .next/cache
+# Uploaded files. Owned by node here, so the empty `media` volume that
+# compose mounts over it starts with the same owner (issue 09).
+RUN mkdir -p media && chown node:node media
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]

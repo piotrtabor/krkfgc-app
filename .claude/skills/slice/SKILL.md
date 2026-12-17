@@ -10,6 +10,8 @@ Build one vertical slice: one `docs/issues/NN-*.md`, from its open design choice
 
 ## Steps
 
+While the e2e experiment runs: log every local `pnpm test:e2e` run, reruns included, in `docs/e2e-log.md` (rules there).
+
 1. **Pick.** Use the issue number in the arguments; without one, take the next issue in `docs/progress.md`'s build order. Read the issue, then branch `issue-NN-<short-name>` from an up-to-date `main`. _Done:_ on the branch, and the issue's `Depends on:` are all `done`.
 
 2. **Survey.** Compare the issue's "What to build" with the code: `grep` for what already exists, and read only the ADRs and PRD IDs the issue cites. _Done:_ the user sees a short list of what's left and a numbered list of the design choices it needs, each one a fork where a reasonable person could go two ways.

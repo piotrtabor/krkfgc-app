@@ -35,6 +35,8 @@ export const Rooms: CollectionConfig = {
       type: 'group',
       fields: [
         { name: 'games', type: 'relationship', relationTo: 'games', hasMany: true },
+        // The logos the scoreboard tab offers (issue 09, Decisions).
+        { name: 'logos', type: 'upload', relationTo: 'logos', hasMany: true },
         {
           name: 'titlePresets',
           type: 'array',
@@ -47,6 +49,8 @@ export const Rooms: CollectionConfig = {
       type: 'group',
       fields: [
         { name: 'game', type: 'relationship', relationTo: 'games', required: true },
+        // Empty: "No logo", and the overlay draws none (issue 09, Decisions).
+        { name: 'logo', type: 'upload', relationTo: 'logos' },
         { name: 'p1Name', type: 'text', defaultValue: '' },
         { name: 'p2Name', type: 'text', defaultValue: '' },
         { name: 'p1Score', type: 'number', required: true, defaultValue: 0 },

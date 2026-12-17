@@ -59,6 +59,7 @@ it('sends snapshots in read order, so a slow first read never overwrites a newer
   ).docs[0]
   const saved = saveScoreboard(actor, slug, {
     game: room.liveScoreboard.game,
+    logo: null,
     title: '',
     p1Name: '',
     p2Name: '',

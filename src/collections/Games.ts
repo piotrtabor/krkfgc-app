@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { libraryHooks } from './library/hooks'
+
 /** A fighting game (0034). */
 export const Games: CollectionConfig = {
   slug: 'games',
@@ -7,9 +9,19 @@ export const Games: CollectionConfig = {
   access: {
     read: () => true,
   },
+  hooks: libraryHooks('games'),
   fields: [
     { name: 'name', type: 'text', required: true },
     { name: 'shortCode', type: 'text', required: true, unique: true, index: true },
+    {
+      // The picture behind the boxes in the dashboard's preview (D2). Checked
+      // on save rather than `required`, which would make the column NOT NULL:
+      // games saved before issue 09 have none (issue 09, Decisions).
+      name: 'screenshot',
+      type: 'upload',
+      relationTo: 'game-screenshots',
+      validate: (value: unknown) => (value ? true : 'A game needs a screenshot.'),
+    },
     {
       // The numbers that line the scoreboard up with the game's own HUD.
       name: 'hudLayout',

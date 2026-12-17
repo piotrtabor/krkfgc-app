@@ -1,0 +1,31 @@
+# E2E experiment log
+
+Started 2026-12-16. Question: would sessions run more smoothly if local e2e runs waited until the end of a slice? The risk is a bug that an early run would catch but a run at the end would not, or would catch only after more work was built on top of it.
+
+## How to log
+
+Add one row for every local `pnpm test:e2e` run, including reruns. Take the time from Playwright's summary line, e.g. `12 passed (1.4m)`.
+
+A finding is **substantial** when a failure shows a real bug in the app that the unit and integration tests missed. These don't count: a flaky test, a test that is wrong, a setup problem (dev server not running, database not seeded, login rate limit). Log them anyway and say which kind they were.
+
+## Local runs
+
+| Date       | Slice | Step (tdd / verify / review fix) | Time  | Result              | Substantial? What it caught                                                                                                                                                                                      |
+| ---------- | ----- | -------------------------------- | ----- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-17 | 09    | tdd (part 6, logo e2e)           | —     | 1 failed (setup)    | No: setup problem. Playwright's Chromium wasn't installed in this folder (`pnpm exec playwright install chromium`)                                                                                               |
+| 2026-12-17 | 09    | tdd (part 6, logo e2e)           | 2.0m  | 27 passed           | No: first run of the logo checks, after parts 4–7 were built and green in int tests                                                                                                                              |
+| 2026-12-17 | 09    | verify (local production stack)  | 45.6s | 27 passed           | No. The stack itself first failed to start: the image carried local `media/` uploads, root-owned, so the app couldn't write to the volume. Found by starting the stack, before e2e ran; fixed in `.dockerignore` |
+| 2026-12-17 | 09    | review fix (after the PR review) | 3.4m  | 26 passed, 1 failed | No: most likely flaky. `toHaveURL` timed out after creating a room in a break test, on the first run after starting the dev server (pages compile on first visit). The break spec passed 4/4 alone right after   |
+| 2026-12-17 | 09    | review fix (rerun)               | 27.1s | 4 passed            | No: `break.e2e.spec.ts` alone                                                                                                                                                                                    |
+| 2026-12-17 | 09    | review fix (rerun, warm server)  | 2.7m  | 27 passed           | No: covers the review changes (oldest logo as the default, offered-only deletes)                                                                                                                                 |
+| 2026-12-17 | 09    | review fix (logo dropdown look)  | 44.2s | 7 passed            | No: `dashboard` and `scoreboard` specs, after the 36px thumbnails and the aligned "No logo"                                                                                                                      |
+
+## Baseline: CI (backfilled 2026-12-16)
+
+CI runs e2e on every push (`.github/workflows/ci.yml`). The last 40 runs (2026-12-14 to 2026-12-15, issues 05, 07 and 08 and small chores) took 3362 s in all (about 56 min, 38–120 s per run). One run failed, on `c9de70a` (issue 08): two timer tests in `tests/e2e/break.e2e.spec.ts` failed all three retries. Only comment changes came after it, so it was most likely flaky. No substantial findings.
+
+Local runs from earlier sessions weren't recorded.
+
+## Verdict
+
+Decide after issues 09 and 10.

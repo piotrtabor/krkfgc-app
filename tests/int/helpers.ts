@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 
 import type { Actor } from '@/access/actor'
 import { getPayloadClient } from '@/lib/payload'
+import { grayPng } from '@/seed/grayPng'
 import type { User } from '@/payload-types'
 
 /** A slug no other test uses, so tests never share rooms (0039). */
@@ -57,24 +58,35 @@ const handlers = {
 }
 
 /**
- * A request to Payload's REST API (`/api/...`), handled in this process by
- * the same handlers the app's route uses.
+ * Sends a request to Payload's REST API (`/api/...`), handled in this process
+ * by the same handlers the app's route uses. Each request gets its own
+ * client IP unless one is given, because the login limit counts per IP (0057).
  */
+async function send(
+  method: keyof typeof handlers,
+  path: string,
+  { token, ip, body, json }: { token?: string; ip?: string; body?: BodyInit; json?: boolean },
+) {
+  const headers = new Headers({ 'x-forwarded-for': ip ?? uniqueIp() })
+  if (json) headers.set('content-type', 'application/json')
+  if (token) headers.set('authorization', `JWT ${token}`)
+  const request = new Request(`http://localhost:3000/api${path}`, { method, headers, body })
+  const slug = path.split('?')[0].split('/').filter(Boolean)
+  return handlers[method](request, { params: Promise.resolve({ slug }) })
+}
+
+/** A JSON request to Payload's REST API, as `/admin` and curl send them. */
 export async function rest(
   method: keyof typeof handlers,
   path: string,
   { token, body, ip }: { token?: string; body?: unknown; ip?: string } = {},
 ) {
-  const headers = new Headers({ 'content-type': 'application/json' })
-  if (token) headers.set('authorization', `JWT ${token}`)
-  headers.set('x-forwarded-for', ip ?? uniqueIp())
-  const request = new Request(`http://localhost:3000/api${path}`, {
-    method,
-    headers,
+  const response = await send(method, path, {
+    token,
+    ip,
+    json: true,
     body: body === undefined ? undefined : JSON.stringify(body),
   })
-  const slug = path.split('?')[0].split('/').filter(Boolean)
-  const response = await handlers[method](request, { params: Promise.resolve({ slug }) })
   return { status: response.status, headers: response.headers, body: await response.json() }
 }
 
@@ -135,4 +147,63 @@ export function readEvents(response: Response) {
   }
 
   return { next, close: () => reader.cancel() }
+}
+
+/**
+ * A file upload to Payload's REST API, as the `/admin` form sends it:
+ * multipart, with the other fields as JSON in `_payload`. `PATCH` replaces
+ * an item's file.
+ */
+export async function restUpload(
+  path: string,
+  {
+    token,
+    file,
+    data = {},
+    method = 'POST',
+  }: {
+    token?: string
+    file: { name: string; type: string; bytes: Uint8Array }
+    data?: object
+    method?: 'POST' | 'PATCH'
+  },
+) {
+  const form = new FormData()
+  form.set('file', new Blob([file.bytes], { type: file.type }), file.name)
+  form.set('_payload', JSON.stringify(data))
+  const response = await send(method, path, { token, body: form })
+  return { status: response.status, headers: response.headers, body: await response.json() }
+}
+
+/** A `GET` to Payload's REST API that returns the raw response, for files. */
+export const restRaw = (path: string) => send('GET', path, {})
+
+/** A small PNG uploaded to a library collection, by default under a name no other test uses. */
+export async function uploadImage(
+  collection: 'logos' | 'marquee-images' | 'box-images' | 'game-screenshots',
+  token: string,
+  name = `Image ${randomUUID().slice(0, 8)}`,
+) {
+  const response = await restUpload(`/${collection}`, {
+    token,
+    file: { name: 'image.png', type: 'image/png', bytes: grayPng(12, 14) },
+    data: { name },
+  })
+  if (response.status !== 201) throw new Error(`Upload failed: ${response.status}`)
+  return response.body.doc as { id: number; url: string; filename: string; updatedAt: string }
+}
+
+/** A game no other test uses, with its own screenshot unless one is given. */
+export async function createGame(token: string, { screenshot }: { screenshot?: number } = {}) {
+  const payload = await getPayloadClient()
+  const suffix = randomUUID().slice(0, 6)
+  return payload.create({
+    collection: 'games',
+    data: {
+      name: `Game ${suffix}`,
+      shortCode: `g-${suffix}`,
+      screenshot: screenshot ?? (await uploadImage('game-screenshots', token)).id,
+      hudLayout: { playersTop: 0, playersGap: 400, titleTop: 0, logoTop: 922 },
+    },
+  })
 }
