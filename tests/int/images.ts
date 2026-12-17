@@ -14,6 +14,12 @@ export const unsizedSvg = () =>
     '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10" fill="#808080"/></svg>',
   )
 
+/** An SVG sized in percent with no `viewBox`, as design tools often export: no pixel size. */
+export const percentSvg = () =>
+  new TextEncoder().encode(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><rect width="10" height="10" fill="#808080"/></svg>',
+  )
+
 /** An SVG sized only by its `viewBox`. */
 export const viewBoxSvg = (width: number, height: number) =>
   new TextEncoder().encode(

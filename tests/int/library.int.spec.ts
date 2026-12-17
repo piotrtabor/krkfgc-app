@@ -8,7 +8,7 @@ import { getPayloadClient } from '@/lib/payload'
 import { seed } from '@/seed/seed'
 
 import { createMember, restRaw, restUpload } from './helpers'
-import { bigPng, png, svg, unsizedSvg, viewBoxSvg } from './images'
+import { bigPng, percentSvg, png, svg, unsizedSvg, viewBoxSvg } from './images'
 
 const LIBRARY_UPLOADS = ['logos', 'marquee-images', 'box-images', 'game-screenshots'] as const
 
@@ -77,6 +77,17 @@ describe('an image needs a size (issue 09, Decisions)', () => {
       expect(JSON.stringify(response.body.errors)).toMatch(/width and height, or a viewBox/)
     },
   )
+
+  it('an SVG sized in percent with no viewBox is refused, saying why', async () => {
+    const response = await restUpload('/logos', {
+      token,
+      file: { name: 'percent.svg', type: 'image/svg+xml', bytes: percentSvg() },
+      data: { name: name() },
+    })
+
+    expect(response.status).toBe(400)
+    expect(JSON.stringify(response.body.errors)).toMatch(/width and height, or a viewBox/)
+  })
 
   it('an SVG sized by its viewBox is accepted', async () => {
     const response = await restUpload('/marquee-images', {

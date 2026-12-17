@@ -29,13 +29,18 @@ function sandboxed(headers: Headers) {
 /**
  * Refuses an SVG with no size before Payload's own probe does, which would
  * only say "There was a problem while uploading the file" (issue 09,
- * Decisions). Without a size the overlays can't lay the image out.
+ * Decisions). Without a size the overlays can't lay the image out. A width
+ * or height in percent is no size, as in Payload's own probe.
  */
 const refuseUnsizedSvg: CollectionBeforeOperationHook = ({ req }) => {
   const file = req.file
   if (!file || file.mimetype !== 'image/svg+xml') return
   const root = /<svg\b[^>]*>/i.exec(file.data.toString('utf8'))?.[0] ?? ''
-  const sized = /\swidth=/i.test(root) && /\sheight=/i.test(root)
+  const hasLength = (name: string) => {
+    const value = new RegExp(`\\s${name}\\s*=\\s*["']\\s*([^"']*)`, 'i').exec(root)?.[1] ?? ''
+    return /^[\d.]/.test(value) && !value.trim().endsWith('%')
+  }
+  const sized = hasLength('width') && hasLength('height')
   if (!sized && !/\sviewBox=/i.test(root)) {
     throw new APIError(
       'This SVG has no size. Give its <svg> element a width and height, or a viewBox.',
