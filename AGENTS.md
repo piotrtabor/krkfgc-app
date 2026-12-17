@@ -20,6 +20,7 @@ Payload 3 inside Next.js, on Postgres. Hosted stream overlays for KRK FGC events
 - The public hostname lives only in `SITE_HOSTNAME` on the VPS (0042). Build absolute URLs with `siteUrl()`; never read the hostname in `next.config.ts` or a `NEXT_PUBLIC_` var, which are frozen at build time.
 - American English spelling (`color`, `center`), enforced by cspell in `pnpm lint` (0051). Add genuine project terms and names to `words` in `cspell.json`.
 - Comments say _why_ the code is the way it is, or cite the ADR that decided it. Plans and history live in `docs/issues/` and git, so a comment stays true until the code changes.
+- In a Payload hook, use `req.context` (not the hook's `context` argument), and only after your last `await`. A Payload call given `req` can replace `req.context`, so `req.context[key] = await …` writes into a discarded object.
 - Real tips and other private content stay out of the public repo: they go in `seed/seed-data.local.json`, which is gitignored (0027).
 
 ## Local setup
