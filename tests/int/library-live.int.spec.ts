@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import { getPayloadClient } from '@/lib/payload'
@@ -7,7 +6,15 @@ import { createRoom, saveScoreboard } from '@/rooms/commands'
 import type { Snapshot } from '@/rooms/snapshot'
 import { readSeedData, seed } from '@/seed/seed'
 
-import { createMember, readEvents, rest, restUpload, uniqueSlug } from './helpers'
+import {
+  createGame,
+  createMember,
+  readEvents,
+  rest,
+  restUpload,
+  uniqueSlug,
+  uploadImage,
+} from './helpers'
 import { png } from './images'
 
 let token: string
@@ -36,25 +43,6 @@ function openFeed(slug: string) {
   return events
 }
 
-async function newGame() {
-  const payload = await getPayloadClient()
-  const suffix = randomUUID().slice(0, 6)
-  const screenshot = await restUpload('/game-screenshots', {
-    token,
-    file: { name: 'shot.png', type: 'image/png', bytes: png(16, 9) },
-    data: { name: `Shot ${suffix}` },
-  })
-  return payload.create({
-    collection: 'games',
-    data: {
-      name: `Game ${suffix}`,
-      shortCode: `g-${suffix}`,
-      screenshot: screenshot.body.doc.id,
-      hudLayout: { playersTop: 0, playersGap: 400, titleTop: 0, logoTop: 922 },
-    },
-  })
-}
-
 async function firstGameId() {
   const payload = await getPayloadClient()
   return (await payload.find({ collection: 'games', sort: 'createdAt', limit: 1 })).docs[0].id
@@ -77,7 +65,7 @@ async function roomShowing(gameId: number) {
 
 describe('a library edit reaches open overlays (L4, 0007)', () => {
   it("a game edited in /admin: the room's overlay gets the new HUD layout", async () => {
-    const game = await newGame()
+    const game = await createGame(token)
     const slug = await roomShowing(game.id)
     const feed = openFeed(slug)
     await feed.next()
@@ -92,20 +80,15 @@ describe('a library edit reaches open overlays (L4, 0007)', () => {
     expect(update.snapshot.scoreboard.game?.hudLayout.logoTop).toBe(900)
   })
 
-  it("a logo edited in /admin: the room's overlay gets a new URL", async () => {
+  it("a logo's image replaced in /admin: the room's overlay gets a new URL (L4)", async () => {
+    const logo = await uploadImage('logos', token)
     const slug = uniqueSlug()
-    const uploaded = await restUpload('/logos', {
-      token,
-      file: { name: 'logo.png', type: 'image/png', bytes: png(12, 14) },
-      data: { name: `Logo ${slug}` },
-    })
-    const logo = uploaded.body.doc.id as number
     // Made after the logo, so the room offers it and can show it.
     expect(await createRoom(actor, { name: `Room ${slug}`, slug })).toMatchObject({ ok: true })
     expect(
       await saveScoreboard(actor, slug, {
         game: await firstGameId(),
-        logo,
+        logo: logo.id,
         title: '',
         p1Name: '',
         p2Name: '',
@@ -118,11 +101,13 @@ describe('a library edit reaches open overlays (L4, 0007)', () => {
 
     // Payload stores updatedAt in milliseconds; make sure the edit lands in a new one.
     await new Promise((resolve) => setTimeout(resolve, 5))
-    const response = await rest('PATCH', `/logos/${logo}`, {
+    const response = await restUpload(`/logos/${logo.id}`, {
       token,
-      body: { name: `Renamed ${slug}` },
+      method: 'PATCH',
+      file: { name: 'replaced.png', type: 'image/png', bytes: png(24, 28) },
     })
     expect(response.status).toBe(200)
+    expect(response.body.doc).toMatchObject({ width: 24, height: 28 })
 
     const after = ((await feed.next()).data as FeedMessage<Snapshot>).snapshot.scoreboard.logo
     expect(after?.url).toMatch(/\?v=\d+$/)
@@ -130,10 +115,10 @@ describe('a library edit reaches open overlays (L4, 0007)', () => {
   })
 
   it('an unused game edited: the overlay gets nothing', async () => {
-    const shown = await newGame()
+    const shown = await createGame(token)
     const slug = await roomShowing(shown.id)
     // Made after the room, so the room doesn't offer it (createRoom offers every game).
-    const unused = await newGame()
+    const unused = await createGame(token)
     const feed = openFeed(slug)
     await feed.next()
 

@@ -8,8 +8,7 @@ import type { DashboardSnapshot, Snapshot } from '@/rooms/snapshot'
 import { DEFAULT_TITLE_PRESETS } from '@/rooms/rules'
 import { readSeedData, seed } from '@/seed/seed'
 
-import { createMember, readEvents, restUpload, uniqueSlug } from './helpers'
-import { png } from './images'
+import { createMember, readEvents, uniqueSlug, uploadImage } from './helpers'
 
 let actor: Actor
 let games: { id: number; shortCode: string }[]
@@ -116,13 +115,8 @@ describe('createRoom', () => {
 
   it('offers every logo and shows the first by name (issue 09, Decisions)', async () => {
     const { token } = await createMember()
-    for (const name of ['zz-last', '!!-first']) {
-      await restUpload('/logos', {
-        token,
-        file: { name: 'logo.png', type: 'image/png', bytes: png(12, 14) },
-        data: { name: `${name} ${uniqueSlug()}` },
-      })
-    }
+    await uploadImage('logos', token)
+    await uploadImage('logos', token)
     const payload = await getPayloadClient()
     const logos = (await payload.find({ collection: 'logos', sort: 'name', pagination: false }))
       .docs
@@ -253,12 +247,8 @@ describe('saveScoreboard', () => {
 
   it('saves a logo the room offers, and "No logo"', async () => {
     const { token } = await createMember()
-    const uploaded = await restUpload('/logos', {
-      token,
-      file: { name: 'logo.png', type: 'image/png', bytes: png(12, 14) },
-      data: { name: `Logo ${uniqueSlug()}` },
-    })
-    const logo = uploaded.body.doc.id as number
+    const uploaded = await uploadImage('logos', token)
+    const logo = uploaded.id
     const slug = uniqueSlug()
     await createRoom(actor, { name: 'Logo save', slug })
 
@@ -276,16 +266,10 @@ describe('saveScoreboard', () => {
     const slug = uniqueSlug()
     await createRoom(actor, { name: 'Logo offer', slug })
     // Uploaded after the room, so the room doesn't offer it.
-    const uploaded = await restUpload('/logos', {
-      token,
-      file: { name: 'logo.png', type: 'image/png', bytes: png(12, 14) },
-      data: { name: `Logo ${uniqueSlug()}` },
-    })
+    const uploaded = await uploadImage('logos', token)
     const before = (await storedRoom(slug)).liveScoreboard.logo
 
-    expect(
-      await saveScoreboard(actor, slug, scoreboard({ logo: uploaded.body.doc.id })),
-    ).toMatchObject({
+    expect(await saveScoreboard(actor, slug, scoreboard({ logo: uploaded.id }))).toMatchObject({
       ok: false,
       error: 'invalid',
       details: { logo: "This room doesn't offer that logo" },

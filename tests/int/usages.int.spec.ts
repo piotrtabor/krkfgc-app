@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto'
 import type { Field } from 'payload'
 import { beforeAll, describe, expect, it } from 'vitest'
 
@@ -7,8 +6,7 @@ import { getPayloadClient } from '@/lib/payload'
 import { createRoom } from '@/rooms/commands'
 import { readSeedData, seed } from '@/seed/seed'
 
-import { createMember, rest, restUpload, uniqueSlug } from './helpers'
-import { png } from './images'
+import { createGame, createMember, rest, uniqueSlug, uploadImage } from './helpers'
 
 let token: string
 let actor: Awaited<ReturnType<typeof createMember>>['actor']
@@ -18,29 +16,6 @@ beforeAll(async () => {
   await seed(payload, readSeedData().data)
   ;({ token, actor } = await createMember())
 })
-
-async function newScreenshot() {
-  const response = await restUpload('/game-screenshots', {
-    token,
-    file: { name: 'shot.png', type: 'image/png', bytes: png(16, 9) },
-    data: { name: `Shot ${randomUUID().slice(0, 8)}` },
-  })
-  return response.body.doc.id as number
-}
-
-async function newGame(screenshot?: number) {
-  const payload = await getPayloadClient()
-  const suffix = randomUUID().slice(0, 6)
-  return payload.create({
-    collection: 'games',
-    data: {
-      name: `Game ${suffix}`,
-      shortCode: `g-${suffix}`,
-      screenshot: screenshot ?? (await newScreenshot()),
-      hudLayout: { playersTop: 0, playersGap: 400, titleTop: 0, logoTop: 922 },
-    },
-  })
-}
 
 /** A room made after the game, so it offers it (createRoom offers every game). */
 async function roomOffering() {
@@ -55,7 +30,7 @@ async function roomOffering() {
 
 describe('deleting a library item in use is refused (L3, 0007)', () => {
   it('a game a room offers: the message names the room, and the game stays', async () => {
-    const game = await newGame()
+    const game = await createGame(token)
     const room = await roomOffering()
 
     const response = await rest('DELETE', `/games/${game.id}`, { token })
@@ -69,8 +44,8 @@ describe('deleting a library item in use is refused (L3, 0007)', () => {
   })
 
   it("a game's screenshot: the message names the game, and the screenshot stays", async () => {
-    const screenshot = await newScreenshot()
-    const game = await newGame(screenshot)
+    const screenshot = (await uploadImage('game-screenshots', token)).id
+    const game = await createGame(token, { screenshot })
 
     const response = await rest('DELETE', `/game-screenshots/${screenshot}`, { token })
 
@@ -82,7 +57,7 @@ describe('deleting a library item in use is refused (L3, 0007)', () => {
   })
 
   it("a game deleted from /admin's list (bulk delete) stays, and the message names the room", async () => {
-    const game = await newGame()
+    const game = await createGame(token)
     const room = await roomOffering()
 
     const response = await rest('DELETE', `/games?where[id][in][0]=${game.id}`, { token })
@@ -95,7 +70,7 @@ describe('deleting a library item in use is refused (L3, 0007)', () => {
   })
 
   it('an unused item is deleted', async () => {
-    const screenshot = await newScreenshot()
+    const screenshot = (await uploadImage('game-screenshots', token)).id
 
     const response = await rest('DELETE', `/game-screenshots/${screenshot}`, { token })
 
@@ -105,7 +80,7 @@ describe('deleting a library item in use is refused (L3, 0007)', () => {
 
 describe('findUsages', () => {
   it('lists each user once, whichever of its fields points at the item', async () => {
-    const game = await newGame()
+    const game = await createGame(token)
     const room = await roomOffering()
     const payload = await getPayloadClient()
 
@@ -123,7 +98,13 @@ describe('findUsages', () => {
 
   it('returns an empty list for an unused item', async () => {
     const payload = await getPayloadClient()
-    expect(await findUsages(payload, 'game-screenshots', await newScreenshot())).toEqual([])
+    expect(
+      await findUsages(
+        payload,
+        'game-screenshots',
+        (await uploadImage('game-screenshots', token)).id,
+      ),
+    ).toEqual([])
   })
 })
 
