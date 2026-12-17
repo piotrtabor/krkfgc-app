@@ -10,10 +10,11 @@ A finding is **substantial** when a failure shows a real bug in the app that the
 
 ## Local runs
 
-| Date       | Slice | Step (tdd / verify / review fix) | Time | Result           | Substantial? What it caught                                                                                        |
-| ---------- | ----- | -------------------------------- | ---- | ---------------- | ------------------------------------------------------------------------------------------------------------------ |
-| 2026-12-17 | 09    | tdd (part 6, logo e2e)           | —    | 1 failed (setup) | No: setup problem. Playwright's Chromium wasn't installed in this folder (`pnpm exec playwright install chromium`) |
-| 2026-12-17 | 09    | tdd (part 6, logo e2e)           | 2.0m | 27 passed        | No: first run of the logo checks, after parts 4–7 were built and green in int tests                                |
+| Date       | Slice | Step (tdd / verify / review fix) | Time  | Result           | Substantial? What it caught                                                                                                                                                                                      |
+| ---------- | ----- | -------------------------------- | ----- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-17 | 09    | tdd (part 6, logo e2e)           | —     | 1 failed (setup) | No: setup problem. Playwright's Chromium wasn't installed in this folder (`pnpm exec playwright install chromium`)                                                                                               |
+| 2026-12-17 | 09    | tdd (part 6, logo e2e)           | 2.0m  | 27 passed        | No: first run of the logo checks, after parts 4–7 were built and green in int tests                                                                                                                              |
+| 2026-12-17 | 09    | verify (local production stack)  | 45.6s | 27 passed        | No. The stack itself first failed to start: the image carried local `media/` uploads, root-owned, so the app couldn't write to the volume. Found by starting the stack, before e2e ran; fixed in `.dockerignore` |
 
 ## Baseline: CI (backfilled 2026-12-16)
 
