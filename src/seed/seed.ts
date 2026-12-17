@@ -5,9 +5,9 @@ import type { Payload } from 'payload'
 import { z } from 'zod'
 
 import { ThemeColors } from '@/themes/colors'
+import { DEFAULT_OVERLAY_TEXTS, OverlayTexts, Tip } from '@/themes/texts'
 
 import { grayPng } from './grayPng'
-import { DEFAULT_OVERLAY_TEXTS, OverlayTexts, Tip } from '@/themes/texts'
 
 const SeedData = z.object({
   games: z.array(
@@ -70,13 +70,14 @@ export async function seed(
       where: { shortCode: { equals: game.shortCode } },
     })
     if (found.totalDocs === 0) {
+      const { file, standIn } = screenshotFile(assetsDir, game.shortCode)
       const screenshot = await payload.create({
         collection: 'game-screenshots',
         data: { name: game.name },
-        file: screenshotFile(assetsDir, game.shortCode),
+        file,
       })
       await payload.create({ collection: 'games', data: { ...game, screenshot: screenshot.id } })
-      created.push(`game ${game.shortCode}`)
+      created.push(`game ${game.shortCode}${standIn ? ' (gray stand-in screenshot)' : ''}`)
     }
   }
 
@@ -97,8 +98,9 @@ export async function seed(
   for (const name of logos) {
     const found = await payload.count({ collection: 'logos', where: { name: { equals: name } } })
     if (found.totalDocs === 0) {
-      await payload.create({ collection: 'logos', data: { name }, file: logoFile(assetsDir, name) })
-      created.push(`logo ${name}`)
+      const { file, standIn } = logoFile(assetsDir, name)
+      await payload.create({ collection: 'logos', data: { name }, file })
+      created.push(`logo ${name}${standIn ? ' (gray stand-in)' : ''}`)
     }
   }
 
@@ -108,6 +110,8 @@ export async function seed(
 /**
  * `assets/logos/<name>.png` or `.svg` from the gitignored seed assets
  * (0027), or a gray stand-in the size of the scoreboard's logo box.
+ * `standIn` goes in the seed's output, so a missing or misnamed file shows
+ * in the logs (at the cutover, issue 15) instead of on stream.
  */
 function logoFile(assetsDir: string, name: string) {
   for (const [ext, mimetype] of [
@@ -117,22 +121,26 @@ function logoFile(assetsDir: string, name: string) {
     const file = path.join(assetsDir, 'logos', `${name}.${ext}`)
     if (fs.existsSync(file)) {
       const data = fs.readFileSync(file)
-      return { name: `${name}.${ext}`, data, mimetype, size: data.length }
+      return { file: { name: `${name}.${ext}`, data, mimetype, size: data.length }, standIn: false }
     }
   }
   const data = Buffer.from(grayPng(120, 136))
-  return { name: `${name}.png`, data, mimetype: 'image/png', size: data.length }
+  return {
+    file: { name: `${name}.png`, data, mimetype: 'image/png', size: data.length },
+    standIn: true,
+  }
 }
 
 /**
  * `assets/screenshots/<shortCode>.png` from the gitignored seed assets
- * (0027), or a gray 1920×1080 stand-in when it isn't there.
+ * (0027), or a gray 1920×1080 stand-in when it isn't there (`standIn`).
  */
 function screenshotFile(assetsDir: string, shortCode: string) {
   const name = `${shortCode}.png`
   const file = path.join(assetsDir, 'screenshots', name)
-  const data = fs.existsSync(file) ? fs.readFileSync(file) : Buffer.from(grayPng(1920, 1080))
-  return { name, data, mimetype: 'image/png', size: data.length }
+  const standIn = !fs.existsSync(file)
+  const data = standIn ? Buffer.from(grayPng(1920, 1080)) : fs.readFileSync(file)
+  return { file: { name, data, mimetype: 'image/png', size: data.length }, standIn }
 }
 
 type MemberSeed = { email: string; password: string; displayName: string }

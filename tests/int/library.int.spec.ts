@@ -5,7 +5,7 @@ import path from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { getPayloadClient } from '@/lib/payload'
-import { seed } from '@/seed/seed'
+import { readSeedData, seed } from '@/seed/seed'
 
 import { createMember, restRaw, restUpload } from './helpers'
 import { bigPng, percentSvg, png, scriptSvg, svg, unsizedSvg, viewBoxSvg } from './images'
@@ -16,7 +16,9 @@ const name = () => `Item ${randomUUID().slice(0, 8)}`
 
 let token: string
 beforeAll(async () => {
-  await getPayloadClient()
+  // Seeded first, like every file: the games this file creates must never be
+  // the oldest, which new rooms start on.
+  await seed(await getPayloadClient(), readSeedData().data)
   ;({ token } = await createMember())
 })
 
@@ -129,7 +131,9 @@ describe('the seed (issue 09, Decisions)', () => {
     fs.mkdirSync(path.join(assets, 'screenshots'))
     fs.writeFileSync(path.join(assets, 'screenshots', `${shortCode}.png`), png(320, 180))
 
-    await seed(payload, { games: [game(shortCode)], themes: [], logos: [] }, assets)
+    expect(
+      await seed(payload, { games: [game(shortCode)], themes: [], logos: [] }, assets),
+    ).toEqual([`game ${shortCode}`])
 
     const [created] = (
       await payload.find({ collection: 'games', where: { shortCode: { equals: shortCode } } })
@@ -153,11 +157,13 @@ describe('the seed (issue 09, Decisions)', () => {
     expect(found.docs[0]).toMatchObject({ mimeType: 'image/svg+xml', width: 120, height: 136 })
   })
 
-  it('uses a gray 120×136 logo when the assets folder has none', async () => {
+  it('uses a gray 120×136 logo when the assets folder has none, and says so', async () => {
     const payload = await getPayloadClient()
     const name = `logo-${randomUUID().slice(0, 6)}`
 
-    await seed(payload, { games: [], themes: [], logos: [name] }, os.tmpdir())
+    expect(await seed(payload, { games: [], themes: [], logos: [name] }, os.tmpdir())).toEqual([
+      `logo ${name} (gray stand-in)`,
+    ])
 
     const [created] = (
       await payload.find({ collection: 'logos', where: { name: { equals: name } } })
@@ -165,11 +171,13 @@ describe('the seed (issue 09, Decisions)', () => {
     expect(created).toMatchObject({ mimeType: 'image/png', width: 120, height: 136 })
   })
 
-  it('uses a gray 1920×1080 stand-in when the assets folder has none', async () => {
+  it('uses a gray 1920×1080 screenshot when the assets folder has none, and says so', async () => {
     const payload = await getPayloadClient()
     const shortCode = `sb-${randomUUID().slice(0, 6)}`
 
-    await seed(payload, { games: [game(shortCode)], themes: [], logos: [] }, os.tmpdir())
+    expect(
+      await seed(payload, { games: [game(shortCode)], themes: [], logos: [] }, os.tmpdir()),
+    ).toEqual([`game ${shortCode} (gray stand-in screenshot)`])
 
     const [created] = (
       await payload.find({ collection: 'games', where: { shortCode: { equals: shortCode } } })
