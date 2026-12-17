@@ -11,7 +11,7 @@ import { CANVAS_HEIGHT, CANVAS_WIDTH } from './Canvas'
 type Break = Snapshot['break']
 
 /** Next gives an imported image as an object; Vite (in tests) as a URL. */
-const assetUrl = (asset: StaticImageData | string) =>
+const bundledSrc = (asset: StaticImageData | string) =>
   typeof asset === 'string' ? asset : asset.src
 
 /**
@@ -175,7 +175,7 @@ const Footer = memo(function Footer({ text }: { text: string }) {
     >
       <p style={{ margin: 0, fontSize: 20, filter: shadow }}>{text}</p>
       {/* eslint-disable-next-line @next/next/no-img-element -- a fixed asset on a fixed canvas */}
-      <img src={assetUrl(discordLogo)} alt="Discord" style={{ height: 56, filter: shadow }} />
+      <img src={bundledSrc(discordLogo)} alt="Discord" style={{ height: 56, filter: shadow }} />
     </div>
   )
 })
@@ -209,7 +209,7 @@ export function BreakOverlay({ snapshot, serverNow }: { snapshot: Snapshot; serv
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- a bundled image or a library URL (issue 07, Decisions) */}
         <img
-          src={breakState.mainLogo?.url ?? assetUrl(bijatykiLogo)}
+          src={breakState.mainLogo?.url ?? bundledSrc(bijatykiLogo)}
           alt="Main logo"
           style={{ height: 256, width: 'auto', alignSelf: 'flex-start', filter: shadow }}
         />
