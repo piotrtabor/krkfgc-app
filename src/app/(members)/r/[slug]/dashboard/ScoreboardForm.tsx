@@ -22,8 +22,12 @@ type ScoreboardTab = TabDraft<ScoreboardDraft> & {
   reset: () => void
   swapNames: () => void
   games: { id: number; name: string }[]
+  logos: { id: number; name: string; url: string }[]
   titlePresets: string[]
 }
+
+// The Select's value for "No logo": a Select item can't have a null value.
+const NO_LOGO = 'none'
 
 export function ScoreboardForm({ tab, status }: { tab: ScoreboardTab; status: FeedStatus }) {
   const { shown, edit, errors } = tab
@@ -75,6 +79,34 @@ export function ScoreboardForm({ tab, status }: { tab: ScoreboardTab; status: Fe
             <FieldError message={errors.game} />
           </div>
           <div className="grid gap-2">
+            <Label htmlFor="logo">Logo</Label>
+            <Select
+              items={[
+                { value: NO_LOGO, label: 'No logo' },
+                ...tab.logos.map((logo) => ({ value: String(logo.id), label: logo.name })),
+              ]}
+              value={shown.logo === null ? NO_LOGO : String(shown.logo)}
+              onValueChange={(value) =>
+                value && edit({ logo: value === NO_LOGO ? null : Number(value) })
+              }
+            >
+              <SelectTrigger id="logo" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_LOGO}>No logo</SelectItem>
+                {tab.logos.map((logo) => (
+                  <SelectItem key={logo.id} value={String(logo.id)}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a library URL, versioned for caching (L4) */}
+                    <img src={logo.url} alt="" className="size-6 object-contain" />
+                    {logo.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <FieldError message={errors.logo} />
+          </div>
+          <div className="grid gap-2 sm:col-span-2">
             <Label htmlFor="title">Title</Label>
             <div className="flex gap-2">
               <Input
