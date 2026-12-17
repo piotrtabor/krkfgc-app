@@ -18,6 +18,7 @@ A finding is **substantial** when a failure shows a real bug in the app that the
 | 2026-12-17 | 09    | review fix (after the PR review) | 3.4m  | 26 passed, 1 failed | No: most likely flaky. `toHaveURL` timed out after creating a room in a break test, on the first run after starting the dev server (pages compile on first visit). The break spec passed 4/4 alone right after   |
 | 2026-12-17 | 09    | review fix (rerun)               | 27.1s | 4 passed            | No: `break.e2e.spec.ts` alone                                                                                                                                                                                    |
 | 2026-12-17 | 09    | review fix (rerun, warm server)  | 2.7m  | 27 passed           | No: covers the review changes (oldest logo as the default, offered-only deletes)                                                                                                                                 |
+| 2026-12-17 | 09    | review fix (logo dropdown look)  | 44.2s | 7 passed            | No: `dashboard` and `scoreboard` specs, after the 36px thumbnails and the aligned "No logo"                                                                                                                      |
 
 ## Baseline: CI (backfilled 2026-12-16)
 

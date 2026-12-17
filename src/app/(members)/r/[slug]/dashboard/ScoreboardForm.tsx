@@ -95,12 +95,20 @@ export function ScoreboardForm({ tab, status }: { tab: ScoreboardTab; status: Fe
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NO_LOGO}>No logo</SelectItem>
+                <SelectItem value={NO_LOGO}>
+                  {/* An empty thumbnail's space, so "No logo" lines up with the names below. */}
+                  <span className="flex items-center gap-2">
+                    <span className="size-9" />
+                    No logo
+                  </span>
+                </SelectItem>
                 {tab.logos.map((logo) => (
                   <SelectItem key={logo.id} value={String(logo.id)}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- a library URL, versioned for caching (L4) */}
-                    <img src={logo.url} alt="" className="size-6 object-contain" />
-                    {logo.name}
+                    <span className="flex items-center gap-2">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- a library URL, versioned for caching (L4) */}
+                      <img src={logo.url} alt="" className="size-9 object-contain" />
+                      {logo.name}
+                    </span>
                   </SelectItem>
                 ))}
               </SelectContent>
