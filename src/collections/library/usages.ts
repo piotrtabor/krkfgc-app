@@ -22,7 +22,10 @@ export const USAGES: Record<LibraryCollection, User[]> = {
     { collection: 'rooms', field: 'roomSettings.games' },
     { collection: 'rooms', field: 'liveScoreboard.game' },
   ],
-  logos: [],
+  logos: [
+    { collection: 'rooms', field: 'roomSettings.logos' },
+    { collection: 'rooms', field: 'liveScoreboard.logo' },
+  ],
   'marquee-images': [],
   'box-images': [],
   'game-screenshots': [{ collection: 'games', field: 'screenshot' }],

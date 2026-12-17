@@ -166,6 +166,7 @@ export interface Room {
     | null;
   roomSettings?: {
     games?: (number | Game)[] | null;
+    logos?: (number | Logo)[] | null;
     titlePresets?:
       | {
           text: string;
@@ -175,6 +176,7 @@ export interface Room {
   };
   liveScoreboard: {
     game: number | Game;
+    logo?: (number | null) | Logo;
     p1Name?: string | null;
     p2Name?: string | null;
     p1Score: number;
@@ -269,6 +271,25 @@ export interface GameScreenshot {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "logos".
+ */
+export interface Logo {
+  id: number;
+  name: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "themes".
  */
 export interface Theme {
@@ -301,25 +322,6 @@ export interface Theme {
     | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "logos".
- */
-export interface Logo {
-  id: number;
-  name: string;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -499,6 +501,7 @@ export interface RoomsSelect<T extends boolean = true> {
     | T
     | {
         games?: T;
+        logos?: T;
         titlePresets?:
           | T
           | {
@@ -510,6 +513,7 @@ export interface RoomsSelect<T extends boolean = true> {
     | T
     | {
         game?: T;
+        logo?: T;
         p1Name?: T;
         p2Name?: T;
         p1Score?: T;
