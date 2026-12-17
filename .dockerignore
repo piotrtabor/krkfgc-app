@@ -1,6 +1,9 @@
 # Private content must never enter an image (0027).
 .env
 seed/seed-data.local.json
+seed/assets
+# Local uploads: the image would carry them, root-owned, into the media volume.
+media
 .git
 node_modules
 .next
