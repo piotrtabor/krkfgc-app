@@ -144,3 +144,22 @@ describe('a library delete reaches open dashboards (L3)', () => {
     expect(await games()).not.toContain(game.id)
   })
 })
+
+it("a logo a room only offers, renamed in /admin: the dashboard's dropdown gets the new name (L4)", async () => {
+  const logo = await uploadImage('logos', token)
+  const slug = uniqueSlug()
+  // Made after the logo, so the room offers it.
+  expect(await createRoom(actor, { name: `Room ${slug}`, slug })).toMatchObject({ ok: true })
+  const feed = openFeed(slug, 'dashboard')
+  const offeredName = async () =>
+    ((await feed.next()).data as FeedMessage<DashboardSnapshot>).snapshot.dashboard.logos.find(
+      ({ id }) => id === logo.id,
+    )?.name
+  expect(await offeredName()).toBeDefined()
+
+  expect(
+    (await rest('PATCH', `/logos/${logo.id}`, { token, body: { name: 'Renamed' } })).status,
+  ).toBe(200)
+
+  expect(await offeredName()).toBe('Renamed')
+})

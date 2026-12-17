@@ -35,6 +35,21 @@ async function roomSlugs(req: PayloadRequest, usages: Usage[]): Promise<string[]
   return docs.map((room) => room.slug)
 }
 
+/**
+ * Sends the rooms a fresh snapshot, from inside the save's transaction. A
+ * failure is logged, not thrown: a hook's error would roll the member's
+ * edit back, and the edit matters more than the live update, which the
+ * room's next save or an overlay reload makes up for.
+ */
+async function notifyRooms(req: PayloadRequest, slugs: string[]) {
+  if (slugs.length === 0) return
+  try {
+    await notifyRoomsChanged(slugs, { req })
+  } catch (err) {
+    req.payload.logger.error({ err, msg: 'A library change was saved, but its live update failed' })
+  }
+}
+
 /** Where `beforeDelete` leaves the rooms that offered an item, for `afterDelete`. */
 const offeredByKey = (collection: LibraryCollection, id: number | string) =>
   `offeredBy:${collection}:${id}`
@@ -65,7 +80,7 @@ const notifyOfferingRooms =
   (collection: LibraryCollection): CollectionAfterDeleteHook =>
   async ({ req, id }) => {
     const slugs = req.context[offeredByKey(collection, id)] as string[] | undefined
-    if (slugs?.length) await notifyRoomsChanged(slugs, { req })
+    await notifyRooms(req, slugs ?? [])
   }
 
 /**
@@ -77,7 +92,7 @@ const notifyUsersOnChange =
   (collection: LibraryCollection): CollectionAfterChangeHook =>
   async ({ req, doc }) => {
     const slugs = await roomSlugs(req, await findUsages(req.payload, collection, doc.id, { req }))
-    if (slugs.length > 0) await notifyRoomsChanged(slugs, { req })
+    await notifyRooms(req, slugs)
     return doc
   }
 
