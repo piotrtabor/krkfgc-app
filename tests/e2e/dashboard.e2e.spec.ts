@@ -59,6 +59,8 @@ test('without a draft, the fields and dropdowns follow a save from another tab',
   const { a, b } = await twoDashboards(browser)
 
   await pickGame(a, 'Street Fighter 6')
+  await a.getByRole('combobox', { name: 'Logo' }).click()
+  await a.getByRole('option', { name: 'No logo' }).click()
   await a.getByRole('combobox', { name: 'Title preset' }).click()
   await a.getByRole('option', { name: 'KRK FGC SF6 Swiss' }).click()
   await p1(a).getByLabel('Score').fill('2')
@@ -66,6 +68,7 @@ test('without a draft, the fields and dropdowns follow a save from another tab',
   await expect(a.getByRole('status')).toHaveText('Saved')
 
   await expect(game(b)).toHaveText(/^Street Fighter 6/)
+  await expect(b.getByRole('combobox', { name: 'Logo' })).toHaveText(/^No logo/)
   await expect(b.getByRole('combobox', { name: 'Title preset' })).toHaveText(/^KRK FGC SF6 Swiss/)
   await expect(b.getByLabel('Title', { exact: true })).toHaveValue('KRK FGC SF6 Swiss')
   await expect(p1(b).getByLabel('Score')).toHaveValue('2')
