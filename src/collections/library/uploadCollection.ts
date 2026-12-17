@@ -1,6 +1,8 @@
 import path from 'node:path'
 import type { CollectionConfig } from 'payload'
 
+import { type LibraryCollection, refuseDeleteInUse } from './usages'
+
 /** Uploads are at most 10 MB (L5, 0016). Payload refuses a larger one with a 413. */
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 
@@ -29,7 +31,10 @@ function sandboxed(headers: Headers) {
  * Payload reads each image's size from its header bytes, without sharp
  * (0052), and SVG is allowed (0021).
  */
-export function libraryUpload(slug: string, label: string): CollectionConfig {
+export function libraryUpload(
+  slug: Exclude<LibraryCollection, 'games'>,
+  label: string,
+): CollectionConfig {
   return {
     slug,
     labels: { singular: label, plural: `${label}s` },
@@ -40,6 +45,7 @@ export function libraryUpload(slug: string, label: string): CollectionConfig {
       update: ({ req }) => Boolean(req.user),
       delete: ({ req }) => Boolean(req.user),
     },
+    hooks: { beforeDelete: [refuseDeleteInUse(slug)] },
     upload: {
       staticDir: path.join(mediaDir(), slug),
       mimeTypes: ['image/*'],

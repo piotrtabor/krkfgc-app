@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { refuseDeleteInUse } from './library/usages'
+
 /** A fighting game (0034). */
 export const Games: CollectionConfig = {
   slug: 'games',
@@ -7,6 +9,7 @@ export const Games: CollectionConfig = {
   access: {
     read: () => true,
   },
+  hooks: { beforeDelete: [refuseDeleteInUse('games')] },
   fields: [
     { name: 'name', type: 'text', required: true },
     { name: 'shortCode', type: 'text', required: true, unique: true, index: true },
