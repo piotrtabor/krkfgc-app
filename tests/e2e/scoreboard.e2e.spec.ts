@@ -40,7 +40,7 @@ test('a dashboard save appears on the scoreboard overlay', async ({ browser }) =
   })
   await overlay.goto(`/r/${slug}/scoreboard`)
   await expect(overlay.getByTestId('p1-score')).toHaveText('0')
-  // A new room shows the seed's first logo by name (issue 09, Decisions).
+  // A new room shows the oldest logo, the seed's first (issue 09, Decisions).
   await expect(overlay.getByTestId('scoreboard-logo')).toHaveAttribute('src', /bijatyki/)
 
   await dashboard.getByRole('combobox', { name: 'Title preset' }).click()

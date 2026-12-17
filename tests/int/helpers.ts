@@ -178,15 +178,16 @@ export async function restUpload(
 /** A `GET` to Payload's REST API that returns the raw response, for files. */
 export const restRaw = (path: string) => send('GET', path, {})
 
-/** A small PNG uploaded to a library collection, under a name no other test uses. */
+/** A small PNG uploaded to a library collection, by default under a name no other test uses. */
 export async function uploadImage(
   collection: 'logos' | 'marquee-images' | 'box-images' | 'game-screenshots',
   token: string,
+  name = `Image ${randomUUID().slice(0, 8)}`,
 ) {
   const response = await restUpload(`/${collection}`, {
     token,
     file: { name: 'image.png', type: 'image/png', bytes: grayPng(12, 14) },
-    data: { name: `Image ${randomUUID().slice(0, 8)}` },
+    data: { name },
   })
   if (response.status !== 201) throw new Error(`Upload failed: ${response.status}`)
   return response.body.doc as { id: number; url: string; filename: string; updatedAt: string }

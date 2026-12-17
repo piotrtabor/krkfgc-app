@@ -113,13 +113,17 @@ describe('createRoom', () => {
     expect(DEFAULT_TITLE_PRESETS).toContain('KRK FGC SF6 Swiss')
   })
 
-  it('offers every logo and shows the first by name (issue 09, Decisions)', async () => {
+  it('offers every logo and shows the oldest, as for games (issue 09, Decisions)', async () => {
     const { token } = await createMember()
-    await uploadImage('logos', token)
-    await uploadImage('logos', token)
+    // An older logo last by name, then the newest, first by name: the room
+    // must start on the older one, whatever else the library holds.
+    await uploadImage('logos', token, `zzz ${uniqueSlug()}`)
+    const firstByName = await uploadImage('logos', token, `000 ${uniqueSlug()}`)
     const payload = await getPayloadClient()
-    const logos = (await payload.find({ collection: 'logos', sort: 'name', pagination: false }))
-      .docs
+    const find = async (sort: string) =>
+      (await payload.find({ collection: 'logos', sort, pagination: false })).docs
+    expect((await find('name'))[0].id).toBe(firstByName.id)
+    const logos = await find('createdAt')
     const slug = uniqueSlug()
 
     await createRoom(actor, { name: 'Logos', slug })

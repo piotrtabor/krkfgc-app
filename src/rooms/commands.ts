@@ -81,12 +81,12 @@ export async function createRoom(
   ).docs
   const game = games[0]
   if (!game) return { ok: false, error: 'no-game' }
-  // Every logo too, showing the first by name; an empty library means "No
-  // logo" (issue 09, Decisions).
+  // Every logo too, starting on the oldest as for games, so the seed's order
+  // picks it; an empty library means "No logo" (issue 09, Decisions).
   const logos = (
     await payload.find({
       collection: 'logos',
-      sort: 'name',
+      sort: 'createdAt',
       pagination: false,
       depth: 0,
       select: {},

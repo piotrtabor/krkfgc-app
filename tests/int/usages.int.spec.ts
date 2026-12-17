@@ -116,7 +116,7 @@ describe('deleting a library item in use is refused (L3, 0007)', () => {
   it("a logo a room only offers is deleted, and leaves the room's list", async () => {
     const logo = await uploadImage('logos', token)
     const room = await roomOffering()
-    // createRoom shows the first logo by name, which may be this one.
+    // Explicit, though createRoom starts on the oldest logo, never this new one.
     await show(room, { logo: null })
     expect((await offered(room)).logos).toContain(logo.id)
 
