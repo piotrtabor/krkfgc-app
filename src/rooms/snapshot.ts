@@ -4,7 +4,7 @@ import type { ScoreboardInput } from '@/live-state/scoreboard'
 import type { PayloadRequest } from 'payload'
 
 import { assetUrl } from '@/collections/library/assetUrl'
-import type { Game, Logo, Room, User } from '@/payload-types'
+import type { Game, Room, User } from '@/payload-types'
 import { getPayloadClient } from '@/lib/payload'
 import type { ThemeColors } from '@/themes/colors'
 import type { OverlayTexts } from '@/themes/texts'
