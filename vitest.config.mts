@@ -10,7 +10,12 @@ export default defineConfig({
     setupFiles: ['./vitest.setup.ts'],
     globalSetup: ['./tests/int/reset-database.ts'],
     // Unit tests sit next to their module; integration tests in tests/int (0039).
-    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'tests/int/**/*.int.spec.ts'],
+    include: [
+      'src/**/*.test.ts',
+      'src/**/*.test.tsx',
+      'ops/**/*.test.ts',
+      'tests/int/**/*.int.spec.ts',
+    ],
     // Integration tests share one Payload instance and database schema.
     fileParallelism: false,
     testTimeout: 30_000,
