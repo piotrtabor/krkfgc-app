@@ -10,13 +10,19 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 4. Domain modeling      | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary                                              | `GLOSSARY.md`, `docs/adr/`                     |
 | 5. Prototype            | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered) | branch `prototype/obs-sse`; result in ADR 0015 |
 | 6. Codebase design      | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040)                            | `docs/module-map.md`                           |
-| 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03, 05, 07, 08, 09 and 16 done; 10 next (order below)      | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
+| 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03, 05, 07, 08, 09, 10 and 16 done; 04 next (order below)  | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
 
-## Where we stopped (2026-12-18): issue 10 surveyed, six choices waiting for the user
+## Where we stopped (2026-12-18): issue 10 built, PR #16 open
 
-PR #15 is merged. Issue 10 is on branch `issue-10-customization-page` (`/slice 10`, step 3). The survey is done, and six design choices, each with a recommendation, are in issue 10's `## Choices proposed, waiting for the user`. Nothing is built yet.
+Issue 10 (customization) is built on `issue-10-customization-page`, PR #16 (https://github.com/piotrtabor/krkfgc-app/pull/16). CI is green, the code review's fixes are on the branch, and every acceptance check is ticked (check 3, box images on the scoreboard overlay, by the user's eye). Decisions are in issue 10's `## Decisions`. The ones a later issue builds on:
 
-**Next:** go through the six choices with the user one at a time, record the answers in `## Decisions`, then build test first.
+- **Saves to one room are queued** with `withRoomLock(slug, …)` (`src/rooms/lock.ts`). Payload writes the whole document on every update (`getFallbackValue`), so racing saves undid each other; ADR 0035 is corrected. Every new room command that writes reads and writes inside the lock, then notifies after it.
+- `ThemeValues` (`src/themes/values.ts`) is a theme's look: colors, texts, tips, `mainLogo`, `marquee` (at least one), `boxes` (built-in or three images). Issue 11's theme editor saves the same shape; `imageFields` and the color and text fields are shared by Themes and Rooms.
+- `roomSettings.resolution` ('720' … '2160', default '1080') feeds the OBS hint that issue 04 shows.
+- Event mode (no removals during an event) is deferred (`docs/deferred.md`).
+- test.krkfgc.pl themes and rooms have no images until the reseed at the cutover (15).
+
+**Next:** the user reviews and merges PR #16. Then issue 04.
 
 ## Earlier (2026-12-17, evening): PR #15 reviewed, waiting for the merge
 

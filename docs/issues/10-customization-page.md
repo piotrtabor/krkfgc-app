@@ -1,6 +1,6 @@
 # 10 Customization page
 
-Status: todo
+Status: done
 Covers: C1, C2, C3, C4, C7, O2, R3
 Depends on: 09
 
@@ -18,11 +18,11 @@ A member changes a room's look and its dashboard options at `/rooms/{slug}/custo
 
 ## Acceptance checks
 
-- [ ] Saving a new gradient changes an open break overlay without a reload.
-- [ ] A color like `red; background:url(x)` is refused; only strict hex passes.
-- [ ] Switching to box images changes the scoreboard overlay.
-- [ ] Integration test: a scoreboard save and a customization save racing on the same room both survive (0035).
-- [ ] A 720 px marquee image in a 1080p room shows the warning here and the badge on `/rooms`.
+- [x] Saving a new gradient changes an open break overlay without a reload.
+- [x] A color like `red; background:url(x)` is refused; only strict hex passes.
+- [x] Switching to box images changes the scoreboard overlay.
+- [x] Integration test: a scoreboard save and a customization save racing on the same room both survive (0035).
+- [x] A 720 px marquee image in a 1080p room shows the warning here and the badge on `/rooms`.
 
 ## Decisions
 
