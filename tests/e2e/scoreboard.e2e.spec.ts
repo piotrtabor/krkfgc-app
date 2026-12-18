@@ -68,5 +68,9 @@ test('a dashboard save appears on the scoreboard overlay', async ({ browser }) =
   await expect(overlay.getByTestId('p1-score')).toHaveText('2')
   await expect(overlay.getByTestId('p2-name')).toHaveText('Justin')
   await expect(overlay.getByTestId('p2-score')).toHaveText('1')
-  await expect(overlay.getByTestId('scoreboard-logo')).toHaveAttribute('src', /kusoge\.png\?v=\d+$/)
+  // Payload adds -1, -2… when a file of that name is already stored.
+  await expect(overlay.getByTestId('scoreboard-logo')).toHaveAttribute(
+    'src',
+    /kusoge(-\d+)?\.png\?v=\d+$/,
+  )
 })
