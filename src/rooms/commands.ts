@@ -17,6 +17,7 @@ import {
   DEFAULT_THEME_NAME,
   DEFAULT_TITLE_PRESETS,
   RenameRoomInput,
+  RoomRef,
 } from './rules'
 
 /**
@@ -206,7 +207,7 @@ export async function renameRoom(
  */
 export async function deleteRoom(actor: Actor | null, input: unknown): Promise<CommandResult> {
   if (!actor) return { ok: false, error: 'unauthenticated' }
-  const parsed = RenameRoomInput.pick({ slug: true }).safeParse(input)
+  const parsed = RoomRef.safeParse(input)
   if (!parsed.success) return { ok: false, error: 'invalid' }
   const { slug } = parsed.data
   const payload = await getPayloadClient()

@@ -51,5 +51,8 @@ export const canDeleteRoom = (
   room: { createdBy: number | null },
 ) => actor.isAdmin || room.createdBy === actor.userId
 
+/** Names an existing room, for the commands that act on one. */
+export const RoomRef = z.object({ slug: RoomSlug })
+
 /** Only the name: no input can carry a new slug (0006). */
-export const RenameRoomInput = z.object({ slug: z.string(), name: RoomName })
+export const RenameRoomInput = RoomRef.extend({ name: RoomName })

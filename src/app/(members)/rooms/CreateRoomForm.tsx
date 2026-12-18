@@ -15,12 +15,7 @@ import {
 import { DEFAULT_THEME_NAME } from '@/rooms/rules'
 
 import { createRoomAction, type CreateRoomState } from './actions'
-
-const messages: Record<string, string> = {
-  unauthenticated: 'Your session has ended. Reload the page to sign in again.',
-  'no-theme': 'That theme no longer exists. Pick another one.',
-  'no-game': 'No games exist yet. Run `pnpm seed`.',
-}
+import { roomErrorMessages } from './messages'
 
 /** `themes` are the theme names a room can start from (R4). */
 export function CreateRoomForm({ themes }: { themes: string[] }) {
@@ -57,10 +52,14 @@ export function CreateRoomForm({ themes }: { themes: string[] }) {
               ))}
             </SelectContent>
           </Select>
+          {/* With no-theme, details carry the missing name, not a message. */}
+          {state?.error === 'invalid' && state.details?.themeName && (
+            <p className="text-sm text-destructive">{state.details.themeName}</p>
+          )}
         </div>
       )}
-      {state && messages[state.error] && (
-        <p className="text-sm text-destructive">{messages[state.error]}</p>
+      {state && roomErrorMessages[state.error] && (
+        <p className="text-sm text-destructive">{roomErrorMessages[state.error]}</p>
       )}
       <Button type="submit" disabled={pending}>
         Create room

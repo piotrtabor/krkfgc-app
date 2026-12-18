@@ -122,9 +122,9 @@ export function RoomRow({ room }: { room: RoomRowData }) {
                 <dd>{room.obsSize}</dd>
               </dl>
               <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1 text-sm">
-                <Address label="Scoreboard" what="scoreboard" url={room.urls.scoreboard} />
-                <Address label="Break" what="break" url={room.urls.break} />
-                <Address label="Dashboard" what="dashboard" url={room.urls.dashboard} />
+                <Address label="Scoreboard" url={room.urls.scoreboard} />
+                <Address label="Break" url={room.urls.break} />
+                <Address label="Dashboard" url={room.urls.dashboard} />
               </dl>
               <div className="flex gap-2">
                 <RenameRoomDialog slug={room.slug} name={room.name} />
@@ -138,12 +138,12 @@ export function RoomRow({ room }: { room: RoomRowData }) {
   )
 }
 
-function Address({ label, what, url }: { label: string; what: string; url: string }) {
+function Address({ label, url }: { label: string; url: string }) {
   return (
     <>
       <dt className="text-muted-foreground">{label}</dt>
       <dd className="min-w-0">
-        <CopyButton value={url} label={`Copy ${what} URL`} className="max-w-full">
+        <CopyButton value={url} label={`Copy ${label.toLowerCase()} URL`} className="max-w-full">
           <code className="truncate">{url}</code>
         </CopyButton>
       </dd>

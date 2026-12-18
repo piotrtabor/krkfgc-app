@@ -14,11 +14,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
 import { renameRoomAction, type RoomFormState } from './actions'
-
-const messages: Record<string, string> = {
-  unauthenticated: 'Your session has ended. Reload the page to sign in again.',
-  'not-found': 'This room no longer exists.',
-}
+import { roomErrorMessages } from './messages'
 
 /** Renames a room; the slug stays (R5). */
 export function RenameRoomDialog({ slug, name }: { slug: string; name: string }) {
@@ -49,8 +45,8 @@ export function RenameRoomDialog({ slug, name }: { slug: string; name: string })
               <p className="text-sm text-destructive">{error.details.name}</p>
             )}
           </div>
-          {error && messages[error.error] && (
-            <p className="text-sm text-destructive">{messages[error.error]}</p>
+          {error && roomErrorMessages[error.error] && (
+            <p className="text-sm text-destructive">{roomErrorMessages[error.error]}</p>
           )}
           <Button type="submit" disabled={pending}>
             Save name

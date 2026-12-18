@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useState } from 'react'
 
 import {
   AlertDialog,
@@ -15,20 +15,23 @@ import {
 import { Button } from '@/components/ui/button'
 
 import { deleteRoomAction, type RoomFormState } from './actions'
-
-const messages: Record<string, string> = {
-  unauthenticated: 'Your session has ended. Reload the page to sign in again.',
-  forbidden: 'Only the member who created this room, or an admin, can delete it.',
-  'not-found': 'This room no longer exists.',
-}
+import { roomErrorMessages } from './messages'
 
 /** Deletes a room after a confirm (R6; issue 04, Decisions). */
 export function DeleteRoomDialog({ slug, name }: { slug: string; name: string }) {
-  const [state, action, pending] = useActionState<RoomFormState, FormData>(deleteRoomAction, null)
-  const error = state && !state.ok ? messages[state.error] : null
+  const [open, setOpen] = useState(false)
+  const [state, action, pending] = useActionState<RoomFormState, FormData>(
+    async (previous, form) => {
+      const result = await deleteRoomAction(previous, form)
+      if (result?.ok) setOpen(false)
+      return result
+    },
+    null,
+  )
+  const error = state && !state.ok ? roomErrorMessages[state.error] : null
 
   return (
-    <AlertDialog>
+    <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger render={<Button variant="destructive" size="sm" />}>
         Delete
       </AlertDialogTrigger>
@@ -44,12 +47,7 @@ export function DeleteRoomDialog({ slug, name }: { slug: string; name: string })
           <input type="hidden" name="slug" value={slug} />
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            {/* Solid red: the last step before something that can't be undone. */}
-            <Button
-              type="submit"
-              disabled={pending}
-              className="bg-destructive text-white hover:bg-destructive/90"
-            >
+            <Button type="submit" variant="destructiveSolid" disabled={pending}>
               Delete room
             </Button>
           </AlertDialogFooter>
