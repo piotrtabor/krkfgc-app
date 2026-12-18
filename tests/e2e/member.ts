@@ -3,6 +3,13 @@ import { expect, type Page } from '@playwright/test'
 /** Where the signed-in session is saved for the tests that reuse it. */
 export const MEMBER_SESSION = 'playwright/.auth/member.json'
 
+/**
+ * A phone's window: the scoreboard tab is the plain form there. Wider than
+ * 1024 px it is the preview (D2), so tests that type into the plain form
+ * set this.
+ */
+export const PHONE = { width: 400, height: 900 }
+
 /** A browser with no session, like OBS or a signed-out visitor. */
 export const SIGNED_OUT = { cookies: [], origins: [] }
 
@@ -43,3 +50,9 @@ export async function createRoom(page: Page, name: string, slug: string, theme?:
   }
   await dialog.getByRole('button', { name: 'Create room' }).click()
 }
+
+/**
+ * The tab's DRAFT! mark. The desktop preview has one too, hidden on a phone,
+ * and Playwright counts hidden elements, so only the one shown counts.
+ */
+export const draftMark = (page: Page) => page.getByText('DRAFT!').filter({ visible: true })

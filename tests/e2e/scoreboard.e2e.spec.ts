@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test'
 
-import { createRoom, SIGNED_OUT } from './member'
+import { createRoom, SIGNED_OUT, PHONE } from './member'
+
+// These type into the plain form, which a phone shows (issue 06).
+test.use({ viewport: PHONE })
 
 // OBS is often set up before the room exists (0048, O10).
 test('an overlay opened before its room exists starts drawing once the room is created', async ({
@@ -45,7 +48,9 @@ test('a dashboard save appears on the scoreboard overlay', async ({ browser }) =
 
   await dashboard.getByRole('combobox', { name: 'Title preset' }).click()
   await dashboard.getByRole('option', { name: 'KRK FGC SF6 Swiss' }).click()
-  await expect(dashboard.getByLabel('Title', { exact: true })).toHaveValue('KRK FGC SF6 Swiss')
+  await expect(dashboard.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue(
+    'KRK FGC SF6 Swiss',
+  )
 
   const p1 = dashboard.getByRole('group', { name: 'P1' })
   const p2 = dashboard.getByRole('group', { name: 'P2' })
