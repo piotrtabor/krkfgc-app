@@ -2,17 +2,32 @@
 
 The plan follows the process in `docs/brief.md`. Read this file first when you pick up the work in a new session.
 
-| Step                    | Status                                                                                                                                         | Output                                         |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| 1. Read `../overlay`    | Done; user confirmed 2026-12-04                                                                                                                | `docs/current-overlay.md`                      |
-| 2. Grilling (with docs) | Done; frontier empty, user confirmed shared understanding                                                                                      | ADRs 0001–0034, `docs/deferred.md`             |
-| 3. Research             | Done for all decisions so far                                                                                                                  | `docs/research/*.md`                           |
-| 4. Domain modeling      | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary                                                     | `GLOSSARY.md`, `docs/adr/`                     |
-| 5. Prototype            | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered)        | branch `prototype/obs-sse`; result in ADR 0015 |
-| 6. Codebase design      | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040)                                   | `docs/module-map.md`                           |
-| 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03, 04, 05, 07, 08, 09, 10, 11 and 16 done; 06 next (order below) | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
+| Step                    | Status                                                                                                                                  | Output                                         |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| 1. Read `../overlay`    | Done; user confirmed 2026-12-04                                                                                                         | `docs/current-overlay.md`                      |
+| 2. Grilling (with docs) | Done; frontier empty, user confirmed shared understanding                                                                               | ADRs 0001–0034, `docs/deferred.md`             |
+| 3. Research             | Done for all decisions so far                                                                                                           | `docs/research/*.md`                           |
+| 4. Domain modeling      | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary                                              | `GLOSSARY.md`, `docs/adr/`                     |
+| 5. Prototype            | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered) | branch `prototype/obs-sse`; result in ADR 0015 |
+| 6. Codebase design      | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040)                            | `docs/module-map.md`                           |
+| 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01–11 and 16 done; 12 next (order below)                           | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
 
-## Where we stopped (2026-12-18, night): issue 11 done, PR #18 merged
+## Where we stopped (2026-12-18, late night): issue 06 built, PR #20 open
+
+Issue 06 (desktop preview) is built on `issue-06-desktop-preview`, PR #20 (https://github.com/piotrtabor/krkfgc-app/pull/20). CI is green, the code review's fixes are on the branch, every acceptance check is verified by e2e, and the issue is `done`. The user checked the look on the dev server. Decisions are in issue 06's `## Decisions`. The ones a later issue builds on:
+
+- `<ScoreboardOverlay fields>` takes the dashboard's inputs in the texts' places, at the texts' fitted size; with no slots it renders as before. Issue 12's font change reaches the preview through it.
+- The dashboard reads the room at depth 2 (overlays stay at depth 1): `dashboard.games` is `OfferedGame[]`, with each game's `hudLayout` and screenshot URL.
+- Desktop and phone are switched by CSS only; both layouts render. E2E specs that type into the plain form set `test.use({ viewport: PHONE })`, and `draftMark` finds only the DRAFT! shown (`tests/e2e/member.ts`).
+- Accepted gap: a screenshot's file replaced in `/admin` reaches open dashboards only on the next save or reload.
+- The dev database's 7 games carry the old app's screenshots (attached by hand, dev only).
+- The e2e experiment has a tentative verdict (`docs/e2e-log.md`): full runs at the end of a slice, only the spec being written before. Confirm or overturn it after one more slice.
+
+This branch includes PR #19's docs commit, so the two merge in either order.
+
+**Next:** the user reviews and merges PR #20 (and #19). Then issue 12 (visual parity and font), with `/slice 12`.
+
+## Earlier (2026-12-18, night): issue 11 done, PR #18 merged
 
 Issue 11 (themes) is built on `issue-11-themes`, PR #18 (https://github.com/piotrtabor/krkfgc-app/pull/18). CI is green, and the code review's fixes are on the branch. All four acceptance checks are ticked: the user checked check 1 (load krashout, the overlays change; edit krashout in `/admin`, they don't) by eye. PR #18 was merged 2026-12-18 after the user's review, and the issue is `done`. Decisions are in issue 11's `## Decisions`. The ones a later issue builds on:
 

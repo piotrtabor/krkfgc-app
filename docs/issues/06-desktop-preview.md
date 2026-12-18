@@ -1,6 +1,6 @@
 # 06 Desktop WYSIWYG preview
 
-Status: todo
+Status: done
 Covers: D2
 Depends on: 05
 
@@ -13,9 +13,9 @@ On a desktop (≥ 1024 px) the scoreboard tab shows the game's screenshot with t
 
 ## Acceptance checks
 
-- [ ] At 1280 px wide the preview shows; at 400 px the plain form shows.
-- [ ] Typing a name updates the preview immediately, before Save.
-- [ ] Switching the game swaps the screenshot and moves the boxes to that game's HUD layout.
+- [x] At 1280 px wide the preview shows; at 400 px the plain form shows.
+- [x] Typing a name updates the preview immediately, before Save.
+- [x] Switching the game swaps the screenshot and moves the boxes to that game's HUD layout.
 
 ## Decisions
 
