@@ -24,15 +24,23 @@ A member changes a room's look and its dashboard options at `/rooms/{slug}/custo
 - [ ] Integration test: a scoreboard save and a customization save racing on the same room both survive (0035).
 - [ ] A 720 px marquee image in a 1080p room shows the warning here and the badge on `/rooms`.
 
+## Decisions
+
+- **The room keeps its box image picks while it uses built-in boxes** (2026-12-18). `boxes: { style: 'builtIn' | 'images', p1Image, p2Image, titleImage }`, one field list on Themes and Rooms; `ThemeValues` requires the three images only for `images` (a zod discriminated union). Switching back to images is one click, as the 8 colors stay while images are used. Each image slot on the customize page has a × that clears it, so a member can free an image for deletion in `/admin` (a kept image blocks its delete, and the 409 names the room). Rejected: clearing the picks on a switch to built-in (switching back means picking three again), and deleting library images from the customize page (library deletes stay in `/admin`, 0024).
+
+- **Missing images: optional main logo, one marquee image at Save, no backfill** (2026-12-18). The main logo is optional; empty means the bundled KRK FGC logo, as before. `ThemeValues` requires at least one marquee image when the customize page is saved (C1), but the database allows none, so existing rooms stay valid and keep the black marquee base until someone saves their customization. No count rule beyond one: the overlay repeats the set to fill the width (0022). The migration adds empty columns only: an upload's id differs per database, so SQL can't pick it. The seed gives the themes marquee images (from `seed/assets/` or gray stand-ins), which `createRoom` copies. Existing rooms are disposable until the cutover reseed (15). Rejected: a required main logo (existing rows would need a value the migration can't know).
+
+- **A save can't drop the game on the scoreboard from the offered games** (2026-12-18, the user's call). `saveCustomization` refuses it with "<game> is on the scoreboard now. Switch the game on the dashboard first.", and refuses an empty list. Unlike the logo (which switches to "No logo", issue 09), switching the game would move the boxes to another HUD layout on a live stream. Rejected: switching to the oldest offered game. Also considered: an admin-only "event on" switch that locks every removal; deferred with its estimate in `docs/deferred.md`.
+
 ## Choices proposed, waiting for the user (2026-12-18)
 
 Prepared while the user was away. Each needs a yes or another option before it moves to `## Decisions`. Nothing is built yet.
 
-1. **Box style and box images.** One shared field list on Themes and Rooms: `boxes: { style: 'builtIn' | 'images', p1Image, p2Image, titleImage }` (uploads from `box-images`). `ThemeValues` requires all three images only for `style: 'images'` (a zod discriminated union). **Recommended: A, keep the three picks while the style is built-in**, as the 8 colors stay while images are used, so switching back is one click. Cost: a box image a built-in room keeps can't be deleted from the library; the 409 names the room. Rejected: B, clearing the picks (switching back means picking three images again).
+1. Decided: see `## Decisions`.
 
-2. **Rooms and themes with no images yet.** **Recommended:** the main logo is optional, and empty means the bundled KRK FGC logo, as today. Marquee images: `ThemeValues` requires at least one at Save (C1), but the database column allows none, and the overlay keeps its black base. The migration adds empty columns and backfills nothing, because uploads can't be picked in SQL. The seed gives the themes marquee images (from `seed/assets/` or gray stand-ins), and `createRoom` copies them. Existing rooms (dev, test.krkfgc.pl, both disposable before the cutover reseed) get images the first time someone saves their customization. Rejected: a required main logo (existing rows would need a value the migration can't know).
+2. Decided: see `## Decisions`.
 
-3. **A save that drops the game on the scoreboard from the offered games.** **Recommended: refuse the save** with a message like "Tekken 8 is on the scoreboard now. Switch the game on the dashboard first." At least one game must stay offered. Unlike the logo (which switches to "No logo"), switching the game would move the HUD boxes on a live stream mid-match. Rejected: switching to the oldest offered game. Product decision, so the user's call.
+3. Decided: see `## Decisions`.
 
 4. **Resolution.** **Recommended:** a select of four 16:9 presets: 1280×720, 1920×1080 (default), 2560×1440, 3840×2160. Stored as the height (720/1080/1440/2160); the width follows from 16:9 (0018). A migration backfills 1080. Rejected: free width and height (0018 allows 16:9 only, and odd sizes only make typos).
 
