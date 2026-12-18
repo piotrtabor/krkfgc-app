@@ -26,6 +26,7 @@ A finding is **substantial** when a failure shows a real bug in the app that the
 | 2026-12-18 | 11    | tdd (theme controls, red)        | 11.9s | 1 passed, 1 failed  | No: the planned red. The Save as theme button didn't exist yet                                                                                                                                                   |
 | 2026-12-18 | 11    | tdd (theme controls)             | 6.2s  | 1 passed, 1 failed  | No: the test was wrong. The spec's `save` helper's `name: 'Save'` also matched "Save as theme…"; fixed with `exact: true`                                                                                        |
 | 2026-12-18 | 11    | tdd (rerun)                      | 10.3s | 2 passed            | No: first green run of Load and Save as theme                                                                                                                                                                    |
+| 2026-12-18 | 11    | verify                           | 1.8m  | 34 passed           | No: the full suite after the slice was built                                                                                                                                                                     |
 
 ## Baseline: CI (backfilled 2026-12-16)
 

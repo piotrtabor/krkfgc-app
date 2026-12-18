@@ -64,6 +64,7 @@ it('a scoreboard save and a customization save, racing on one room, both survive
     .docs[0]
   const game = relationId(room.liveScoreboard.game)
   const customization = {
+    themeName: room.themeName,
     colors: room.colors,
     overlayTexts: room.overlayTexts,
     tips: [],
