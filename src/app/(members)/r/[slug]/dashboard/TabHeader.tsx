@@ -6,10 +6,6 @@ import type { TabDraft } from '@/dashboard/useDashboard'
 import { useNow } from '@/lib/useNow'
 import type { FeedStatus } from '@/realtime/client'
 
-export function FieldError({ message }: { message?: string }) {
-  return message ? <p className="text-sm text-destructive">{message}</p> : null
-}
-
 const feedNotices: Partial<Record<FeedStatus, string>> = {
   reconnecting: 'Reconnecting to live updates…',
   busy: 'This room has too many open connections. Trying again in 30 s.',

@@ -21,7 +21,7 @@ export const RESOLUTION_OPTIONS = Resolution.options.map((value) => ({
 
 /**
  * The marquee images shorter than the room's height: the break overlay
- * upscales them, and they look soft. Customization warns about them and the
+ * scales them up, and they look soft. Customization warns about them and the
  * rooms page shows a badge, but neither blocks (0018, C7, R3).
  */
 export function shortMarqueeImages<T extends { height?: number | null }>(

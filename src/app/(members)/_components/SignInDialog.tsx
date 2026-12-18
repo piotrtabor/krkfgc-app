@@ -13,8 +13,8 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
-import { signInAgainAction, type SignInAgainState } from '../../../login/actions'
-import { signInMessages } from '../../../login/messages'
+import { signInAgainAction, type SignInAgainState } from '../login/actions'
+import { signInMessages } from '../login/messages'
 
 /**
  * Opens when a save or the feed finds the session expired (0030). Signing in

@@ -1,6 +1,6 @@
 import type { Actor } from '@/access/actor'
 import { getPayloadClient } from '@/lib/payload'
-import { relationId } from '@/lib/relationId'
+import { relationId, relationIdOrNull } from '@/lib/relationId'
 import { rateLimit } from '@/limits'
 import { BreakInput, type BreakState, DEFAULT_BREAK, toBreakState } from '@/live-state/break'
 import { ScoreboardInput } from '@/live-state/scoreboard'
@@ -155,17 +155,15 @@ export async function createRoom(
 
 /** A theme's images as ids, for a room's copy (0022). */
 function themeImages(theme: Theme) {
-  const id = (value: number | { id: number } | null | undefined) =>
-    value == null ? null : relationId(value)
   const boxes = theme.boxes
   return {
-    mainLogo: id(theme.mainLogo),
+    mainLogo: relationIdOrNull(theme.mainLogo),
     marquee: (theme.marquee ?? []).map(relationId),
     boxes: {
       style: boxes?.style ?? 'builtIn',
-      p1Image: id(boxes?.p1Image),
-      p2Image: id(boxes?.p2Image),
-      titleImage: id(boxes?.titleImage),
+      p1Image: relationIdOrNull(boxes?.p1Image),
+      p2Image: relationIdOrNull(boxes?.p2Image),
+      titleImage: relationIdOrNull(boxes?.titleImage),
     },
   }
 }

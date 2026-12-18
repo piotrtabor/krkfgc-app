@@ -16,18 +16,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import { saveErrorMessage } from '@/dashboard/draft'
 import { formatTimeAgo } from '@/dashboard/timeAgo'
 import type { LastSave } from '@/rooms/snapshot'
 import { useNow } from '@/lib/useNow'
 import type { CustomizationDraft } from '@/rooms/customization'
-import { RESOLUTION_OPTIONS, type Resolution, shortMarqueeImages } from '@/rooms/resolution'
-import { themeColorKeys } from '@/themes/colors'
-import { COLOR_LABELS, TEXT_LABELS } from '@/themes/fields'
+import { Resolution, RESOLUTION_OPTIONS, shortMarqueeImages } from '@/rooms/resolution'
+import { HexColor, themeColorKeys } from '@/themes/colors'
+import { BOX_STYLE_OPTIONS, COLOR_LABELS, TEXT_LABELS } from '@/themes/fields'
 import { overlayTextKeys } from '@/themes/texts'
 
-import { SignInDialog } from '../../../r/[slug]/dashboard/SignInDialog'
-import { FieldError } from '../../../r/[slug]/dashboard/TabHeader'
+import { FieldError } from '../../../_components/FieldError'
+import { SignInDialog } from '../../../_components/SignInDialog'
 import { saveCustomizationAction } from './actions'
 
 export type LibraryImage = { id: number; name: string; url: string; width: number; height: number }
@@ -234,7 +235,7 @@ export function CustomizeForm({
   const byId = (images: LibraryImage[], id: number | null) =>
     images.find((image) => image.id === id)
   const marquee = draft.marquee.flatMap((id) => byId(library.marqueeImages, id) ?? [])
-  const tooShort = shortMarqueeImages(marquee, draft.resolution as Resolution)
+  const tooShort = shortMarqueeImages(marquee, draft.resolution)
 
   const save = () =>
     startTransition(async () => {
@@ -280,7 +281,7 @@ export function CustomizeForm({
             <Select
               items={RESOLUTION_OPTIONS}
               value={draft.resolution}
-              onValueChange={(value) => value && edit({ resolution: value })}
+              onValueChange={(value) => value && edit({ resolution: Resolution.parse(value) })}
             >
               <SelectTrigger id="resolution" className="w-full">
                 <SelectValue />
@@ -359,7 +360,7 @@ export function CustomizeForm({
                     className="h-8 w-10 shrink-0 cursor-pointer rounded border"
                     // The picker shows black while the text isn't a valid hex.
                     value={
-                      /^#[0-9a-f]{6}$/i.test(draft.colors[key]) ? draft.colors[key] : '#000000'
+                      HexColor.safeParse(draft.colors[key]).success ? draft.colors[key] : '#000000'
                     }
                     onChange={(e) => edit({ colors: { ...draft.colors, [key]: e.target.value } })}
                   />
@@ -428,21 +429,19 @@ export function CustomizeForm({
           <div className="grid gap-2 sm:max-w-md">
             <Label htmlFor="boxStyle">Scoreboard boxes</Label>
             <Select
-              items={[
-                { value: 'builtIn', label: 'Built-in boxes in the colors above' },
-                { value: 'images', label: 'Box images' },
-              ]}
+              items={BOX_STYLE_OPTIONS}
               value={draft.boxes.style}
-              onValueChange={(style) =>
-                style && edit({ boxes: { ...draft.boxes, style: style as 'builtIn' | 'images' } })
-              }
+              onValueChange={(style) => style && edit({ boxes: { ...draft.boxes, style } })}
             >
               <SelectTrigger id="boxStyle" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="builtIn">Built-in boxes in the colors above</SelectItem>
-                <SelectItem value="images">Box images</SelectItem>
+                {BOX_STYLE_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
             <p className="text-sm text-muted-foreground">
@@ -459,13 +458,26 @@ export function CustomizeForm({
           ).map(([key, label]) => (
             <div key={key} className="grid gap-2 sm:max-w-md">
               <Label htmlFor={key}>{label}</Label>
-              <ImageSelect
-                id={key}
-                images={library.boxImages}
-                value={draft.boxes[key]}
-                noneLabel="None"
-                onChange={(id) => edit({ boxes: { ...draft.boxes, [key]: id } })}
-              />
+              <div className="flex gap-2">
+                <ImageSelect
+                  id={key}
+                  images={library.boxImages}
+                  value={draft.boxes[key]}
+                  noneLabel="None"
+                  onChange={(id) => edit({ boxes: { ...draft.boxes, [key]: id } })}
+                />
+                {/* Frees the image for deletion in /admin (issue 10, Decisions). */}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  aria-label={`Clear ${label}`}
+                  disabled={draft.boxes[key] === null}
+                  onClick={() => edit({ boxes: { ...draft.boxes, [key]: null } })}
+                >
+                  <X />
+                </Button>
+              </div>
               <FieldError message={errors[`boxes.${key}`]} />
             </div>
           ))}
@@ -495,9 +507,8 @@ export function CustomizeForm({
               onChange={(tips) => edit({ tips })}
               render={(text, index) => (
                 <>
-                  <textarea
+                  <Textarea
                     aria-label={`Tip ${index + 1}`}
-                    className="min-h-16 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm"
                     value={text}
                     onChange={(e) =>
                       edit({ tips: draft.tips.map((t, i) => (i === index ? e.target.value : t)) })

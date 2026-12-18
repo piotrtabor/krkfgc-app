@@ -1,9 +1,10 @@
 import { z } from 'zod'
 
+import { RecordId as Id } from '@/lib/relationId'
+
 import { ThemeColors } from './colors'
 import { OverlayTexts, Tip } from './texts'
 
-const Id = z.number().int().positive()
 const pick = (what: string) =>
   z
     .number({ error: `Pick ${what}` })
@@ -32,8 +33,8 @@ export const Boxes = z.discriminatedUnion('style', [
 export type Boxes = z.infer<typeof Boxes>
 
 /**
- * A theme's look (0022), as customization saves it into a room's copy and
- * issue 11 saves it into a theme. Images are library ids.
+ * A theme's look (0022), the same on a theme and on a room's copy. Images
+ * are library ids.
  */
 export const ThemeValues = z.object({
   colors: ThemeColors,

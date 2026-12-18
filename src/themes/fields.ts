@@ -75,11 +75,16 @@ export const tipsField: ArrayField = {
   ],
 }
 
+/** The scoreboard box styles, for `/admin` and the customize page. */
+export const BOX_STYLE_OPTIONS = [
+  { label: 'Built-in boxes in the theme colors', value: 'builtIn' },
+  { label: 'Box images', value: 'images' },
+] as const
+
 /**
  * The theme's images (0022), on Themes and on each Room's copy. Optional in
- * the database, so rooms made before issue 10 stay valid; `ThemeValues`
- * requires a marquee image when the customize page saves (issue 10,
- * Decisions).
+ * the database, so a room without them stays valid; `ThemeValues` requires a
+ * marquee image when the customize page saves (issue 10, Decisions).
  */
 export const imageFields: Field[] = [
   // Empty: the break overlay draws the bundled KRK FGC logo.
@@ -95,10 +100,7 @@ export const imageFields: Field[] = [
         type: 'select',
         required: true,
         defaultValue: 'builtIn',
-        options: [
-          { label: 'Built-in boxes in the theme colors', value: 'builtIn' },
-          { label: 'Box images', value: 'images' },
-        ],
+        options: [...BOX_STYLE_OPTIONS],
       },
       // Kept while the style is built in (issue 10, Decisions).
       { name: 'p1Image', label: 'P1 box image', type: 'upload', relationTo: 'box-images' },

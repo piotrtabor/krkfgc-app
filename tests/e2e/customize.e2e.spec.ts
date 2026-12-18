@@ -21,7 +21,11 @@ async function uploadMarquee(page: Page, height: number) {
   const name = `e2e marquee ${height} ${Date.now().toString(36)}`
   const response = await page.request.post('/api/marquee-images', {
     multipart: {
-      file: { name: `${name}.png`, mimeType: 'image/png', buffer: Buffer.from(grayPng(64, height)) },
+      file: {
+        name: `${name}.png`,
+        mimeType: 'image/png',
+        buffer: Buffer.from(grayPng(64, height)),
+      },
       _payload: JSON.stringify({ name }),
     },
   })
@@ -82,4 +86,18 @@ test('a marquee image shorter than the room shows a warning here and a badge on 
   await page.goto(`/rooms/${slug}/customize`)
   await pick(page, 'Resolution (the OBS browser source size)', '1280×720')
   await expect(page.getByTestId('marquee-warning')).toBeHidden()
+})
+
+test('a × clears a box image pick, so the image can be deleted in /admin (issue 10, Decisions)', async ({
+  page,
+}) => {
+  await customizeNewRoom(page, 'E2E box images')
+  const p1 = page.getByRole('combobox', { name: 'P1 box image' })
+  const clear = page.getByRole('button', { name: 'Clear P1 box image' })
+
+  await pick(page, 'P1 box image', 'p1')
+  await expect(p1).toHaveText(/p1/)
+  await clear.click()
+  await expect(p1).toHaveText(/None/)
+  await expect(clear).toBeDisabled()
 })

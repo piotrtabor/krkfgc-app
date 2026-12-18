@@ -25,7 +25,8 @@ import {
 import { useNow } from '@/lib/useNow'
 import type { FeedStatus } from '@/realtime/client'
 
-import { FieldError, TabHeader } from './TabHeader'
+import { FieldError } from '../../../_components/FieldError'
+import { TabHeader } from './TabHeader'
 
 const messageTypes: { value: MessageType; label: string }[] = [
   { value: 'default', label: 'Default' },

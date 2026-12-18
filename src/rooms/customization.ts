@@ -1,12 +1,11 @@
 import { z } from 'zod'
 
-import { relationId } from '@/lib/relationId'
+import { RecordId as Id, relationId, relationIdOrNull } from '@/lib/relationId'
 import type { Room } from '@/payload-types'
 import { ThemeValues } from '@/themes/values'
 
 import { Resolution } from './resolution'
 
-const Id = z.number().int().positive()
 const TitlePreset = z
   .string()
   .trim()
@@ -30,8 +29,7 @@ export type CustomizationInput = z.infer<typeof CustomizationInput>
  * The page's draft: like the input, but the box images can be empty while a
  * member is still picking them; the save checks them (`ThemeValues`).
  */
-export type CustomizationDraft = Omit<CustomizationInput, 'boxes' | 'resolution'> & {
-  resolution: string
+export type CustomizationDraft = Omit<CustomizationInput, 'boxes'> & {
   boxes: {
     style: 'builtIn' | 'images'
     p1Image: number | null
@@ -40,22 +38,19 @@ export type CustomizationDraft = Omit<CustomizationInput, 'boxes' | 'resolution'
   }
 }
 
-const idOrNull = (value: number | { id: number } | null | undefined) =>
-  value == null ? null : relationId(value)
-
 /** A room as the customize page starts editing it. */
 export function customizationFromRoom(room: Room): CustomizationDraft {
   return {
     colors: { ...room.colors },
     overlayTexts: { ...room.overlayTexts },
     tips: (room.tips ?? []).map((tip) => tip.text),
-    mainLogo: idOrNull(room.mainLogo),
+    mainLogo: relationIdOrNull(room.mainLogo),
     marquee: (room.marquee ?? []).map(relationId),
     boxes: {
       style: room.boxes.style,
-      p1Image: idOrNull(room.boxes.p1Image),
-      p2Image: idOrNull(room.boxes.p2Image),
-      titleImage: idOrNull(room.boxes.titleImage),
+      p1Image: relationIdOrNull(room.boxes.p1Image),
+      p2Image: relationIdOrNull(room.boxes.p2Image),
+      titleImage: relationIdOrNull(room.boxes.titleImage),
     },
     resolution: room.roomSettings.resolution,
     games: (room.roomSettings.games ?? []).map(relationId),

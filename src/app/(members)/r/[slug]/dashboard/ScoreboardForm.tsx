@@ -17,7 +17,8 @@ import type { TabDraft } from '@/dashboard/useDashboard'
 import type { FeedStatus } from '@/realtime/client'
 import type { OfferedLogo } from '@/rooms/snapshot'
 
-import { FieldError, TabHeader } from './TabHeader'
+import { FieldError } from '../../../_components/FieldError'
+import { TabHeader } from './TabHeader'
 
 type ScoreboardTab = TabDraft<ScoreboardDraft> & {
   reset: () => void
