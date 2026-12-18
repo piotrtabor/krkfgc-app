@@ -34,13 +34,15 @@ export type Snapshot = {
     game: { name: string; shortCode: string; hudLayout: HudLayout } | null
     /** Null: "No logo", and the overlay draws none (issue 09, Decisions). */
     logo: { url: string } | null
+    /** Null: the built-in boxes in the theme's colors (0021). */
+    boxes: { p1: { url: string }; p2: { url: string }; title: { url: string } } | null
   }
   break: BreakState & {
     texts: OverlayTexts
     tips: string[]
-    /** Null: the overlay draws the bundled KRK FGC logo (issue 07, Decisions). */
+    /** Null: the overlay draws the bundled KRK FGC logo (issue 10, Decisions). */
     mainLogo: { url: string } | null
-    /** Empty: no marquee images yet (issue 07, Decisions). */
+    /** Empty in a room no one has customized yet: a black base (issue 10, Decisions). */
     marquee: { url: string; width: number; height: number }[]
   }
 }
@@ -75,8 +77,26 @@ export type DashboardSnapshot = Snapshot & {
   }
 }
 
-const isPopulated = (item: number | Logo | null | undefined): item is Logo =>
-  typeof item === 'object' && item !== null
+/** An upload a depth-1 read populated, as opposed to a bare id or nothing. */
+const isPopulated = <T extends { url?: string | null }>(
+  item: number | T | null | undefined,
+): item is T & { url: string } => typeof item === 'object' && item !== null && Boolean(item.url)
+
+/** A populated upload's versioned URL (L4), or null. */
+function versioned(item: number | { url?: string | null; updatedAt: string } | null | undefined) {
+  return isPopulated(item) ? { url: assetUrl(item) } : null
+}
+
+/** The three box images, or null for the built-in boxes (0021). */
+function boxImages(boxes: Room['boxes']): Snapshot['scoreboard']['boxes'] {
+  if (boxes.style !== 'images') return null
+  const p1 = versioned(boxes.p1Image)
+  const p2 = versioned(boxes.p2Image)
+  const title = versioned(boxes.titleImage)
+  // Only a save checks for all three (`ThemeValues`); a deleted image's
+  // column is set to null, and a part-image scoreboard would be wrong.
+  return p1 && p2 && title ? { p1, p2, title } : null
+}
 
 function lastSave(savedBy: number | User | null | undefined, savedAt: string | null | undefined) {
   if (!savedAt) return null
@@ -99,7 +119,6 @@ export function toSnapshot(room: Room, audience: Audience): Snapshot | Dashboard
     breakStateKeys.map((key) => [key, room.liveBreak?.[key] ?? DEFAULT_BREAK[key]]),
   ) as BreakState
   const game = typeof live.game === 'object' ? (live.game as Game) : null
-  const logo = isPopulated(live.logo) ? live.logo : null
 
   const snapshot: Snapshot = {
     slug: room.slug,
@@ -117,14 +136,19 @@ export function toSnapshot(room: Room, audience: Audience): Snapshot | Dashboard
             hudLayout: { ...game.hudLayout },
           }
         : null,
-      logo: logo?.url ? { url: assetUrl({ url: logo.url, updatedAt: logo.updatedAt }) } : null,
+      logo: versioned(live.logo),
+      boxes: boxImages(room.boxes),
     },
     break: {
       ...savedBreak,
       texts: { ...room.overlayTexts },
       tips: (room.tips ?? []).map((tip) => tip.text),
-      mainLogo: null,
-      marquee: [],
+      mainLogo: versioned(room.mainLogo),
+      marquee: (room.marquee ?? []).filter(isPopulated).map((image) => ({
+        url: assetUrl(image),
+        width: image.width ?? 0,
+        height: image.height ?? 0,
+      })),
     },
   }
   if (audience === 'overlay') return snapshot
@@ -154,12 +178,7 @@ export function toSnapshot(room: Room, audience: Audience): Snapshot | Dashboard
         .map(({ id, name, shortCode }) => ({ id, name, shortCode })),
       logos: (room.roomSettings?.logos ?? [])
         .filter(isPopulated)
-        .filter((item) => item.url)
-        .map(({ id, name, url, updatedAt }) => ({
-          id,
-          name,
-          url: assetUrl({ url: url!, updatedAt }),
-        })),
+        .map(({ id, name, url, updatedAt }) => ({ id, name, url: assetUrl({ url, updatedAt }) })),
       titlePresets: (room.roomSettings?.titlePresets ?? []).map((preset) => preset.text),
     },
   }

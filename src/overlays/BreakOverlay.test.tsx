@@ -34,6 +34,7 @@ const snapshot = (): Snapshot => ({
     p2Score: 0,
     game: null,
     logo: null,
+    boxes: null,
   },
   break: {
     showMessage: true,

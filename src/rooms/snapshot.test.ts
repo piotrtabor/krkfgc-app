@@ -42,6 +42,18 @@ const logo = (id: number, name: string): Logo => ({
   updatedAt: '2026-12-16T10:00:00.000Z',
 })
 
+/** A library image as a depth-1 read gives it. */
+const image = (id: number, collection: string, width = 600, height = 1080) => ({
+  id,
+  name: `${collection} ${id}`,
+  url: `/api/${collection}/file/${id}.png`,
+  width,
+  height,
+  createdAt: '',
+  updatedAt: '2026-12-16T10:00:00.000Z',
+})
+const version = '?v=1797415200000'
+
 const saver = { id: 3, displayName: 'Ania', email: 'ania@example.com' } as User
 
 const room = (liveGame: Room['liveScoreboard']['game']): Room => ({
@@ -102,12 +114,12 @@ describe('toSnapshot', () => {
         p2Score: 2,
         game: { name: 'Tekken 8', shortCode: 't8', hudLayout: game.hudLayout },
         logo: null,
+        boxes: null,
       },
       break: {
         ...breakSlice,
         texts: overlayTexts,
         tips: ['Tip one', 'Tip two'],
-        // No library images yet (issue 07, Decisions).
         mainLogo: null,
         marquee: [],
       },
@@ -153,6 +165,38 @@ describe('toSnapshot', () => {
     expect(toSnapshot(shown, 'overlay').scoreboard.logo).toEqual({
       url: '/api/logos/file/kusoge.png?v=1797415200000',
     })
+  })
+
+  it("gives the break overlay the theme's main logo and marquee images, in order, with sizes", () => {
+    const themed: Room = {
+      ...room(game),
+      mainLogo: image(4, 'logos'),
+      marquee: [image(9, 'marquee-images', 800, 720), image(8, 'marquee-images')],
+    }
+    const { mainLogo, marquee } = toSnapshot(themed, 'overlay').break
+    expect(mainLogo).toEqual({ url: `/api/logos/file/4.png${version}` })
+    expect(marquee).toEqual([
+      { url: `/api/marquee-images/file/9.png${version}`, width: 800, height: 720 },
+      { url: `/api/marquee-images/file/8.png${version}`, width: 600, height: 1080 },
+    ])
+  })
+
+  it('gives the scoreboard the three box images when the boxes are images (O2)', () => {
+    const boxes = {
+      p1Image: image(1, 'box-images'),
+      p2Image: image(2, 'box-images'),
+      titleImage: image(3, 'box-images'),
+    }
+    const withImages: Room = { ...room(game), boxes: { style: 'images', ...boxes } }
+    expect(toSnapshot(withImages, 'overlay').scoreboard.boxes).toEqual({
+      p1: { url: `/api/box-images/file/1.png${version}` },
+      p2: { url: `/api/box-images/file/2.png${version}` },
+      title: { url: `/api/box-images/file/3.png${version}` },
+    })
+
+    // Picks kept while the boxes are built in don't reach the overlay (issue 10, Decisions).
+    const builtIn: Room = { ...room(game), boxes: { style: 'builtIn', ...boxes } }
+    expect(toSnapshot(builtIn, 'overlay').scoreboard.boxes).toBeNull()
   })
 
   it('has no logo when the room shows "No logo"', () => {
