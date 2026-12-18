@@ -2,7 +2,7 @@ import config from '@payload-config'
 import { REST_DELETE, REST_GET, REST_PATCH, REST_POST } from '@payloadcms/next/routes'
 import { randomUUID } from 'node:crypto'
 
-import type { Actor } from '@/access/actor'
+import { type Actor, toActor } from '@/access/actor'
 import { getPayloadClient } from '@/lib/payload'
 import { grayPng } from '@/seed/grayPng'
 import type { User } from '@/payload-types'
@@ -37,7 +37,7 @@ export async function createMember({ role = 'member' }: { role?: User['role'] } 
     data: { email, password },
     req: { headers: new Headers({ 'x-forwarded-for': uniqueIp() }) },
   })
-  const actor: Actor = { userId: user.id, displayName: user.displayName }
+  const actor: Actor = toActor(user)
   return { user, email, password, token: token!, actor }
 }
 

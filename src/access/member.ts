@@ -2,7 +2,7 @@ import { createLocalReq, generatePayloadCookie, logoutOperation, refreshOperatio
 
 import { getPayloadClient } from '@/lib/payload'
 
-import type { Actor } from './actor'
+import { type Actor, toActor } from './actor'
 
 /**
  * The signed-in member, or null. It only checks the session: pages can't
@@ -12,7 +12,7 @@ import type { Actor } from './actor'
 export async function currentMember(headers: Headers): Promise<Actor | null> {
   const payload = await getPayloadClient()
   const { user } = await payload.auth({ headers })
-  return user ? { userId: user.id, displayName: user.displayName } : null
+  return user ? toActor(user) : null
 }
 
 /**
@@ -30,7 +30,7 @@ export async function refreshedToken(headers: Headers) {
     collection: payload.collections.users,
     req,
   })
-  const member: Actor = { userId: user.id, displayName: user.displayName }
+  const member: Actor = toActor(user)
   return { token, member, cookie: await sessionCookie(token) }
 }
 
