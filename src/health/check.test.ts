@@ -1,8 +1,10 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { healthResponse } from './check'
 
 describe('healthResponse', () => {
+  afterEach(() => vi.restoreAllMocks())
+
   it('answers 200 when the probe succeeds', async () => {
     const res = await healthResponse(async () => {}, 1000)
     expect(res.status).toBe(200)

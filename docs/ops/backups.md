@@ -31,7 +31,8 @@ The VPS clock must be UTC (`timedatectl`). It is on Hetzner's Ubuntu images.
 ## Checking
 
 - `./restic.sh snapshots`: one snapshot a week, the newest 8.
-- `cat backup-work/last-run.log`: the last run's output. `backup-work/cron.log` has every run's output.
+- `cat backup-work/last-run.log`: the last run's output. `backup.log` has every cron run's output.
+- A backup run by hand in the same week as the cron run: `forget` keeps one snapshot per week, the newest, so the next run in that week replaces it.
 - healthchecks.io's page for the check: each ping, with the log's end as its body.
 
 ## Restore
@@ -41,7 +42,7 @@ This works on the same VPS (bad data) or on a new one (after `ops/vps/setup.sh` 
 1. **On a new VPS only:** do setup steps 2 and 4 with the same `RESTIC_REPOSITORY` and `RESTIC_PASSWORD`, not step 5, and run `docker compose up -d postgres`.
 2. **Get the snapshot.** `latest`, or an ID from `./restic.sh snapshots`:
    ```sh
-   rm -rf backup-work/restore
+   docker run --rm -v "$PWD/backup-work:/w" alpine rm -rf /w/restore
    ./restic.sh restore latest --target /backup-work/restore
    ```
    The dump lands in `backup-work/restore/backup-work/krkfgc.sql`, and the files in `backup-work/restore/media/`.
@@ -59,7 +60,11 @@ This works on the same VPS (bad data) or on a new one (after `ops/vps/setup.sh` 
      alpine sh -c 'find /media -mindepth 1 -delete && cp -a /from/. /media/'
    ```
 6. **Start everything:** `docker compose up -d`. The dump holds the migrations table, so the app runs only migrations newer than the backup.
-7. **Check:** sign in, open `/rooms`, and open a room's overlay. Then `rm -rf backup-work/restore`: it holds members' data.
+7. **Check:** sign in, open `/rooms`, and open a room's overlay.
+8. **Remove the restored copy,** which holds members' data. restic wrote it as root, so it is removed through a container:
+   ```sh
+   docker run --rm -v "$PWD/backup-work:/w" alpine rm -rf /w/restore
+   ```
 
 ## Restore log
 

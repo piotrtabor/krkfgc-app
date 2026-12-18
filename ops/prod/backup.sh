@@ -12,13 +12,15 @@ log=backup-work/last-run.log
 
 run() {
   echo "Backup started $(date -u +%FT%TZ)"
+  # The dump holds members' data: removed when the run's subshell exits,
+  # whether the run succeeded or not.
+  trap 'rm -f backup-work/krkfgc.sql' EXIT
   # Plain SQL: restic deduplicates it well week to week, and a restore is
   # one psql command. pg_dump reads one consistent snapshot while the app runs.
   docker compose exec -T postgres pg_dump -U krkfgc --no-owner krkfgc > backup-work/krkfgc.sql
   ./restic.sh backup --tag weekly /backup-work/krkfgc.sql /media
   ./restic.sh forget --tag weekly --keep-weekly 8 --prune
   ./restic.sh check
-  rm backup-work/krkfgc.sql
   echo "Backup finished $(date -u +%FT%TZ)"
 }
 
