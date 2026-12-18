@@ -12,7 +12,13 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 6. Codebase design      | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040)                            | `docs/module-map.md`                           |
 | 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03, 05, 07, 08, 09 and 16 done; 10 next (order below)      | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
 
-## Where we stopped (2026-12-17, evening): PR #15 reviewed, waiting for the merge
+## Where we stopped (2026-12-18): issue 10 surveyed, six choices waiting for the user
+
+PR #15 is merged. Issue 10 is on branch `issue-10-customization-page` (`/slice 10`, step 3). The survey is done, and six design choices, each with a recommendation, are in issue 10's `## Choices proposed, waiting for the user`. Nothing is built yet.
+
+**Next:** go through the six choices with the user one at a time, record the answers in `## Decisions`, then build test first.
+
+## Earlier (2026-12-17, evening): PR #15 reviewed, waiting for the merge
 
 The file-by-file review of PR #15 is done (8 steps, logic and tests first). CI is green, the e2e tests pass locally (logged), and the user checked the logo dropdown and overlay in the browser. Changes from the review, all test first:
 
