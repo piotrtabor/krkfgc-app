@@ -45,14 +45,14 @@ This works on the same VPS (bad data) or on a new one (after `ops/vps/setup.sh` 
    docker run --rm -v "$PWD/backup-work:/w" alpine rm -rf /w/restore
    ./restic.sh restore latest --target /backup-work/restore
    ```
-   The dump lands in `backup-work/restore/backup-work/krkfgc.sql`, and the files in `backup-work/restore/media/`.
+   The dump lands in `backup-work/restore/backup-work/krkfgc.sql`, and the files in `backup-work/restore/media/`. restic runs as root and makes `restore/` readable by root only, so the next steps read it through a container.
 3. **Stop the app,** so nothing writes during the restore: `docker compose stop app`.
 4. **The database.** Replace it with an empty one, then load the dump:
    ```sh
    docker compose exec -T postgres dropdb -U krkfgc --if-exists --force krkfgc
    docker compose exec -T postgres createdb -U krkfgc krkfgc
-   docker compose exec -T postgres psql -U krkfgc -d krkfgc -v ON_ERROR_STOP=1 -q \
-     < backup-work/restore/backup-work/krkfgc.sql > /dev/null
+   docker run --rm -v "$PWD/backup-work:/w:ro" alpine cat /w/restore/backup-work/krkfgc.sql \
+     | docker compose exec -T postgres psql -U krkfgc -d krkfgc -v ON_ERROR_STOP=1 -q > /dev/null
    ```
 5. **The media volume:**
    ```sh
@@ -70,5 +70,6 @@ This works on the same VPS (bad data) or on a new one (after `ops/vps/setup.sh` 
 
 X2 requires one restore on a clean database before v1. Note each rehearsal here.
 
-| Date | Where | Snapshot | Result |
-| ---- | ----- | -------- | ------ |
+| Date       | Where                                                      | Snapshot   | Result                                                                                                                         |
+| ---------- | ---------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-18 | test.krkfgc.pl (same VPS, database dropped and re-created) | `49097d91` | Worked: sign-in and `/rooms` as before. Found that the restore folder is root-only; the guide now reads it through a container |
