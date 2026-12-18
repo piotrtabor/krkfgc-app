@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url'
 import { Games } from './collections/Games'
 import { BoxImages, GameScreenshots, Logos, MarqueeImages } from './collections/library'
 import { MAX_UPLOAD_BYTES } from './collections/library/uploadCollection'
+import { DEFAULT_OVERLAY_FEEDS_PER_IP, overlayFeedLimit } from './limits/feeds'
 import { Rooms } from './collections/Rooms'
 import { Themes } from './collections/Themes'
 import { Users } from './collections/Users'
@@ -57,6 +58,12 @@ export default buildConfig({
   // runs prodMigrations: dev and test databases are seeded by `pnpm seed`
   // and by the tests themselves.
   onInit: async (payload) => {
+    // Set only for a load test's run (issue 14): it must not stay on.
+    if (overlayFeedLimit.overridden) {
+      payload.logger.warn(
+        `OVERLAY_FEEDS_PER_IP=${overlayFeedLimit.limit} replaces the limit of ${DEFAULT_OVERLAY_FEEDS_PER_IP} overlay feeds per IP. Remove it from .env after the load test.`,
+      )
+    }
     if (process.env.NODE_ENV === 'production') await seedOnStartup(payload, process.env)
   },
   plugins: [],

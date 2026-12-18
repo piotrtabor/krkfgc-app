@@ -17,3 +17,10 @@ Prove that the VPS holds a busy event before the first one.
 
 - [ ] The run holds about 300 feeds for at least 10 minutes with no dropped connections.
 - [ ] CPU and memory stay at acceptable levels, and update latency stays low. Record the numbers in this issue.
+
+## Decisions
+
+- **The load script is TypeScript, run with `tsx`**, using Node's `fetch` for the feeds. 300 streams are light for one Node process, and the save-to-arrival measurement is custom in any tool. Rejected: k6 (SSE only through the third-party `xk6-sse` extension, in a custom build); Artillery (SSE through a plugin, and the measurement still needs custom code).
+- **The per-IP limit is lifted by a temporary setting on the VPS:** `OVERLAY_FEEDS_PER_IP` in `.env` overrides the 20 (0016) while the test runs, then the line is removed. The app logs a warning at startup while it is set. The run goes through the same code and Caddy as an event, and the per-room limit stays real. Rejected: several source machines (cost, coordination, and latency across clocks); a secret header that skips the limit (a permanent bypass in production code).
+- **Saves go through real dashboards in headless Chromium,** driven by Playwright as a library: the script signs in as a member (`LOAD_MEMBER_EMAIL`, `LOAD_MEMBER_PASSWORD` in the local `.env`), creates or reuses the 10 rooms through the dialog, and saves by filling a score and clicking Save. Each dashboard also opens its room's dashboard feed, the 30th. Rejected: calling the server action over HTTP (its `Next-Action` id changes with every build); a test-only save route (a new write path, which AGENTS.md rules out).
+- **Load shape:** 29 overlay feeds per room opened over about 30 s, one dashboard per room, then every room saves every 15 s, staggered, for 15 minutes. 40 saves a minute in total stays under the member's 60 (0016), and about 4 a minute per room is several times a real station's rate. No flag for a faster rate until there is a need.

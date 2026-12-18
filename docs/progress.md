@@ -10,9 +10,19 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 4. Domain modeling      | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary                                              | `GLOSSARY.md`, `docs/adr/`                     |
 | 5. Prototype            | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered) | branch `prototype/obs-sse`; result in ADR 0015 |
 | 6. Codebase design      | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040)                            | `docs/module-map.md`                           |
-| 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01–13 and 16 done; 14 next (order below)                           | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
+| 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01–13 and 16 done; 14 in PR #24, waiting for the user's run        | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
 
-## Where we stopped (2026-12-18, night): issue 13 done, PR #22 merged, backups running on test.krkfgc.pl
+## Where we stopped (2026-12-19, night): issue 14 built, PR #24 open
+
+Issue 14 (load test) is built on `issue-14-load-test`, PR #24 (https://github.com/piotrtabor/krkfgc-app/pull/24). CI is green, and the code review's fixes are on the branch. Decisions are in issue 14's `## Decisions`. The ones a later issue builds on:
+
+- `OVERLAY_FEEDS_PER_IP` in the VPS `.env` replaces the 20 overlay feeds per IP (0016); production compose passes it through, and Payload's `onInit` warns while it is set. Only for a load test's run.
+- `pnpm load:test` (`ops/load/`): 10 rooms (`load-01` … `load-10`) × 29 overlay feeds + 1 dashboard in headless Chromium, every room saving every 15 s for 15 minutes; it reports click-to-feed latency, drops and missed deliveries, and exits 1 on any. `LOAD_BASE_URL` and `LOAD_MINUTES` change the target and duration.
+- The guide is `docs/ops/load-test.md`. On the local production stack, a clean 2-minute run gave click-to-feed p50 105 ms, p95 149 ms; a run with the app restarted midway was caught (drops, missed deliveries, exit 1).
+
+None of the acceptance checks is ticked: they need the run against test.krkfgc.pl. **Next, for the user:** review and merge PR #24, deploy with **Run workflow**, then follow `docs/ops/load-test.md` (a member account in the local `.env`, the setting on, `docker stats` in a second window, `pnpm load:test`, the setting off). Bring back the script's result and the highest CPU and memory of the app and Postgres; Claude records them in issue 14, ticks the checks and sets it to `done` in a small docs PR. After that: issue 15 (launch), with `/slice 15`.
+
+## Earlier (2026-12-18, night): issue 13 done, PR #22 merged, backups running on test.krkfgc.pl
 
 Issue 13 (operations) is built on `issue-13-operations`, PR #22 (https://github.com/piotrtabor/krkfgc-app/pull/22). CI is green, and the code review's fixes are on the branch. Decisions are in issue 13's `## Decisions`. The ones a later issue builds on:
 
@@ -23,7 +33,7 @@ Issue 13 (operations) is built on `issue-13-operations`, PR #22 (https://github.
 
 PR #22 was merged and deployed 2026-12-18 (deploy with **Run workflow**: re-running an old Deploy run redeploys its old commit). The user did the one-time setup and all three checks on test.krkfgc.pl; the issue is `done`. The X2 restore found one bug the root-only local rehearsal missed: restic's restore folder is root-only, so the guide now reads the dump through a container (PR for the ticks). At the cutover (15), the Storage Box repository keeps test.krkfgc.pl's snapshots; they age out after 8 weeks.
 
-**Next:** the user merges the small docs PR (ticks, guide fix). Then issue 14 (load test), with `/slice 14`.
+PR #23 (ticks, guide fix, two e2e test fixes) was merged 2026-12-18. Then issue 14, above.
 
 ## Earlier (2026-12-18, late night): issue 12 built, PR #21 merged
 
