@@ -57,7 +57,8 @@ jobs:
       - name: Copy ops/prod to the VPS
         run: |
           ssh "$VPS" 'mkdir -p krkfgc/seed'
-          scp ops/prod/docker-compose.yml ops/prod/Caddyfile "$VPS:krkfgc/"
+          scp ops/prod/docker-compose.yml ops/prod/Caddyfile ops/prod/crontab \
+            ops/prod/backup.sh ops/prod/restic.sh "$VPS:krkfgc/"
           scp seed/seed-data.example.json "$VPS:krkfgc/seed/"
 
       - name: Pull and start
@@ -72,6 +73,9 @@ jobs:
           docker compose pull --quiet
           docker compose up -d --remove-orphans
           docker image prune -f > /dev/null
+          # The weekly backup's schedule (issue 13). Replaces deploy's whole crontab.
+          chmod +x backup.sh restic.sh
+          crontab crontab
           EOF
 
       # The first request starts Payload, which runs pending migrations, so
