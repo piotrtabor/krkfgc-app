@@ -40,3 +40,13 @@ export const DEFAULT_TITLE_PRESETS = [
   'KRK FGC BBCF Swiss',
   'KRK FGC GBVSR Swiss',
 ] as const
+
+/**
+ * Only the room's creator or an admin deletes a room; any member runs it
+ * otherwise (0005). `createdBy` is null once the creator's account is gone,
+ * which leaves the room to admins.
+ */
+export const canDeleteRoom = (
+  actor: { userId: number; isAdmin: boolean },
+  room: { createdBy: number | null },
+) => actor.isAdmin || room.createdBy === actor.userId
