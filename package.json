@@ -22,7 +22,8 @@
     "test": "pnpm run test:int && pnpm run test:e2e",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
-    "migrate:check": "pnpm payload migrate:create ci-check --skip-empty && git diff --exit-code --stat -- src/migrations && test -z \"$(git status --porcelain -- src/migrations)\""
+    "migrate:check": "pnpm payload migrate:create ci-check --skip-empty && git diff --exit-code --stat -- src/migrations && test -z \"$(git status --porcelain -- src/migrations)\"",
+    "fonts:measure": "tsx ops/dev/measure-font-widths.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

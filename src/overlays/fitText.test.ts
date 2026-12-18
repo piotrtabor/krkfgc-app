@@ -13,7 +13,7 @@ describe('fitFontSize', () => {
 
   it('shrinks a long name to fill the box', () => {
     // Chromium draws this at 16.8px when it is exactly 340px wide in Arial.
-    expect(fitFontSize('Odyssey of Combat | WarbossDakkaRush (L)', box)).toBeCloseTo(16.8, 1)
+    expect(fitFontSize('Odyssey of Combat | WarbossDakkaRush (L)', box)).toBeCloseTo(17.05, 1)
   })
 
   it('stops at the floor, where the overlay ellipsis takes over', () => {

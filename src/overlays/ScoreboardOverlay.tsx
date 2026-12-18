@@ -4,6 +4,7 @@ import type { Snapshot } from '@/rooms/snapshot'
 
 import { BoxImage } from './BoxImage'
 import { fitFontSize } from './fitText'
+import { overlayFont } from './font'
 import { PlayerBox } from './PlayerBox'
 import { TitleBox } from './TitleBox'
 
@@ -87,8 +88,8 @@ export function ScoreboardOverlay({
   const box: CSSProperties = { position: 'relative', width: BOX_WIDTH, height: BOX_HEIGHT }
 
   return (
-    // Temporary generic font: the overlay font is DINish (0044).
-    <div style={{ color: colors.text, fontFamily: 'Arial, sans-serif' }}>
+    // `lang` also reaches the dashboard's preview, for DINish's Polish accents (0044).
+    <div lang="pl" style={{ ...overlayFont, color: colors.text }}>
       <TitleBox
         title={scoreboard.title}
         top={layout?.titleTop ?? 0}

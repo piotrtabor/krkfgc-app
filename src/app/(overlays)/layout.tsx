@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { dinish } from '@/fonts/dinish'
 import { canvasScaleScript } from '@/overlays/Canvas'
 
 import './global.css'
@@ -13,7 +14,7 @@ export const metadata = { title: 'KRK FGC overlay' }
 // would not run. The layout is loaded fresh once and stays mounted.
 export default function OverlayAppLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="pl" className={dinish.variable}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: canvasScaleScript }} />
       </head>
