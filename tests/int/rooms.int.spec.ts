@@ -519,6 +519,9 @@ describe('room feed', () => {
       id: games[0].id,
       name: expect.any(String),
       shortCode: games[0].shortCode,
+      // For the desktop preview (D2); the screenshot's URL is checked in library-live.
+      hudLayout: games[0].hudLayout,
+      screenshot: { url: expect.stringContaining('/api/game-screenshots/file/') },
     })
     expect(dashboard.titlePresets).toEqual([...DEFAULT_TITLE_PRESETS])
   })

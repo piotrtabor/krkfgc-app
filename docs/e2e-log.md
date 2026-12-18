@@ -34,6 +34,7 @@ A finding is **substantial** when a failure shows a real bug in the app that the
 | 2026-12-18 | 06    | tdd (preview spec)               | 12.2s | 4 passed            | No: first run of the three preview checks. Never red: the dashboard UI was built before its e2e, out of TDD order                                                                                                             |
 | 2026-12-18 | 06    | tdd (specs moved to 400 px)      | 33.7s | 7 passed, 3 failed  | No: the tests were wrong. `getByText('DRAFT!')` also matched the hidden preview's DRAFT! (Playwright counts hidden elements); fixed with `draftMark`, visible only                                                            |
 | 2026-12-18 | 06    | tdd (rerun)                      | 23.2s | 7 passed            | No: `dashboard` and `session` specs with `draftMark`                                                                                                                                                                          |
+| 2026-12-18 | 06    | verify                           | 2.3m  | 37 passed           | No: the full suite after the slice was built                                                                                                                                                                                  |
 
 ## Baseline: CI (backfilled 2026-12-16)
 
