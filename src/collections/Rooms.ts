@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
+import { adminsOnly } from '../access/roles'
 import { DEFAULT_BREAK, MessageType } from '../live-state/break'
 import { DEFAULT_RESOLUTION, RESOLUTION_OPTIONS } from '../rooms/resolution'
 import { colorsField, imageFields, overlayTextsField, tipsField } from '../themes/fields'
@@ -14,7 +15,9 @@ export const Rooms: CollectionConfig = {
   slug: 'rooms',
   admin: { useAsTitle: 'name' },
   access: {
-    read: ({ req }) => Boolean(req.user),
+    // Admins inspect raw rooms in /admin; members see them only through our
+    // pages, which read with the Local API (0038).
+    read: adminsOnly,
     create: () => false,
     update: () => false,
     delete: () => false,

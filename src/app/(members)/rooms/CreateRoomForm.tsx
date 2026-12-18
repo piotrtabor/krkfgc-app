@@ -5,17 +5,22 @@ import { useActionState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { DEFAULT_THEME_NAME } from '@/rooms/rules'
 
 import { createRoomAction, type CreateRoomState } from './actions'
+import { roomErrorMessages } from './messages'
 
-const messages: Record<string, string> = {
-  unauthenticated: 'Your session has ended. Reload the page to sign in again.',
-  'no-theme': 'The default theme is missing. Run `pnpm seed`.',
-  'no-game': 'No games exist yet. Run `pnpm seed`.',
-}
-
-export function CreateRoomForm() {
+/** `themes` are the theme names a room can start from (R4). */
+export function CreateRoomForm({ themes }: { themes: string[] }) {
   const [state, action, pending] = useActionState<CreateRoomState, FormData>(createRoomAction, null)
+  const defaultTheme = themes.includes(DEFAULT_THEME_NAME) ? DEFAULT_THEME_NAME : themes[0]
 
   return (
     <form action={action} className="grid gap-4">
@@ -31,8 +36,30 @@ export function CreateRoomForm() {
         <Input id="room-slug" name="slug" required maxLength={40} placeholder="stacja-1" />
         {state?.details?.slug && <p className="text-sm text-destructive">{state.details.slug}</p>}
       </div>
-      {state && messages[state.error] && (
-        <p className="text-sm text-destructive">{messages[state.error]}</p>
+      {themes.length > 0 && (
+        <div className="grid gap-2">
+          <Label htmlFor="room-theme">Starting theme</Label>
+          {/* `name` gives the form a hidden input with the picked value. */}
+          <Select name="themeName" defaultValue={defaultTheme}>
+            <SelectTrigger id="room-theme" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {themes.map((theme) => (
+                <SelectItem key={theme} value={theme}>
+                  {theme}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {/* With no-theme, details carry the missing name, not a message. */}
+          {state?.error === 'invalid' && state.details?.themeName && (
+            <p className="text-sm text-destructive">{state.details.themeName}</p>
+          )}
+        </div>
+      )}
+      {state && roomErrorMessages[state.error] && (
+        <p className="text-sm text-destructive">{roomErrorMessages[state.error]}</p>
       )}
       <Button type="submit" disabled={pending}>
         Create room

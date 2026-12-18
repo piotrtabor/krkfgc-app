@@ -14,11 +14,19 @@ beforeAll(async () => {
 
 describe('currentMember', () => {
   it('is the signed-in member, from the session cookie', async () => {
+    // On an empty database the first account becomes the admin (0056).
+    await createMember({ role: 'admin' })
     const { user, token } = await createMember()
     expect(await currentMember(cookie(token))).toEqual({
       userId: user.id,
       displayName: user.displayName,
+      isAdmin: false,
     })
+  })
+
+  it('says whether the member is an admin, for deleting rooms (issue 04, Decisions)', async () => {
+    const { token } = await createMember({ role: 'admin' })
+    expect(await currentMember(cookie(token))).toMatchObject({ isAdmin: true })
   })
 
   it('is null without a session', async () => {

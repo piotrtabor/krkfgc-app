@@ -25,8 +25,8 @@ export async function signIn(page: Page, password = memberCredentials().password
   await page.getByRole('button', { name: 'Sign in' }).click()
 }
 
-/** Creates a room from /rooms through the "New room" dialog. */
-export async function createRoom(page: Page, name: string, slug: string) {
+/** Creates a room from /rooms through the "New room" dialog, from the default theme unless one is given. */
+export async function createRoom(page: Page, name: string, slug: string, theme?: string) {
   await page.goto('/rooms')
   const dialog = page.getByRole('dialog')
   // A click before React has hydrated the page does nothing (the dev server
@@ -37,5 +37,9 @@ export async function createRoom(page: Page, name: string, slug: string) {
   }).toPass()
   await dialog.getByLabel('Name').fill(name)
   await dialog.getByLabel(/^Slug/).fill(slug)
+  if (theme) {
+    await dialog.getByRole('combobox', { name: 'Starting theme' }).click()
+    await page.getByRole('option', { name: theme }).click()
+  }
   await dialog.getByRole('button', { name: 'Create room' }).click()
 }
