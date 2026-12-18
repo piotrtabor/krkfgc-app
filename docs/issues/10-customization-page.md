@@ -38,6 +38,8 @@ A member changes a room's look and its dashboard options at `/rooms/{slug}/custo
 
 - **Box images are drawn with `contain` in the built-in box's frame** (2026-12-18). Each image is centered in the frame of the box it replaces (P1/P2 496.6×49, title 357×30), so names, scores and the title stay where they are. The box image picker states those sizes. P2 has its own image (O2). Rejected: `fill` (an SVG keeps its shape in an `<img>` anyway, so only PNGs would stretch: two behaviors for one setting), and the image's own size (text would drift off the art).
 
+- **A room set to box images that lacks one of the three draws all built-in boxes** (2026-12-18, found in review). The save requires all three, and a kept pick blocks its delete (L3), so this only happens to data made outside the customize page. `boxImages` in the snapshot then sends `boxes: null`, and the overlay draws the built-in boxes in the theme colors: a half-image scoreboard would look broken on stream.
+
 ## Build notes
 
 Found in the survey, with no real fork: the image pickers on the page (thumbnails, add from a dropdown, up/down/remove; the same list widget for tips and title presets), a "Customize" link on the rooms list and the dashboard, and one pure `shortMarqueeImages(marquee, height)` function behind both the warning and the `/rooms` badge (the rooms list query goes to depth 1 for it).
