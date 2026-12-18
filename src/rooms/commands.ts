@@ -8,6 +8,7 @@ import { notifyRoomsChanged } from '@/realtime/broadcast'
 
 import type { Theme } from '@/payload-types'
 
+import { CustomizationInput } from './customization'
 import { withRoomLock } from './lock'
 import { DEFAULT_RESOLUTION } from './resolution'
 import { CreateRoomInput, DEFAULT_THEME_NAME, DEFAULT_TITLE_PRESETS } from './rules'
@@ -32,11 +33,15 @@ export type CommandResult<T = object> =
   | ({ ok: true } & T)
   | { ok: false; error: CommandError; details?: Record<string, string>; retryAfterS?: number }
 
-/** Turns zod issues into `{ field: message }` for the form. */
-function fieldErrors(issues: { path: PropertyKey[]; message: string }[]) {
+/**
+ * Turns zod issues into `{ field: message }` for the form. With `deep`, a
+ * field is its whole dotted path (`colors.text`), for nested forms.
+ */
+function fieldErrors(issues: { path: PropertyKey[]; message: string }[], { deep = false } = {}) {
   const details: Record<string, string> = {}
   for (const issue of issues) {
-    const field = String(issue.path[0] ?? 'form')
+    const path = deep ? issue.path.map(String).join('.') : String(issue.path[0] ?? '')
+    const field = path || 'form'
     details[field] ??= issue.message
   }
   return details
@@ -273,6 +278,80 @@ export async function saveBreak(
       data: { liveBreak: { ...state.state, savedBy: actor.userId, savedAt } },
     })
     return { ok: true, saved: state.state, savedAt }
+  })
+
+  if (result.ok) await notifyRoomsChanged([slug])
+  return result
+}
+
+export type SaveCustomizationResult = CommandResult<{ saved: CustomizationInput; savedAt: string }>
+
+/**
+ * Saves the customize page: the room's theme copy and its room-only settings
+ * (0008). The live groups stay as they are, except that a logo the room
+ * stops offering stops showing (issue 09, Decisions).
+ */
+export async function saveCustomization(
+  actor: Actor | null,
+  slug: string,
+  input: unknown,
+): Promise<SaveCustomizationResult> {
+  if (!actor) return { ok: false, error: 'unauthenticated' }
+  const verdict = rateLimit('save', String(actor.userId))
+  if (!verdict.ok) return { ok: false, error: 'rate-limited', retryAfterS: verdict.retryAfterS }
+  const parsed = CustomizationInput.safeParse(input)
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: 'invalid',
+      details: fieldErrors(parsed.error.issues, { deep: true }),
+    }
+  }
+  const { resolution, games, logos, titlePresets, tips, ...theme } = parsed.data
+  const payload = await getPayloadClient()
+
+  const result = await withRoomLock(slug, async (): Promise<SaveCustomizationResult> => {
+    const room = await findRoom(slug)
+    if (!room) return { ok: false, error: 'not-found' }
+
+    // The shown game can't be emptied, and switching it would move the HUD
+    // on a live stream, so the member switches it first (issue 10, Decisions).
+    const shownGame = relationId(room.liveScoreboard.game)
+    if (!games.includes(shownGame)) {
+      const game = await payload.findByID({ collection: 'games', id: shownGame, depth: 0 })
+      return {
+        ok: false,
+        error: 'invalid',
+        details: {
+          games: `${game.name} is on the scoreboard now. Switch the game on the dashboard first.`,
+        },
+      }
+    }
+    const shownLogo = room.liveScoreboard.logo ? relationId(room.liveScoreboard.logo) : null
+    const dropsShownLogo = shownLogo !== null && !logos.includes(shownLogo)
+
+    const savedAt = new Date().toISOString()
+    await payload.update({
+      collection: 'rooms',
+      id: room.id,
+      overrideAccess: true,
+      data: {
+        ...theme,
+        tips: tips.map((text) => ({ text })),
+        roomSettings: {
+          resolution,
+          games,
+          logos,
+          titlePresets: titlePresets.map((text) => ({ text })),
+        },
+        // Payload fills the rest of the group from the room read above,
+        // inside the room's queue (0035).
+        ...(dropsShownLogo && { liveScoreboard: { logo: null } }),
+        customizationSavedBy: actor.userId,
+        customizationSavedAt: savedAt,
+      },
+    })
+    return { ok: true, saved: parsed.data, savedAt }
   })
 
   if (result.ok) await notifyRoomsChanged([slug])
