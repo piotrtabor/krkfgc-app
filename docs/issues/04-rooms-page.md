@@ -22,8 +22,8 @@ The real `/rooms` page, where a member sets up a station.
 
 - [ ] A member creates, renames and opens a room; the copied overlay URL works in OBS.
 - [ ] A member who didn't create a room and isn't an admin gets no Delete action, and the command returns `forbidden`.
-- [ ] Integration test: `PATCH /api/rooms/:id` as a member returns 403 (0038).
-- [ ] The slug can't be changed through any UI or API.
+- [x] Integration test: `PATCH /api/rooms/:id` as a member returns 403 (0038).
+- [x] The slug can't be changed through any UI or API.
 
 ## Decisions
 
