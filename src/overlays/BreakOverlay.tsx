@@ -7,7 +7,7 @@ import { countdown, twoDigits } from '@/live-state/break'
 import type { Snapshot } from '@/rooms/snapshot'
 
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from './Canvas'
-import { BOLD, overlayFont } from './font'
+import { BOLD_WEIGHT, overlayFont } from './font'
 
 type Break = Snapshot['break']
 
@@ -29,7 +29,7 @@ const full: CSSProperties = { position: 'absolute', inset: 0 }
 const labelStyle: CSSProperties = {
   margin: 0,
   fontSize: 30,
-  fontWeight: BOLD,
+  fontWeight: BOLD_WEIGHT,
   textTransform: 'uppercase',
   filter: shadow,
 }
@@ -138,7 +138,13 @@ function MessageText({ above, text }: { above?: string; text: string }) {
       {above && <p style={labelStyle}>{above}</p>}
       <p
         data-testid="break-message"
-        style={{ margin: 0, fontSize: 192, lineHeight: '160px', fontWeight: BOLD, filter: shadow }}
+        style={{
+          margin: 0,
+          fontSize: 192,
+          lineHeight: '160px',
+          fontWeight: BOLD_WEIGHT,
+          filter: shadow,
+        }}
       >
         {text}
       </p>
@@ -197,7 +203,7 @@ export function BreakOverlay({ snapshot, serverNow }: { snapshot: Snapshot; serv
     ? Math.floor(serverNow / TIP_MS) % breakState.tips.length
     : 0
   return (
-    <div lang="pl" style={{ ...full, ...overlayFont, color: snapshot.colors.text }}>
+    <div style={{ ...full, ...overlayFont, color: snapshot.colors.text }}>
       <Marquee images={breakState.marquee} />
       <Mask top={snapshot.colors.breakGradientTop} bottom={snapshot.colors.breakGradientBottom} />
       <div

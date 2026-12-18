@@ -46,6 +46,7 @@ A finding is **substantial** when a failure shows a real bug in the app that the
 | 2026-12-18 | 12    | verify                           | 2.8m  | 37 passed, 1 failed | Yes, about test data: the logo check expected `kusoge.png`, but swapping the dev stand-in for the real file made Payload store `kusoge-1.png`                                                                                 |
 | 2026-12-18 | 12    | verify (rerun for details)       | 2.8m  | 37 passed, 1 failed | No: the same failure, rerun only to read it (a full run, where the spec alone would do)                                                                                                                                       |
 | 2026-12-18 | 12    | verify                           | 10.3s | 3 passed            | No: `scoreboard.e2e.spec.ts` with a pattern that allows Payload's `-N` suffix                                                                                                                                                 |
+| 2026-12-18 | 12    | review fix                       | 20s   | 5 passed            | No: `break` and `names` specs after the renames and the dropped `lang`                                                                                                                                                        |
 
 ## Baseline: CI (backfilled 2026-12-16)
 

@@ -123,7 +123,8 @@
   }
   body {
     @apply bg-background text-foreground;
-    /* As wide as the old app's Bahnschrift; weights stay shadcn's (issue 12). */
+    /* The overlays' FONT_STRETCH (src/overlays/font.ts): as wide as the old
+       app's Bahnschrift. Weights stay shadcn's (issue 12). */
     font-stretch: 119%;
   }
   html {

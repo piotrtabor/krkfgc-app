@@ -11,6 +11,12 @@ DINish, like Bahnschrift, descends from DIN 1451, so its digits and letters have
 
 The exact numbers are tuned by eye during the visual parity check (0019), against the old app on a Windows PC. A station on any operating system then looks the same, so OBS stations are not tied to Windows.
 
+**Corrected 2026-12-18 (issue 12).** The side-by-side check against the old app, measured in screenshots, settled the numbers and changed one approach:
+
+- **Weight 520** where the old app used Regular, **750** where it used Bold; 575 was about 12% heavier.
+- **`word-spacing: 0.08em`**: DINish's space is that much narrower than Bahnschrift's.
+- **The line box is set in the `@font-face`, not by a `line-height` on each text box:** `ascent-override: 89.4%; descent-override: 30.6%; line-gap-override: 0%`. Bahnschrift sets `USE_TYPO_METRICS`, so Chrome draws it with ascent 794, descent 206 and a line gap of 200 split above and below: its baseline sits 0.894 em into a `normal` line box. The research's 99.4%/20.6% (from `hhea`) left text 3 px low at 26 px. One rule fixes every text box, on overlays and members' pages. Safari ignores these descriptors, so the dashboard's preview on an iPhone draws text about 0.1 em lower in its box; OBS is Chromium.
+
 ## Considered Options
 
 - **The Bahnschrift installed on the PC (`local("Bahnschrift")`), with DINish as a fallback.** Rejected: exact on Windows, but the two fonts need different weight numbers to look alike, and CSS can't set weights per font in a fallback list. Every non-Windows station would also look slightly different from the rest.
