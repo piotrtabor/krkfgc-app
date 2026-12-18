@@ -2,19 +2,19 @@
 
 The plan follows the process in `docs/brief.md`. Read this file first when you pick up the work in a new session.
 
-| Step                    | Status                                                                                                                                               | Output                                         |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| 1. Read `../overlay`    | Done; user confirmed 2026-12-04                                                                                                                      | `docs/current-overlay.md`                      |
-| 2. Grilling (with docs) | Done; frontier empty, user confirmed shared understanding                                                                                            | ADRs 0001–0034, `docs/deferred.md`             |
-| 3. Research             | Done for all decisions so far                                                                                                                        | `docs/research/*.md`                           |
-| 4. Domain modeling      | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary                                                           | `GLOSSARY.md`, `docs/adr/`                     |
-| 5. Prototype            | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered)              | branch `prototype/obs-sse`; result in ADR 0015 |
-| 6. Codebase design      | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040)                                         | `docs/module-map.md`                           |
-| 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03, 05, 07, 08, 09, 10 and 16 done; 04 in PR #17, 11 next (order below) | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
+| Step                    | Status                                                                                                                                     | Output                                         |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| 1. Read `../overlay`    | Done; user confirmed 2026-12-04                                                                                                            | `docs/current-overlay.md`                      |
+| 2. Grilling (with docs) | Done; frontier empty, user confirmed shared understanding                                                                                  | ADRs 0001–0034, `docs/deferred.md`             |
+| 3. Research             | Done for all decisions so far                                                                                                              | `docs/research/*.md`                           |
+| 4. Domain modeling      | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary                                                 | `GLOSSARY.md`, `docs/adr/`                     |
+| 5. Prototype            | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered)    | branch `prototype/obs-sse`; result in ADR 0015 |
+| 6. Codebase design      | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040)                               | `docs/module-map.md`                           |
+| 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03, 04, 05, 07, 08, 09, 10 and 16 done; 11 next (order below) | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
 
 ## Where we stopped (2026-12-18, evening): issue 04 built, PR #17 open
 
-Issue 04 (rooms page) is built on `issue-04-rooms-page`, PR #17 (https://github.com/piotrtabor/krkfgc-app/pull/17). CI is green, the code review's fixes are on the branch, and two of four acceptance checks are ticked (by tests). Decisions are in issue 04's `## Decisions`. The ones a later issue builds on:
+Issue 04 (rooms page) is built on `issue-04-rooms-page`, PR #17 (https://github.com/piotrtabor/krkfgc-app/pull/17). CI is green, the code review's fixes are on the branch, and every acceptance check is ticked. Decisions are in issue 04's `## Decisions`. The ones a later issue builds on:
 
 - `Actor` carries `isAdmin` (`toActor` in `src/access/actor.ts`), read with the session on every request.
 - `renameRoom` and `deleteRoom` are in `src/rooms/commands.ts`; `RoomRef` (`{ slug: RoomSlug }`) is the input for a command that acts on an existing room. A deleted room's slug is free again, and its open overlays wait for a new room with it (0048).
@@ -22,7 +22,9 @@ Issue 04 (rooms page) is built on `issue-04-rooms-page`, PR #17 (https://github.
 - Room details (creator, theme, OBS size, three copyable URLs, Rename, Delete) live in an expandable row (`RoomRow.tsx`). The rooms page's form messages are shared in `src/app/(members)/rooms/messages.ts`.
 - `Button` has a `destructiveSolid` variant for the last step of something that can't be undone.
 
-**Waiting on the user:** check 1 (create, rename and open a room; the copied scoreboard URL works in OBS) and check 2 by eye (signed in as a member who isn't an admin, a room someone else created shows no Delete). Then tick them, set `Status: done`, and merge PR #17. **Next:** issue 11 (themes).
+All four acceptance checks are ticked: the user checked OBS and the hidden Delete (signed in as the e2e member) by hand, and the issue is `done`.
+
+**Next:** the user reviews and merges PR #17. Then issue 11 (themes).
 
 ## Earlier (2026-12-18): issue 10 built, PR #16 merged
 

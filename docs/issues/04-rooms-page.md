@@ -1,6 +1,6 @@
 # 04 Rooms page
 
-Status: todo
+Status: done
 Covers: R1, R2, R4, R5, R6, R7, F9
 Depends on: 02
 
@@ -20,8 +20,8 @@ The real `/rooms` page, where a member sets up a station.
 
 ## Acceptance checks
 
-- [ ] A member creates, renames and opens a room; the copied overlay URL works in OBS.
-- [ ] A member who didn't create a room and isn't an admin gets no Delete action, and the command returns `forbidden`.
+- [x] A member creates, renames and opens a room; the copied overlay URL works in OBS.
+- [x] A member who didn't create a room and isn't an admin gets no Delete action, and the command returns `forbidden`.
 - [x] Integration test: `PATCH /api/rooms/:id` as a member returns 403 (0038).
 - [x] The slug can't be changed through any UI or API.
 
