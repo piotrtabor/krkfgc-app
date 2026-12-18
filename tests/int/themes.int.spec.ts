@@ -1,10 +1,15 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
+import type { Actor } from '@/access/actor'
 import { getPayloadClient } from '@/lib/payload'
+import type { Theme } from '@/payload-types'
+import { createRoom, loadTheme, saveAsTheme, saveCustomization } from '@/rooms/commands'
+import { customizationFromRoom } from '@/rooms/customization'
 import { readSeedData, seed } from '@/seed/seed'
 
 import { createMember, rest, uniqueSlug, uploadImage } from './helpers'
 
+let actor: Actor
 let token: string
 let marquee: number
 
@@ -15,14 +20,14 @@ async function themeNamed(name: string) {
 }
 
 /** A theme of this test's own: bijatyki's colors and texts, one marquee image. */
-async function newTheme() {
+async function newTheme({ colors = {} }: { colors?: Partial<Theme['colors']> } = {}) {
   const payload = await getPayloadClient()
   const bijatyki = await themeNamed('bijatyki')
   return payload.create({
     collection: 'themes',
     data: {
       name: uniqueSlug('theme'),
-      colors: bijatyki.colors,
+      colors: { ...bijatyki.colors, ...colors },
       overlayTexts: bijatyki.overlayTexts,
       tips: [{ text: 'A tip' }],
       marquee: [marquee],
@@ -34,7 +39,7 @@ async function newTheme() {
 beforeAll(async () => {
   const payload = await getPayloadClient()
   await seed(payload, readSeedData().data)
-  ;({ token } = await createMember())
+  ;({ actor, token } = await createMember())
   marquee = (await uploadImage('marquee-images', token)).id
 })
 
@@ -91,5 +96,144 @@ describe('Themes in /admin', () => {
 
     expect(response.status).toBe(400)
     expect(JSON.stringify(response.body)).toContain(message)
+  })
+})
+
+async function storedRoom(slug: string) {
+  const payload = await getPayloadClient()
+  return (await payload.find({ collection: 'rooms', where: { slug: { equals: slug } }, depth: 0 }))
+    .docs[0]
+}
+
+/** A new room, and a valid customization save of it as it stands. */
+async function newRoom() {
+  const slug = uniqueSlug()
+  await createRoom(actor, { name: 'Themes', slug })
+  const room = await storedRoom(slug)
+  const draft = { ...customizationFromRoom(room), marquee: [marquee] }
+  return { slug, draft }
+}
+
+describe('loadTheme', () => {
+  it("gives the theme's values for the draft; after Save, editing the theme leaves the room alone (C5)", async () => {
+    const theme = await newTheme({ colors: { text: '#abcdef' } })
+    const { slug, draft } = await newRoom()
+
+    const loaded = await loadTheme(actor, { name: theme.name })
+    expect(loaded).toMatchObject({
+      ok: true,
+      themeName: theme.name,
+      values: { colors: { text: '#abcdef' }, marquee: [marquee], tips: ['A tip'] },
+    })
+    if (!loaded.ok) return
+    const saved = await saveCustomization(actor, slug, {
+      ...draft,
+      ...loaded.values,
+      themeName: loaded.themeName,
+    })
+    expect(saved.ok).toBe(true)
+    const payload = await getPayloadClient()
+    await payload.update({
+      collection: 'themes',
+      id: theme.id,
+      data: { colors: { ...theme.colors, text: '#000000' } },
+    })
+
+    const room = await storedRoom(slug)
+    expect(room.colors.text).toBe('#abcdef')
+    expect(room.themeName).toBe(theme.name)
+  })
+
+  it('answers not-found for a theme that does not exist', async () => {
+    expect(await loadTheme(actor, { name: uniqueSlug('missing') })).toEqual({
+      ok: false,
+      error: 'not-found',
+    })
+  })
+
+  it('needs a member', async () => {
+    const theme = await newTheme()
+    expect(await loadTheme(null, { name: theme.name })).toEqual({
+      ok: false,
+      error: 'unauthenticated',
+    })
+  })
+})
+
+describe('saveAsTheme', () => {
+  it("saves the room's last save as a new theme that another room can load (C6)", async () => {
+    const { slug, draft } = await newRoom()
+    await saveCustomization(actor, slug, { ...draft, colors: { ...draft.colors, text: '#fedcba' } })
+    const name = uniqueSlug('saved')
+
+    expect(await saveAsTheme(actor, slug, { name, overwrite: false })).toEqual({
+      ok: true,
+      themeName: name,
+    })
+
+    expect((await storedRoom(slug)).themeName).toBe(name)
+    const other = await newRoom()
+    const loaded = await loadTheme(actor, { name })
+    if (!loaded.ok) throw new Error(loaded.error)
+    await saveCustomization(actor, other.slug, {
+      ...other.draft,
+      ...loaded.values,
+      themeName: loaded.themeName,
+    })
+    expect((await storedRoom(other.slug)).colors.text).toBe('#fedcba')
+  })
+
+  it('answers name-taken for an existing name without overwrite, and changes nothing', async () => {
+    const theme = await newTheme({ colors: { text: '#111111' } })
+    const { slug } = await newRoom()
+
+    expect(await saveAsTheme(actor, slug, { name: theme.name, overwrite: false })).toEqual({
+      ok: false,
+      error: 'name-taken',
+      details: { name: `There is already a theme named ${theme.name}` },
+    })
+
+    expect((await themeNamed(theme.name)).colors.text).toBe('#111111')
+  })
+
+  it('saves one theme when two rooms take the same new name at once', async () => {
+    const [a, b] = await Promise.all([newRoom(), newRoom()])
+    const name = uniqueSlug('race')
+
+    const results = await Promise.all(
+      [a, b].map((room) => saveAsTheme(actor, room.slug, { name, overwrite: false })),
+    )
+
+    expect(results.map((result) => result.ok).sort()).toEqual([false, true])
+    expect(results.find((result) => !result.ok)).toMatchObject({ error: 'name-taken' })
+  })
+
+  it('overwrites an existing theme when asked, keeping its name', async () => {
+    const theme = await newTheme({ colors: { text: '#111111' } })
+    const { slug, draft } = await newRoom()
+    await saveCustomization(actor, slug, { ...draft, colors: { ...draft.colors, text: '#222222' } })
+
+    const result = await saveAsTheme(actor, slug, { name: theme.name, overwrite: true })
+
+    expect(result.ok).toBe(true)
+    expect((await themeNamed(theme.name)).colors.text).toBe('#222222')
+    expect((await storedRoom(slug)).themeName).toBe(theme.name)
+  })
+
+  it('refuses an empty name', async () => {
+    const { slug } = await newRoom()
+    expect(await saveAsTheme(actor, slug, { name: '  ', overwrite: false })).toEqual({
+      ok: false,
+      error: 'invalid',
+      details: { name: 'Name the theme' },
+    })
+  })
+
+  it('needs a member', async () => {
+    const { slug } = await newRoom()
+    expect(await saveAsTheme(null, slug, { name: 'x', overwrite: false })).toEqual({
+      ok: false,
+      error: 'unauthenticated',
+    })
   })
 })

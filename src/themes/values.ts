@@ -72,3 +72,10 @@ export function themeValuesFromDoc(doc: ThemeDoc) {
     },
   }
 }
+
+/** A theme's name, as Save as theme and a room's "based on" label use it. */
+export const ThemeName = z
+  .string()
+  .trim()
+  .min(1, 'Name the theme')
+  .max(64, 'A theme name is at most 64 characters')

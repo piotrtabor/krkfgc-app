@@ -1,3 +1,6 @@
+import { ValidationError } from 'payload'
+import { z } from 'zod'
+
 import type { Actor } from '@/access/actor'
 import { getPayloadClient } from '@/lib/payload'
 import { relationId, relationIdOrNull } from '@/lib/relationId'
@@ -5,6 +8,7 @@ import { rateLimit } from '@/limits'
 import { BreakInput, type BreakState, DEFAULT_BREAK, toBreakState } from '@/live-state/break'
 import { ScoreboardInput } from '@/live-state/scoreboard'
 import { notifyRoomsChanged } from '@/realtime/broadcast'
+import { ThemeName, themeValuesFromDoc, ThemeValues } from '@/themes/values'
 
 import type { Theme } from '@/payload-types'
 
@@ -32,6 +36,7 @@ export type CommandError =
   | 'invalid'
   | 'not-found'
   | 'slug-taken'
+  | 'name-taken'
   | 'no-theme'
   | 'no-game'
   | 'rate-limited'
@@ -159,6 +164,32 @@ export async function createRoom(
   // Overlays already waiting on this slug start drawing (0048).
   await notifyRoomsChanged([slug])
   return { ok: true, slug }
+}
+
+export type LoadThemeResult = CommandResult<{
+  themeName: string
+  values: ReturnType<typeof themeValuesFromDoc>
+}>
+
+/**
+ * A theme's values for the customize page's draft (C5). A read: the page's
+ * Save writes them, so a load never restyles a live stream by itself
+ * (issue 11, Decisions).
+ */
+export async function loadTheme(actor: Actor | null, input: { name: string }): Promise<LoadThemeResult> {
+  if (!actor) return { ok: false, error: 'unauthenticated' }
+  const payload = await getPayloadClient()
+  const theme = (
+    await payload.find({
+      collection: 'themes',
+      where: { name: { equals: input.name } },
+      depth: 0,
+      limit: 1,
+      overrideAccess: true,
+    })
+  ).docs[0]
+  if (!theme) return { ok: false, error: 'not-found' }
+  return { ok: true, themeName: theme.name, values: themeValuesFromDoc(theme) }
 }
 
 /** A theme's images as ids, for a room's copy (0022). */
@@ -411,4 +442,80 @@ export async function saveCustomization(
 
   if (result.ok) await notifyRoomsChanged([slug])
   return result
+}
+
+const SaveAsThemeInput = z.object({ name: ThemeName, overwrite: z.boolean() })
+
+export type SaveAsThemeResult = CommandResult<{ themeName: string }>
+
+/**
+ * Saves the room's last save as a theme (C6), and marks the room as based on
+ * it. From the last save, not the page's draft, so the theme is what's on
+ * stream (issue 11, Decisions). An existing name is replaced only with
+ * `overwrite`, so two members picking one new name can't overwrite each
+ * other unawares. Nothing on an overlay changes, so nothing is notified.
+ */
+export async function saveAsTheme(
+  actor: Actor | null,
+  slug: string,
+  input: unknown,
+): Promise<SaveAsThemeResult> {
+  if (!actor) return { ok: false, error: 'unauthenticated' }
+  const verdict = rateLimit('save', String(actor.userId))
+  if (!verdict.ok) return { ok: false, error: 'rate-limited', retryAfterS: verdict.retryAfterS }
+  const parsed = SaveAsThemeInput.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, error: 'invalid', details: fieldErrors(parsed.error.issues) }
+  }
+  const { name, overwrite } = parsed.data
+  const payload = await getPayloadClient()
+  const nameTaken = {
+    ok: false,
+    error: 'name-taken',
+    details: { name: `There is already a theme named ${name}` },
+  } as const
+
+  return withRoomLock(slug, async (): Promise<SaveAsThemeResult> => {
+    const room = await findRoom(slug)
+    if (!room) return { ok: false, error: 'not-found' }
+    const values = ThemeValues.safeParse(themeValuesFromDoc(room))
+    if (!values.success) {
+      return { ok: false, error: 'invalid', details: fieldErrors(values.error.issues, { deep: true }) }
+    }
+    const data = {
+      ...values.data,
+      tips: values.data.tips.map((text) => ({ text })),
+    }
+
+    const existing = (
+      await payload.find({
+        collection: 'themes',
+        where: { name: { equals: name } },
+        depth: 0,
+        limit: 1,
+        overrideAccess: true,
+      })
+    ).docs[0]
+    if (existing && !overwrite) return nameTaken
+    try {
+      if (existing) {
+        await payload.update({ collection: 'themes', id: existing.id, overrideAccess: true, data })
+      } else {
+        await payload.create({ collection: 'themes', overrideAccess: true, data: { name, ...data } })
+      }
+    } catch (error) {
+      // Another member created the name since the read above.
+      if (error instanceof ValidationError && error.data.errors.some((e) => e.path === 'name')) {
+        return nameTaken
+      }
+      throw error
+    }
+    await payload.update({
+      collection: 'rooms',
+      id: room.id,
+      overrideAccess: true,
+      data: { themeName: name },
+    })
+    return { ok: true, themeName: name }
+  })
 }
