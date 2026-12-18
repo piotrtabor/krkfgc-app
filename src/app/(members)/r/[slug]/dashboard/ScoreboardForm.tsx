@@ -15,9 +15,10 @@ import {
 import type { ScoreboardDraft } from '@/dashboard/draft'
 import type { TabDraft } from '@/dashboard/useDashboard'
 import type { FeedStatus } from '@/realtime/client'
-import type { OfferedLogo } from '@/rooms/snapshot'
+import type { OfferedLogo, Snapshot } from '@/rooms/snapshot'
 
 import { FieldError } from '../../../_components/FieldError'
+import { PREVIEW_LABELS, ScoreboardPreview } from './ScoreboardPreview'
 import { TabHeader } from './TabHeader'
 
 type ScoreboardTab = TabDraft<ScoreboardDraft> & {
@@ -26,6 +27,7 @@ type ScoreboardTab = TabDraft<ScoreboardDraft> & {
   games: { id: number; name: string }[]
   logos: OfferedLogo[]
   titlePresets: string[]
+  preview: { overlay: Snapshot; screenshot: string | null }
 }
 
 // The Select's value for "No logo": a Select item can't have a null value.
@@ -117,9 +119,13 @@ export function ScoreboardForm({ tab, status }: { tab: ScoreboardTab; status: Fe
             <FieldError message={errors.logo} />
           </div>
           <div className="grid gap-2 sm:col-span-2">
-            <Label htmlFor="title">Title</Label>
+            {/* On a desktop the title is typed in the preview's title box. */}
+            <Label htmlFor="title" className="lg:hidden">
+              Title
+            </Label>
             <div className="flex gap-2">
               <Input
+                className="lg:hidden"
                 id="title"
                 name="title"
                 value={shown.title}
@@ -138,11 +144,28 @@ export function ScoreboardForm({ tab, status }: { tab: ScoreboardTab; status: Fe
                 </SelectContent>
               </Select>
             </div>
-            <FieldError message={errors.title} />
+            <div className="lg:hidden">
+              <FieldError message={errors.title} />
+            </div>
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        {/* Both layouts render; CSS shows one, so the first paint is right (issue 06, Decisions). */}
+        <div className="hidden lg:block">
+          <ScoreboardPreview
+            overlay={tab.preview.overlay}
+            screenshot={tab.preview.screenshot}
+            shown={shown}
+            isDraft={tab.isDraft}
+            edit={edit}
+          />
+          {/* The errors of the fields hidden here, named by their box. */}
+          {Object.entries(PREVIEW_LABELS).map(([field, label]) => {
+            const error = errors[field as keyof typeof PREVIEW_LABELS]
+            return <FieldError key={field} message={error && `${label}: ${error}`} />
+          })}
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:hidden">
           {(['p1', 'p2'] as const).map((p) => (
             <fieldset key={p} className="grid gap-3 rounded-lg border p-3">
               <legend className="px-1 text-sm font-semibold">{p.toUpperCase()}</legend>

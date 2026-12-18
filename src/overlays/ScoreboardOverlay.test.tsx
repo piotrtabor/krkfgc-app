@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import type { Snapshot } from '@/rooms/snapshot'
@@ -97,5 +97,34 @@ describe('ScoreboardOverlay', () => {
     }
     expect(container.querySelectorAll('stop')).toHaveLength(0)
     expect(screen.getByText('A')).toBeTruthy()
+  })
+
+  it("puts the dashboard's fields where the texts go, sized as the texts would be (D2)", () => {
+    const long = {
+      ...snapshot(null),
+      scoreboard: { ...snapshot(null).scoreboard, p1Name: 'W'.repeat(20) },
+    }
+    render(
+      <ScoreboardOverlay
+        snapshot={long}
+        fields={{
+          title: <input data-testid="title-field" />,
+          p1Name: <input data-testid="p1-name-field" />,
+          p2Name: <input data-testid="p2-name-field" />,
+          p1Score: <input data-testid="p1-score-field" />,
+          p2Score: <input data-testid="p2-score-field" />,
+        }}
+      />,
+    )
+
+    // The fields replace the texts: nothing drawn under them.
+    expect(screen.queryByText('B')).toBeNull()
+    expect(screen.getByTestId('p2-name-field').parentElement!.style.fontSize).toBe('26px')
+    // A long name's field shrinks with it, as on stream.
+    const p1 = Number.parseFloat(screen.getByTestId('p1-name-field').parentElement!.style.fontSize)
+    expect(p1).toBeLessThan(26)
+    expect(within(screen.getByTestId('p1')).getByTestId('p1-score-field')).toBeTruthy()
+    expect(within(screen.getByTestId('p2')).getByTestId('p2-score-field')).toBeTruthy()
+    expect(screen.getByTestId('title-field').parentElement!.style.fontSize).toBe('24px')
   })
 })

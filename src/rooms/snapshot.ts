@@ -47,6 +47,13 @@ export type Snapshot = {
   }
 }
 
+/** A game the scoreboard tab offers, with what the desktop preview draws it with (D2). */
+export type OfferedGame = NonNullable<Snapshot['scoreboard']['game']> & {
+  id: number
+  /** Null for a game saved before issue 09, which may have none. */
+  screenshot: { url: string } | null
+}
+
 /** A logo the scoreboard tab offers, with its versioned URL for the dropdown's image. */
 export type OfferedLogo = { id: number; name: string; url: string }
 
@@ -71,7 +78,8 @@ export type DashboardSnapshot = Snapshot & {
   dashboard: {
     scoreboard: SavedTab<ScoreboardInput>
     break: SavedTab<BreakState>
-    games: { id: number; name: string; shortCode: string }[]
+    /** The offered games; the desktop preview draws the draft's (D2). */
+    games: OfferedGame[]
     logos: OfferedLogo[]
     titlePresets: string[]
   }
@@ -175,7 +183,13 @@ export function toSnapshot(room: Room, audience: Audience): Snapshot | Dashboard
       },
       games: (room.roomSettings?.games ?? [])
         .filter((item): item is Game => typeof item === 'object')
-        .map(({ id, name, shortCode }) => ({ id, name, shortCode })),
+        .map(({ id, name, shortCode, hudLayout, screenshot }) => ({
+          id,
+          name,
+          shortCode,
+          hudLayout: { ...hudLayout },
+          screenshot: versioned(screenshot),
+        })),
       logos: (room.roomSettings?.logos ?? [])
         .filter(isPopulated)
         .map(({ id, name, url, updatedAt }) => ({ id, name, url: assetUrl({ url, updatedAt }) })),
@@ -213,7 +227,9 @@ export async function loadSnapshot(
   const { docs } = await payload.find({
     collection: 'rooms',
     where: { slug: { equals: slug } },
-    depth: 1,
+    // The dashboard's games carry their screenshots, one link further (issue
+    // 06, Decisions); overlays don't need them.
+    depth: audience === 'dashboard' ? 2 : 1,
     limit: 1,
     overrideAccess: true,
     req,

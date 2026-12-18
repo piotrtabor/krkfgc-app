@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 import type { Snapshot } from '@/rooms/snapshot'
 
@@ -34,10 +34,17 @@ const cell: CSSProperties = {
 }
 
 /**
+ * The dashboard's inputs, drawn where the texts go (D2). Each one sits in
+ * the text's place, at the text's fitted size, so it inherits the font.
+ */
+export type ScoreboardFields = Record<ScoreboardFieldName, ReactNode>
+export type ScoreboardFieldName = 'title' | 'p1Name' | 'p2Name' | 'p1Score' | 'p2Score'
+
+/**
  * A player name, shrunk to fit its cell. The span, not the cell, clips:
  * `text-overflow` does nothing on a flex container's own text.
  */
-function Name({ name, testId }: { name: string; testId: string }) {
+function Name({ name, testId, field }: { name: string; testId: string; field?: ReactNode }) {
   const fontSize = fitFontSize(name, {
     maxWidth: NAME_VISIBLE_WIDTH,
     base: NAME_SIZE,
@@ -49,12 +56,14 @@ function Name({ name, testId }: { name: string; testId: string }) {
       style={{
         display: 'block',
         maxWidth: NAME_VISIBLE_WIDTH,
+        // A field fills the visible part; a text is as wide as it needs.
+        width: field ? NAME_VISIBLE_WIDTH : undefined,
         overflow: 'hidden',
         textOverflow: 'ellipsis',
         fontSize,
       }}
     >
-      {name}
+      {field ?? name}
     </span>
   )
 }
@@ -62,8 +71,15 @@ function Name({ name, testId }: { name: string; testId: string }) {
 /**
  * The scoreboard overlay (0037): P1 and P2 boxes with names and scores, the
  * title box and the scoreboard logo, placed by the game's HUD layout.
+ * The dashboard's preview passes `fields`; the stream never does.
  */
-export function ScoreboardOverlay({ snapshot }: { snapshot: Snapshot }) {
+export function ScoreboardOverlay({
+  snapshot,
+  fields,
+}: {
+  snapshot: Snapshot
+  fields?: ScoreboardFields
+}) {
   const { scoreboard, colors } = snapshot
   const { boxes } = scoreboard
   const layout = scoreboard.game?.hudLayout
@@ -78,6 +94,7 @@ export function ScoreboardOverlay({ snapshot }: { snapshot: Snapshot }) {
         top={layout?.titleTop ?? 0}
         colors={colors}
         image={boxes?.title.url}
+        field={fields?.title}
       />
       <div
         style={{
@@ -95,13 +112,13 @@ export function ScoreboardOverlay({ snapshot }: { snapshot: Snapshot }) {
             <PlayerBox side="p1" colors={colors} />
           )}
           <div style={{ ...cell, left: 0, width: NAME_WIDTH }}>
-            <Name name={scoreboard.p1Name} testId="p1-name" />
+            <Name name={scoreboard.p1Name} testId="p1-name" field={fields?.p1Name} />
           </div>
           <div
             style={{ ...cell, right: 0, width: SCORE_WIDTH, fontSize: 36 }}
             data-testid="p1-score"
           >
-            {scoreboard.p1Score}
+            {fields?.p1Score ?? scoreboard.p1Score}
           </div>
         </div>
         <div style={box} data-testid="p2">
@@ -111,13 +128,13 @@ export function ScoreboardOverlay({ snapshot }: { snapshot: Snapshot }) {
             <PlayerBox side="p2" colors={colors} />
           )}
           <div style={{ ...cell, right: 0, width: NAME_WIDTH }}>
-            <Name name={scoreboard.p2Name} testId="p2-name" />
+            <Name name={scoreboard.p2Name} testId="p2-name" field={fields?.p2Name} />
           </div>
           <div
             style={{ ...cell, left: 0, width: SCORE_WIDTH, fontSize: 36 }}
             data-testid="p2-score"
           >
-            {scoreboard.p2Score}
+            {fields?.p2Score ?? scoreboard.p2Score}
           </div>
         </div>
       </div>

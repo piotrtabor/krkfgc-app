@@ -23,7 +23,12 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
     { name: 'Break', url: siteUrl(`/r/${slug}/break`) },
   ]
   return (
-    <MembersShell title={`Dashboard: ${slug}`} member={member}>
+    <MembersShell
+      title={`Dashboard: ${slug}`}
+      member={member}
+      // Room for the desktop preview at half size (issue 06, Decisions).
+      className="lg:max-w-5xl"
+    >
       <div className="flex flex-wrap gap-4 text-sm">
         <Link href="/rooms" className="flex items-center gap-1 underline">
           <ChevronLeft className="size-4" /> Rooms

@@ -31,6 +31,13 @@ A finding is **substantial** when a failure shows a real bug in the app that the
 | 2026-12-18 | 11    | review fix                       | 29.6s | 2 passed            | No: "Overwrite" after another tab took the name, and the incomplete-room message                                                                                                                                              |
 | 2026-12-18 | 11    | review fix (full suite)          | 2.2m  | 34 passed           | No: the full suite after the review fixes                                                                                                                                                                                     |
 | 2026-12-18 | 11    | CI fix                           | 40.5s | 5 passed            | No: the test was wrong. CI failed 3/3 because it assumed a new room has no marquee image, true only on this dev database (bijatyki predates marquee images); CI seeds one. The step is dropped; the int test pins the message |
+| 2026-12-18 | 06    | tdd (preview spec)               | 12.2s | 4 passed            | No: first run of the three preview checks. Never red: the dashboard UI was built before its e2e, out of TDD order                                                                                                             |
+| 2026-12-18 | 06    | tdd (specs moved to 400 px)      | 33.7s | 7 passed, 3 failed  | No: the tests were wrong. `getByText('DRAFT!')` also matched the hidden preview's DRAFT! (Playwright counts hidden elements); fixed with `draftMark`, visible only                                                            |
+| 2026-12-18 | 06    | tdd (rerun)                      | 23.2s | 7 passed            | No: `dashboard` and `session` specs with `draftMark`                                                                                                                                                                          |
+| 2026-12-18 | 06    | verify                           | 2.3m  | 37 passed           | No: the full suite after the slice was built                                                                                                                                                                                  |
+| 2026-12-18 | 06    | review fix (red)                 | 10.4s | 1 passed, 1 failed  | No: the planned red. On a desktop the title error said nothing about the title; found by the review, not by e2e                                                                                                               |
+| 2026-12-18 | 06    | review fix                       | 14.4s | 5 passed            | No: `preview.e2e.spec.ts`, the title error named "Title: …"                                                                                                                                                                   |
+| 2026-12-18 | 06    | review fix (full suite)          | 2.5m  | 38 passed           | No: the full suite after the review fixes                                                                                                                                                                                     |
 
 ## Baseline: CI (backfilled 2026-12-16)
 
@@ -40,4 +47,4 @@ Local runs from earlier sessions weren't recorded.
 
 ## Verdict
 
-Decide after issues 09 and 10.
+Tentative, 2026-12-18 (after 09, 04 and 11; issue 10 logged no local runs): run e2e at the end of a slice (verify, review fixes), plus only the spec being written while a slice is built. The 19 local runs so far took about 21 minutes and found nothing substantial: their failures were planned reds, wrong tests, setup and one flake. The one real problem (uploads in the image, 09) came from starting the local production stack, not from e2e. The sample is small, so logging continues through issue 06; confirm or overturn then.

@@ -1,7 +1,10 @@
 // cspell:ignore Warboss Dakka
 import { expect, type Page, test } from '@playwright/test'
 
-import { createRoom } from './member'
+import { createRoom, PHONE } from './member'
+
+// These type into the plain form, which a phone shows (issue 06).
+test.use({ viewport: PHONE })
 
 const sponsored = 'Odyssey of Combat | WarbossDakkaRush (L)'
 const tooLong = 'W'.repeat(64) // the longest name the dashboard accepts

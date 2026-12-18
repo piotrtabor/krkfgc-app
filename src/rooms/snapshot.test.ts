@@ -222,6 +222,31 @@ describe('toSnapshot', () => {
     ])
   })
 
+  it("gives the dashboard each offered game's HUD layout and screenshot, for the preview (D2)", () => {
+    const sf6: Game = {
+      ...game,
+      id: 8,
+      name: 'Street Fighter 6',
+      shortCode: 'sf6',
+      screenshot: image(9, 'game-screenshots', 1920, 1080),
+    }
+    const offering = {
+      ...room(game),
+      roomSettings: { resolution: '1080' as const, games: [game, sf6] },
+    }
+    expect(toSnapshot(offering, 'dashboard').dashboard.games).toEqual([
+      // A game saved before issue 09 can have no screenshot.
+      { id: 7, name: 'Tekken 8', shortCode: 't8', hudLayout: game.hudLayout, screenshot: null },
+      {
+        id: 8,
+        name: 'Street Fighter 6',
+        shortCode: 'sf6',
+        hudLayout: game.hudLayout,
+        screenshot: { url: `/api/game-screenshots/file/9.png${version}` },
+      },
+    ])
+  })
+
   it('starts a room that has never saved a break with the defaults', () => {
     const fresh = { ...room(game), liveBreak: {} as Room['liveBreak'] }
     expect(toSnapshot(fresh, 'overlay').break).toMatchObject({

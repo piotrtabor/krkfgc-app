@@ -9,6 +9,8 @@ import { useRoomFeed } from '@/realtime/client'
 import type { CommandResult } from '@/rooms/commands'
 import type { DashboardSnapshot, LastSave, SavedTab } from '@/rooms/snapshot'
 
+import { previewSnapshot } from './preview'
+
 import {
   type DraftAction,
   type ScoreboardDraft,
@@ -197,6 +199,7 @@ export function useDashboard(
       games: current.dashboard.games,
       logos: current.dashboard.logos,
       titlePresets: current.dashboard.titlePresets,
+      preview: previewSnapshot(current, scoreboard.shown),
     },
     break: { ...breakTab, hasTips: current.break.tips.length > 0 },
   }

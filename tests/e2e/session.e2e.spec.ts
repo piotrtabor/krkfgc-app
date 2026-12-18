@@ -1,6 +1,9 @@
 import { type BrowserContext, expect, test } from '@playwright/test'
 
-import { createRoom, memberCredentials } from './member'
+import { createRoom, memberCredentials, draftMark, PHONE } from './member'
+
+// These type into the plain form, which a phone shows (issue 06).
+test.use({ viewport: PHONE })
 
 async function sessionExpires(context: BrowserContext) {
   const cookie = (await context.cookies()).find((c) => c.name === 'payload-token')
@@ -49,7 +52,7 @@ test('a save after the session expired asks to sign in, keeping the draft', asyn
 
   // The member checks the draft and saves it themselves (issue 08, Decisions).
   await expect(score).toHaveValue('2')
-  await expect(page.getByText('DRAFT!')).toBeVisible()
+  await expect(draftMark(page)).toBeVisible()
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByRole('status')).toHaveText('Saved')
 })

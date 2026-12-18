@@ -1,6 +1,9 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import { createRoom, MEMBER_SESSION } from './member'
+import { createRoom, draftMark, game, MEMBER_SESSION, PHONE, pickGame } from './member'
+
+// These type into the plain form, which a phone shows (issue 06).
+test.use({ viewport: PHONE })
 
 // Two browsers on one dashboard (D4–D6, D11). Both sign in as the seeded
 // member: "someone else" is another tab, not another account (issue 05).
@@ -17,19 +20,12 @@ async function twoDashboards(browser: import('@playwright/test').Browser) {
 }
 
 const p1 = (page: Page) => page.getByRole('group', { name: 'P1' })
-const game = (page: Page) => page.getByRole('combobox', { name: 'Game' })
-
-async function pickGame(page: Page, name: string) {
-  await game(page).click()
-  await page.getByRole('option', { name }).click()
-  await expect(game(page)).toHaveText(new RegExp(`^${name}`))
-}
 
 test('a save from another tab never overwrites an open draft, and says so', async ({ browser }) => {
   const { a, b } = await twoDashboards(browser)
 
   await p1(b).getByLabel('Name').fill('Draft name')
-  await expect(b.getByText('DRAFT!')).toBeVisible()
+  await expect(draftMark(b)).toBeVisible()
   const bGame = await game(b).textContent()
 
   await pickGame(a, 'Tekken 8')
@@ -44,13 +40,13 @@ test('a save from another tab never overwrites an open draft, and says so', asyn
   await expect(b.getByTestId('last-saved')).toContainText('Last saved by')
   await expect(p1(b).getByLabel('Name')).toHaveValue('Draft name')
   await expect(game(b)).toHaveText(bGame!)
-  await expect(b.getByText('DRAFT!')).toBeVisible()
+  await expect(draftMark(b)).toBeVisible()
 
   // Undo returns to the latest save: A's.
   await b.getByRole('button', { name: 'Undo' }).click()
   await expect(p1(b).getByLabel('Name')).toHaveValue('Arslan Ash')
   await expect(game(b)).toHaveText(/^Tekken 8/)
-  await expect(b.getByText('DRAFT!')).toBeHidden()
+  await expect(draftMark(b)).toBeHidden()
 })
 
 test('without a draft, the fields and dropdowns follow a save from another tab', async ({
@@ -70,9 +66,11 @@ test('without a draft, the fields and dropdowns follow a save from another tab',
   await expect(game(b)).toHaveText(/^Street Fighter 6/)
   await expect(b.getByRole('combobox', { name: 'Logo' })).toHaveText(/^No logo/)
   await expect(b.getByRole('combobox', { name: 'Title preset' })).toHaveText(/^KRK FGC SF6 Swiss/)
-  await expect(b.getByLabel('Title', { exact: true })).toHaveValue('KRK FGC SF6 Swiss')
+  await expect(b.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue(
+    'KRK FGC SF6 Swiss',
+  )
   await expect(p1(b).getByLabel('Score')).toHaveValue('2')
-  await expect(b.getByText('DRAFT!')).toBeHidden()
+  await expect(draftMark(b)).toBeHidden()
 })
 
 test('a cleared score shows the field error, with no console warnings', async ({ page }) => {
@@ -110,7 +108,7 @@ test('a save the server never answers keeps the draft and says so', async ({ pag
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByRole('status')).toHaveText(/^Not saved/)
   await expect(score).toHaveValue('2')
-  await expect(page.getByText('DRAFT!')).toBeVisible()
+  await expect(draftMark(page)).toBeVisible()
 
   await page.unroute(dashboardUrl)
   await page.getByRole('button', { name: 'Save' }).click()
