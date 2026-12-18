@@ -14,14 +14,14 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 
 ## Where we stopped (2026-12-18, late night): issue 12 built, PR #21 open
 
-Issue 12 (visual parity and DINish) is built on `issue-12-visual-parity-and-font`, PR #21 (https://github.com/piotrtabor/krkfgc-app/pull/21). CI is green, and the code review's fixes are on the branch. The production image builds locally with the font in it (CI's `image` job is skipped on PRs). All three acceptance checks are ticked: the user approved the side-by-side images by eye. Status stays `todo` until the user's last two looks (below). Decisions are in issue 12's `## Decisions` and ADR 0044's correction. The ones a later issue builds on:
+Issue 12 (visual parity and DINish) is built on `issue-12-visual-parity-and-font`, PR #21 (https://github.com/piotrtabor/krkfgc-app/pull/21). CI is green, and the code review's fixes are on the branch. The production image builds locally with the font in it (CI's `image` job is skipped on PRs). All three acceptance checks are ticked: the user approved the side-by-side images by eye, an overlay in OBS, and members' pages in DINish. The issue is `done`. Decisions are in issue 12's `## Decisions` and ADR 0044's correction. The ones a later issue builds on:
 
 - The font settings live in `src/overlays/font.ts` (stretch 119%, weight 520/750, word spacing 0.08 em) and `src/fonts/dinish.ts` (`next/font/local`, Bahnschrift's line box through `ascent-override`). After changing either, run `pnpm fonts:measure`: it rewrites `src/overlays/dinishWidths.ts`, which sizes long names and titles. `names.e2e` fails on a stale table.
 - Tips are at most 350 characters (what the tips box holds).
 - `seed/assets/` on this machine now holds the old app's logos and marquee images (gitignored; usable at the cutover, 15). The dev database's logos and themes use them; Payload stored kusoge as `kusoge-1.png`.
 - The comparison scripts (old app on ports 3002 and 1999) are in this session's scratchpad, not the repo; the old app was started with `npx partykit dev` and `npx next dev -p 3002` in `../overlay`.
 
-**Next:** the user (1) opens one overlay in OBS and (2) looks at members' pages in DINish (too light?). Then Status `done`, review and merge PR #21, and issue 13 with `/slice 13`.
+**Next:** the user reviews and merges PR #21. Then issue 13, with `/slice 13`.
 
 ## Earlier (2026-12-18, late night): issue 06 built, PR #20 merged
 

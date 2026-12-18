@@ -1,6 +1,6 @@
 # 12 Visual parity and DINish
 
-Status: todo
+Status: done
 Covers: O8, O11, X1
 Depends on: 07, 11
 
