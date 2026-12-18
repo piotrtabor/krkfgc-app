@@ -1,5 +1,4 @@
-import { sql } from '@payloadcms/db-postgres'
-import type { PostgresAdapter } from '@payloadcms/db-postgres'
+import type { Pool } from 'pg'
 
 import { healthResponse } from '@/health/check'
 import { getPayloadClient } from '@/lib/payload'
@@ -12,6 +11,7 @@ export const dynamic = 'force-dynamic'
 export function GET() {
   return healthResponse(async () => {
     const payload = await getPayloadClient()
-    await (payload.db as PostgresAdapter).drizzle.execute(sql`select 1`)
+    // The Postgres adapter's pool, which Payload's own queries use.
+    await (payload.db as unknown as { pool: Pool }).pool.query('select 1')
   }, 3_000)
 }
