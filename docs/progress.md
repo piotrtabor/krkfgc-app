@@ -12,7 +12,7 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 6. Codebase design      | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040)                               | `docs/module-map.md`                           |
 | 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01, 02, 03, 04, 05, 07, 08, 09, 10 and 16 done; 11 next (order below) | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
 
-## Where we stopped (2026-12-18, evening): issue 04 built, PR #17 open
+## Where we stopped (2026-12-18, evening): issue 04 done, PR #17 merged
 
 Issue 04 (rooms page) is built on `issue-04-rooms-page`, PR #17 (https://github.com/piotrtabor/krkfgc-app/pull/17). CI is green, the code review's fixes are on the branch, and every acceptance check is ticked. Decisions are in issue 04's `## Decisions`. The ones a later issue builds on:
 
@@ -24,7 +24,9 @@ Issue 04 (rooms page) is built on `issue-04-rooms-page`, PR #17 (https://github.
 
 All four acceptance checks are ticked: the user checked OBS and the hidden Delete (signed in as the e2e member) by hand, and the issue is `done`.
 
-**Next:** the user reviews and merges PR #17. Then issue 11 (themes).
+PR #17 was merged 2026-12-18 after the user's review.
+
+**Next:** issue 11 (themes), with `/slice 11`.
 
 ## Earlier (2026-12-18): issue 10 built, PR #16 merged
 
