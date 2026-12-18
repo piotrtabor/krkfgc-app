@@ -31,6 +31,8 @@ services:
       SITE_HOSTNAME: ${SITE_HOSTNAME:?set in .env}
       FIRST_ADMIN_EMAIL: ${FIRST_ADMIN_EMAIL:-}
       FIRST_ADMIN_PASSWORD: ${FIRST_ADMIN_PASSWORD:-}
+      # Only during a load test (docs/ops/load-test.md); empty keeps 0016's 20.
+      OVERLAY_FEEDS_PER_IP: ${OVERLAY_FEEDS_PER_IP:-}
     volumes:
       # The example seed file (copied by the deploy) and the real one.
       - ./seed:/app/seed:ro
