@@ -126,6 +126,20 @@ describe('a library edit reaches open overlays (L4, 0007)', () => {
   })
 })
 
+it("the dashboard gets each offered game's screenshot URL, for the desktop preview (D2)", async () => {
+  const screenshot = await uploadImage('game-screenshots', token)
+  const game = await createGame(token, { screenshot: screenshot.id })
+  const slug = uniqueSlug()
+  // Made after the game, so the room offers it.
+  expect(await createRoom(actor, { name: `Room ${slug}`, slug })).toMatchObject({ ok: true })
+
+  const { snapshot } = (await openFeed(slug, 'dashboard').next()).data as FeedMessage<DashboardSnapshot>
+
+  expect(snapshot.dashboard.games.find(({ id }) => id === game.id)?.screenshot).toEqual({
+    url: `${screenshot.url}?v=${Date.parse(screenshot.updatedAt)}`,
+  })
+})
+
 describe('a library delete reaches open dashboards (L3)', () => {
   it("a game a room only offers, deleted in /admin: the dashboard's list loses it", async () => {
     const game = await createGame(token)

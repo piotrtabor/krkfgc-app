@@ -40,4 +40,4 @@ Local runs from earlier sessions weren't recorded.
 
 ## Verdict
 
-Decide after issues 09 and 10.
+Tentative, 2026-12-18 (after 09, 04 and 11; issue 10 logged no local runs): run e2e at the end of a slice (verify, review fixes), plus only the spec being written while a slice is built. The 19 local runs so far took about 21 minutes and found nothing substantial: their failures were planned reds, wrong tests, setup and one flake. The one real problem (uploads in the image, 09) came from starting the local production stack, not from e2e. The sample is small, so logging continues through issue 06; confirm or overturn then.
