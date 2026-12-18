@@ -5,7 +5,7 @@ import { getPayloadClient } from '@/lib/payload'
 import { relationId } from '@/lib/relationId'
 import type { Room } from '@/payload-types'
 import { type FeedMessage, openRoomFeed } from '@/realtime/broadcast'
-import { createRoom, saveCustomization } from '@/rooms/commands'
+import { createRoom, saveCustomization, saveScoreboard } from '@/rooms/commands'
 import type { Snapshot } from '@/rooms/snapshot'
 import { readSeedData, seed } from '@/seed/seed'
 
@@ -151,9 +151,19 @@ describe('saveCustomization', () => {
   it('switches the scoreboard to "No logo" when the shown logo stops being offered (issue 09)', async () => {
     const logo = await uploadImage('logos', token)
     const { slug, input } = await newRoom()
-    const before = await storedRoom(slug)
-    const shown = before.liveScoreboard.logo
+    const created = await storedRoom(slug)
+    const shown = created.liveScoreboard.logo
     expect(shown).not.toBeNull()
+    await saveScoreboard(actor, slug, {
+      game: relationId(created.liveScoreboard.game!),
+      logo: relationId(shown!),
+      title: 'Grand Final',
+      p1Name: 'Ada',
+      p2Name: 'Bob',
+      p1Score: 2,
+      p2Score: 1,
+    })
+    const before = await storedRoom(slug)
 
     const result = await saveCustomization(actor, slug, {
       ...input,
@@ -164,7 +174,14 @@ describe('saveCustomization', () => {
     const room = await storedRoom(slug)
     expect(room.liveScoreboard.logo).toBeNull()
     // The rest of the scoreboard stays as it was.
-    expect(room.liveScoreboard.game).toBe(before.liveScoreboard.game)
+    expect(room.liveScoreboard).toMatchObject({
+      game: before.liveScoreboard.game,
+      title: 'Grand Final',
+      p1Name: 'Ada',
+      p2Name: 'Bob',
+      p1Score: 2,
+      p2Score: 1,
+    })
   })
 
   it('refuses without an actor, and returns not-found for an unknown room', async () => {
