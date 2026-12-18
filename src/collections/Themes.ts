@@ -59,7 +59,10 @@ export const Themes: CollectionConfig = {
       required: true,
       unique: true,
       // A seeded theme is recognized by its name (issue 11, Decisions).
-      validate: (value: string | null | undefined, { previousValue }: { previousValue?: string }) =>
+      validate: (
+        value: string | null | undefined,
+        { previousValue }: { previousValue?: string },
+      ) =>
         !previousValue || value === previousValue || !isSeededTheme(previousValue)
           ? true
           : `${previousValue} is a seeded theme, so its name can't change.`,

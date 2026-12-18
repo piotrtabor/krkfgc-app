@@ -50,7 +50,10 @@ export const ThemeValues = z.object({
 export type ThemeValues = z.infer<typeof ThemeValues>
 
 /** The theme fields as Payload stores them, on Themes and on each Room's copy. */
-export type ThemeDoc = Pick<Theme, 'colors' | 'overlayTexts' | 'tips' | 'mainLogo' | 'marquee' | 'boxes'>
+export type ThemeDoc = Pick<
+  Theme,
+  'colors' | 'overlayTexts' | 'tips' | 'mainLogo' | 'marquee' | 'boxes'
+>
 
 /**
  * A theme or room copy in `ThemeValues` shape, not yet checked: images as

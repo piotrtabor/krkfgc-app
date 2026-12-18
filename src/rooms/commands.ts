@@ -176,7 +176,10 @@ export type LoadThemeResult = CommandResult<{
  * Save writes them, so a load never restyles a live stream by itself
  * (issue 11, Decisions).
  */
-export async function loadTheme(actor: Actor | null, input: { name: string }): Promise<LoadThemeResult> {
+export async function loadTheme(
+  actor: Actor | null,
+  input: { name: string },
+): Promise<LoadThemeResult> {
   if (!actor) return { ok: false, error: 'unauthenticated' }
   const payload = await getPayloadClient()
   const theme = (
@@ -480,7 +483,11 @@ export async function saveAsTheme(
     if (!room) return { ok: false, error: 'not-found' }
     const values = ThemeValues.safeParse(themeValuesFromDoc(room))
     if (!values.success) {
-      return { ok: false, error: 'invalid', details: fieldErrors(values.error.issues, { deep: true }) }
+      return {
+        ok: false,
+        error: 'invalid',
+        details: fieldErrors(values.error.issues, { deep: true }),
+      }
     }
     const data = {
       ...values.data,
@@ -501,7 +508,11 @@ export async function saveAsTheme(
       if (existing) {
         await payload.update({ collection: 'themes', id: existing.id, overrideAccess: true, data })
       } else {
-        await payload.create({ collection: 'themes', overrideAccess: true, data: { name, ...data } })
+        await payload.create({
+          collection: 'themes',
+          overrideAccess: true,
+          data: { name, ...data },
+        })
       }
     } catch (error) {
       // Another member created the name since the read above.

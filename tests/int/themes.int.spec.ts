@@ -75,7 +75,9 @@ describe('Themes in /admin', () => {
     const theme = await newTheme()
     const renamed = uniqueSlug('renamed')
 
-    expect((await rest('PATCH', `/themes/${theme.id}`, { token, body: { name: renamed } })).status).toBe(200)
+    expect(
+      (await rest('PATCH', `/themes/${theme.id}`, { token, body: { name: renamed } })).status,
+    ).toBe(200)
     expect((await rest('DELETE', `/themes/${theme.id}`, { token })).status).toBe(200)
     expect(await themeNamed(renamed)).toBeUndefined()
   })
