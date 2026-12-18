@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { type ReactNode, useId } from 'react'
 
 import type { ThemeColors } from '@/themes/colors'
 
@@ -22,12 +22,15 @@ export function TitleBox({
   top,
   colors,
   image,
+  field,
 }: {
   title: string
   top: number
   colors: ThemeColors
   /** The title box image's URL; without one, the built-in shape. */
   image?: string
+  /** The dashboard's title input, in the text's place (D2). */
+  field?: ReactNode
 }) {
   const fill = `${useId()}-title`
   const fontSize = fitFontSize(title, { maxWidth: TEXT_WIDTH, base: SIZE, min: MIN_SIZE })
@@ -81,13 +84,14 @@ export function TitleBox({
           position: 'relative',
           marginTop: 2,
           maxWidth: TEXT_WIDTH,
+          width: field ? TEXT_WIDTH : undefined,
           overflow: 'hidden',
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',
           fontSize,
         }}
       >
-        {title}
+        {field ?? title}
       </span>
     </div>
   )
