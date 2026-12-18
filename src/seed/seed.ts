@@ -29,11 +29,31 @@ const SeedData = z.object({
       overlayTexts: OverlayTexts.default(DEFAULT_OVERLAY_TEXTS),
       // Optional like the texts: a theme without tips gets none (the overlay hides them).
       tips: z.array(Tip).default([]),
+      // Images by name, from the lists below; optional, so a seed file
+      // written before issue 10 still reads (the bundled logo, no marquee,
+      // built-in boxes).
+      mainLogo: z.string().optional(),
+      marquee: z.array(z.string()).default([]),
+      boxes: z
+        .discriminatedUnion('style', [
+          z.object({ style: z.literal('builtIn') }),
+          z.object({
+            style: z.literal('images'),
+            p1: z.string(),
+            p2: z.string(),
+            title: z.string(),
+          }),
+        ])
+        .default({ style: 'builtIn' }),
     }),
   ),
   // Logo names; each one's image is `assets/logos/<name>.png` or `.svg`.
   // Optional, so a local seed file written before issue 09 still reads.
   logos: z.array(z.string()).default([]),
+  // Marquee image names, from `assets/marquee/`, and box image names, from
+  // `assets/boxes/` (issue 10).
+  marqueeImages: z.array(z.string()).default([]),
+  boxImages: z.array(z.string()).default([]),
 })
 export type SeedData = z.input<typeof SeedData>
 
@@ -62,7 +82,7 @@ export async function seed(
   assetsDir = path.join(SEED_DIR, 'assets'),
 ) {
   const created: string[] = []
-  const { games, themes, logos } = SeedData.parse(data)
+  const { games, themes, logos, marqueeImages, boxImages } = SeedData.parse(data)
 
   for (const game of games) {
     const found = await payload.count({
@@ -81,54 +101,112 @@ export async function seed(
     }
   }
 
+  // The library first: themes link to it by name.
+  const libraries = [
+    { collection: 'logos', label: 'logo', names: logos, folder: 'logos', standIn: [120, 136] },
+    {
+      collection: 'marquee-images',
+      label: 'marquee image',
+      names: marqueeImages,
+      folder: 'marquee',
+      standIn: [640, 1080],
+    },
+    {
+      collection: 'box-images',
+      label: 'box image',
+      names: boxImages,
+      folder: 'boxes',
+      standIn: [500, 50],
+    },
+  ] as const
+  const ids: Record<(typeof libraries)[number]['label'], Map<string, number>> = {
+    logo: new Map(),
+    'marquee image': new Map(),
+    'box image': new Map(),
+  }
+  for (const { collection, label, names, folder, standIn: size } of libraries) {
+    for (const name of names) {
+      const found = await payload.find({
+        collection,
+        where: { name: { equals: name } },
+        limit: 1,
+        depth: 0,
+      })
+      let id = found.docs[0]?.id
+      if (id === undefined) {
+        const { file, standIn } = assetFile(assetsDir, folder, name, size)
+        id = (await payload.create({ collection, data: { name }, file })).id
+        created.push(`${label} ${name}${standIn ? ' (gray stand-in)' : ''}`)
+      }
+      ids[label].set(name, id)
+    }
+  }
+
   for (const theme of themes) {
     const found = await payload.count({
       collection: 'themes',
       where: { name: { equals: theme.name } },
     })
-    if (found.totalDocs === 0) {
-      await payload.create({
-        collection: 'themes',
-        data: {
-          ...theme,
-          tips: theme.tips.map((text) => ({ text })),
-          boxes: { style: 'builtIn' },
-        },
-      })
-      created.push(`theme ${theme.name}`)
+    if (found.totalDocs > 0) continue
+    const link = (label: keyof typeof ids, name: string) => {
+      const id = ids[label].get(name)
+      if (id === undefined) {
+        throw new Error(`Theme ${theme.name}: no ${label} named "${name}" in the seed data`)
+      }
+      return id
     }
-  }
-
-  for (const name of logos) {
-    const found = await payload.count({ collection: 'logos', where: { name: { equals: name } } })
-    if (found.totalDocs === 0) {
-      const { file, standIn } = logoFile(assetsDir, name)
-      await payload.create({ collection: 'logos', data: { name }, file })
-      created.push(`logo ${name}${standIn ? ' (gray stand-in)' : ''}`)
-    }
+    const { mainLogo, marquee, boxes, tips, ...values } = theme
+    await payload.create({
+      collection: 'themes',
+      data: {
+        ...values,
+        tips: tips.map((text) => ({ text })),
+        mainLogo: mainLogo === undefined ? null : link('logo', mainLogo),
+        marquee: marquee.map((name) => link('marquee image', name)),
+        boxes:
+          boxes.style === 'images'
+            ? {
+                style: 'images',
+                p1Image: link('box image', boxes.p1),
+                p2Image: link('box image', boxes.p2),
+                titleImage: link('box image', boxes.title),
+              }
+            : { style: 'builtIn' },
+      },
+    })
+    created.push(`theme ${theme.name}`)
   }
 
   return created
 }
 
+const TYPES = [
+  ['png', 'image/png'],
+  ['svg', 'image/svg+xml'],
+  ['jpg', 'image/jpeg'],
+  ['webp', 'image/webp'],
+] as const
+
 /**
- * `assets/logos/<name>.png` or `.svg` from the gitignored seed assets
- * (0027), or a gray stand-in the size of the scoreboard's logo box.
- * `standIn` goes in the seed's output, so a missing or misnamed file shows
- * in the logs (at the cutover, issue 15) instead of on stream.
+ * `assets/<folder>/<name>.<png|svg|jpg|webp>` from the gitignored seed
+ * assets (0027), or a gray stand-in of the given size. `standIn` goes in the
+ * seed's output, so a missing or misnamed file shows in the logs (at the
+ * cutover, issue 15) instead of on stream.
  */
-function logoFile(assetsDir: string, name: string) {
-  for (const [ext, mimetype] of [
-    ['png', 'image/png'],
-    ['svg', 'image/svg+xml'],
-  ]) {
-    const file = path.join(assetsDir, 'logos', `${name}.${ext}`)
+function assetFile(
+  assetsDir: string,
+  folder: string,
+  name: string,
+  [width, height]: readonly [number, number],
+) {
+  for (const [ext, mimetype] of TYPES) {
+    const file = path.join(assetsDir, folder, `${name}.${ext}`)
     if (fs.existsSync(file)) {
       const data = fs.readFileSync(file)
       return { file: { name: `${name}.${ext}`, data, mimetype, size: data.length }, standIn: false }
     }
   }
-  const data = Buffer.from(grayPng(120, 136))
+  const data = Buffer.from(grayPng(width, height))
   return {
     file: { name: `${name}.png`, data, mimetype: 'image/png', size: data.length },
     standIn: true,

@@ -171,6 +171,67 @@ describe('the seed (issue 09, Decisions)', () => {
     expect(created).toMatchObject({ mimeType: 'image/png', width: 120, height: 136 })
   })
 
+  it("uploads a theme's marquee and box images and links them, with its main logo (issue 10)", async () => {
+    const payload = await getPayloadClient()
+    const id = randomUUID().slice(0, 6)
+    const assets = fs.mkdtempSync(path.join(os.tmpdir(), 'seed-assets-'))
+    fs.mkdirSync(path.join(assets, 'marquee'))
+    fs.writeFileSync(path.join(assets, 'marquee', `m2-${id}.png`), png(800, 1080))
+    const bijatyki = readSeedData().data.themes[0]
+    const theme = {
+      ...bijatyki,
+      name: `theme-${id}`,
+      mainLogo: `logo-${id}`,
+      marquee: [`m2-${id}`, `m1-${id}`],
+      boxes: { style: 'images' as const, p1: `p1-${id}`, p2: `p2-${id}`, title: `t-${id}` },
+    }
+    const data = {
+      games: [],
+      themes: [theme],
+      logos: [`logo-${id}`],
+      marqueeImages: [`m1-${id}`, `m2-${id}`],
+      boxImages: [`p1-${id}`, `p2-${id}`, `t-${id}`],
+    }
+
+    expect(await seed(payload, data, assets)).toEqual([
+      `logo logo-${id} (gray stand-in)`,
+      `marquee image m1-${id} (gray stand-in)`,
+      `marquee image m2-${id}`,
+      `box image p1-${id} (gray stand-in)`,
+      `box image p2-${id} (gray stand-in)`,
+      `box image t-${id} (gray stand-in)`,
+      `theme theme-${id}`,
+    ])
+
+    const [created] = (
+      await payload.find({ collection: 'themes', where: { name: { equals: theme.name } } })
+    ).docs
+    expect(created.mainLogo).toMatchObject({ name: `logo-${id}` })
+    expect(created.marquee).toMatchObject([
+      { name: `m2-${id}`, width: 800, height: 1080 },
+      { name: `m1-${id}`, height: 1080 },
+    ])
+    expect(created.boxes).toMatchObject({
+      style: 'images',
+      p1Image: { name: `p1-${id}` },
+      p2Image: { name: `p2-${id}` },
+      titleImage: { name: `t-${id}` },
+    })
+  })
+
+  it('refuses a theme that names an image the seed data does not list', async () => {
+    const payload = await getPayloadClient()
+    const theme = {
+      ...readSeedData().data.themes[0],
+      name: `t-${randomUUID()}`,
+      mainLogo: undefined,
+      marquee: ['nope'],
+    }
+    await expect(
+      seed(payload, { games: [], themes: [theme], logos: [] }, os.tmpdir()),
+    ).rejects.toThrow(`Theme ${theme.name}: no marquee image named "nope" in the seed data`)
+  })
+
   it('uses a gray 1920×1080 screenshot when the assets folder has none, and says so', async () => {
     const payload = await getPayloadClient()
     const shortCode = `sb-${randomUUID().slice(0, 6)}`
