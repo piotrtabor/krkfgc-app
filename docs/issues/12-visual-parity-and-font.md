@@ -16,9 +16,9 @@ The overlays look like today's, on every device.
 
 ## Acceptance checks
 
-- [ ] X1, checked by eye, side by side with the old app showing the same state: 7 games × 2 themes on the scoreboard overlay, and the break overlay for each theme.
-- [ ] The overlay looks the same on a PC without Bahnschrift installed.
-- [ ] A long player name in DINish shrinks to fill its box, neither spilling out nor leaving a visible gap.
+- [x] X1, checked by eye, side by side with the old app showing the same state: 7 games × 2 themes on the scoreboard overlay, and the break overlay for each theme.
+- [x] The overlay looks the same on a PC without Bahnschrift installed.
+- [x] A long player name in DINish shrinks to fill its box, neither spilling out nor leaving a visible gap.
 
 ## Decisions
 
