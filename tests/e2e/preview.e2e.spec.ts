@@ -1,18 +1,11 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import { createRoom, PHONE } from './member'
+import { createRoom, PHONE, pickGame } from './member'
 
 // The desktop scoreboard tab draws the draft on the game's screenshot (D2).
 // Playwright's default window, 1280 px wide, is a desktop.
 
 const preview = (page: Page) => page.getByTestId('scoreboard-preview')
-const game = (page: Page) => page.getByRole('combobox', { name: 'Game' })
-
-async function pickGame(page: Page, name: string) {
-  await game(page).click()
-  await page.getByRole('option', { name }).click()
-  await expect(game(page)).toHaveText(new RegExp(`^${name}`))
-}
 
 async function newRoom(page: Page) {
   const slug = `e2e-preview-${Date.now().toString(36)}`
@@ -47,6 +40,14 @@ test('typing in the preview draws the draft before Save, shrinking a long name',
   expect(await fontSize()).toBeLessThan(26)
   await expect(preview(page).getByText('DRAFT!')).toBeVisible()
   await expect(page.getByTestId('last-saved')).toHaveText('Not saved yet')
+})
+
+test("a field's error says which box it belongs to", async ({ page }) => {
+  await newRoom(page)
+  await preview(page).getByLabel('Title').fill('T'.repeat(65))
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+
+  await expect(page.getByText('Title: A title is at most 64 characters')).toBeVisible()
 })
 
 test('switching the game swaps the screenshot and moves the boxes to its HUD layout', async ({

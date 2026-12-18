@@ -37,10 +37,8 @@ const cell: CSSProperties = {
  * The dashboard's inputs, drawn where the texts go (D2). Each one sits in
  * the text's place, at the text's fitted size, so it inherits the font.
  */
-export type ScoreboardFields = Record<
-  'title' | 'p1Name' | 'p2Name' | 'p1Score' | 'p2Score',
-  ReactNode
->
+export type ScoreboardFields = Record<ScoreboardFieldName, ReactNode>
+export type ScoreboardFieldName = 'title' | 'p1Name' | 'p2Name' | 'p1Score' | 'p2Score'
 
 /**
  * A player name, shrunk to fit its cell. The span, not the cell, clips:

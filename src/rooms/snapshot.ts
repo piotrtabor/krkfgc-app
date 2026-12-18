@@ -47,6 +47,13 @@ export type Snapshot = {
   }
 }
 
+/** A game the scoreboard tab offers, with what the desktop preview draws it with (D2). */
+export type OfferedGame = NonNullable<Snapshot['scoreboard']['game']> & {
+  id: number
+  /** Null for a game saved before issue 09, which may have none. */
+  screenshot: { url: string } | null
+}
+
 /** A logo the scoreboard tab offers, with its versioned URL for the dropdown's image. */
 export type OfferedLogo = { id: number; name: string; url: string }
 
@@ -72,14 +79,7 @@ export type DashboardSnapshot = Snapshot & {
     scoreboard: SavedTab<ScoreboardInput>
     break: SavedTab<BreakState>
     /** The offered games; the desktop preview draws the draft's (D2). */
-    games: {
-      id: number
-      name: string
-      shortCode: string
-      hudLayout: HudLayout
-      /** Null for a game saved before issue 09, which may have none. */
-      screenshot: { url: string } | null
-    }[]
+    games: OfferedGame[]
     logos: OfferedLogo[]
     titlePresets: string[]
   }

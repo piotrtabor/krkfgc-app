@@ -3,6 +3,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import type { Actor } from '@/access/actor'
 import { getPayloadClient } from '@/lib/payload'
 import { type FeedMessage, openFeedCount, openRoomFeed } from '@/realtime/broadcast'
+import type { Game } from '@/payload-types'
 import { createRoom, deleteRoom, renameRoom, saveBreak, saveScoreboard } from '@/rooms/commands'
 import type { DashboardSnapshot, Snapshot } from '@/rooms/snapshot'
 import { DEFAULT_TITLE_PRESETS } from '@/rooms/rules'
@@ -11,7 +12,7 @@ import { readSeedData, seed } from '@/seed/seed'
 import { createMember, readEvents, rest, uniqueSlug, uploadImage } from './helpers'
 
 let actor: Actor
-let games: { id: number; shortCode: string }[]
+let games: Pick<Game, 'id' | 'shortCode' | 'hudLayout'>[]
 const gameId = (shortCode: string) => games.find((game) => game.shortCode === shortCode)!.id
 
 /** A valid scoreboard save; tests change what they need. */

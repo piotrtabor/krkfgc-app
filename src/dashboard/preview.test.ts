@@ -68,6 +68,12 @@ describe('previewSnapshot', () => {
     expect(previewSnapshot(room, { ...draft, game: 7 }).screenshot).toBeNull()
   })
 
+  it('draws a game the room no longer offers as none: the default layout on black', () => {
+    const { overlay, screenshot } = previewSnapshot(room, { ...draft, game: 99 })
+    expect(overlay.scoreboard.game).toBeNull()
+    expect(screenshot).toBeNull()
+  })
+
   it('draws no logo for "No logo", or for a logo the room no longer offers', () => {
     expect(previewSnapshot(room, { ...draft, logo: null }).overlay.scoreboard.logo).toBeNull()
     expect(previewSnapshot(room, { ...draft, logo: 99 }).overlay.scoreboard.logo).toBeNull()

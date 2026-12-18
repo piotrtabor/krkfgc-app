@@ -97,7 +97,7 @@ Hides: EventSource, the watchdog (`watchFeed`, `src/realtime/watchdog.ts`) that 
 
 ### 11. Dashboard draft (browser) — `src/dashboard/draft.ts`
 
-Interface: `useDashboard(slug, initial, actions) → { status, scoreboard, break }`, one feed and a draft per tab, each `{ shown, isDraft, edit, undo, save, errors, message, lastSave, lastSaveIsNew }` (the scoreboard adds `reset`, `swapNames`, `games`, `titlePresets`). The reducers are `draftReducer` and `breakDraftReducer` in `src/dashboard/draft.ts`.
+Interface: `useDashboard(slug, initial, actions) → { status, scoreboard, break }`, one feed and a draft per tab, each `{ shown, isDraft, edit, undo, save, errors, message, lastSave, lastSaveIsNew }` (the scoreboard adds `reset`, `swapNames`, `games`, `logos`, `titlePresets`, and `preview`: `previewSnapshot(snapshot, draft)` in `src/dashboard/preview.ts`, what the desktop preview draws). The reducers are `draftReducer` and `breakDraftReducer` in `src/dashboard/draft.ts`.
 Hides: the draft that incoming updates never overwrite (0009), the toast/highlight trigger, mapping command errors (rate-limited, invalid), and keeping the draft through an expired session with the sign-in dialog (0030). A pure reducer underneath carries the rules and the tests.
 
 ### Thin parts (no rules of their own)

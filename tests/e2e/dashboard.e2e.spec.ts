@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import { createRoom, MEMBER_SESSION, draftMark, PHONE } from './member'
+import { createRoom, draftMark, game, MEMBER_SESSION, PHONE, pickGame } from './member'
 
 // These type into the plain form, which a phone shows (issue 06).
 test.use({ viewport: PHONE })
@@ -20,13 +20,6 @@ async function twoDashboards(browser: import('@playwright/test').Browser) {
 }
 
 const p1 = (page: Page) => page.getByRole('group', { name: 'P1' })
-const game = (page: Page) => page.getByRole('combobox', { name: 'Game' })
-
-async function pickGame(page: Page, name: string) {
-  await game(page).click()
-  await page.getByRole('option', { name }).click()
-  await expect(game(page)).toHaveText(new RegExp(`^${name}`))
-}
 
 test('a save from another tab never overwrites an open draft, and says so', async ({ browser }) => {
   const { a, b } = await twoDashboards(browser)

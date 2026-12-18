@@ -18,7 +18,7 @@ import type { FeedStatus } from '@/realtime/client'
 import type { OfferedLogo, Snapshot } from '@/rooms/snapshot'
 
 import { FieldError } from '../../../_components/FieldError'
-import { ScoreboardPreview } from './ScoreboardPreview'
+import { PREVIEW_LABELS, ScoreboardPreview } from './ScoreboardPreview'
 import { TabHeader } from './TabHeader'
 
 type ScoreboardTab = TabDraft<ScoreboardDraft> & {
@@ -29,13 +29,6 @@ type ScoreboardTab = TabDraft<ScoreboardDraft> & {
   titlePresets: string[]
   preview: { overlay: Snapshot; screenshot: string | null }
 }
-
-const PLAYER_FIELDS = [
-  { field: 'p1Name', label: 'P1 name' },
-  { field: 'p1Score', label: 'P1 score' },
-  { field: 'p2Name', label: 'P2 name' },
-  { field: 'p2Score', label: 'P2 score' },
-] as const
 
 // The Select's value for "No logo": a Select item can't have a null value.
 const NO_LOGO = 'none'
@@ -151,7 +144,9 @@ export function ScoreboardForm({ tab, status }: { tab: ScoreboardTab; status: Fe
                 </SelectContent>
               </Select>
             </div>
-            <FieldError message={errors.title} />
+            <div className="lg:hidden">
+              <FieldError message={errors.title} />
+            </div>
           </div>
         </div>
 
@@ -164,10 +159,11 @@ export function ScoreboardForm({ tab, status }: { tab: ScoreboardTab; status: Fe
             isDraft={tab.isDraft}
             edit={edit}
           />
-          {/* The phone fields' errors, which are hidden here. */}
-          {PLAYER_FIELDS.map(({ field, label }) => (
-            <FieldError key={field} message={errors[field] && `${label}: ${errors[field]}`} />
-          ))}
+          {/* The errors of the fields hidden here, named by their box. */}
+          {Object.entries(PREVIEW_LABELS).map(([field, label]) => {
+            const error = errors[field as keyof typeof PREVIEW_LABELS]
+            return <FieldError key={field} message={error && `${label}: ${error}`} />
+          })}
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:hidden">
           {(['p1', 'p2'] as const).map((p) => (

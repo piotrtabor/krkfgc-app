@@ -56,3 +56,12 @@ export async function createRoom(page: Page, name: string, slug: string, theme?:
  * and Playwright counts hidden elements, so only the one shown counts.
  */
 export const draftMark = (page: Page) => page.getByText('DRAFT!').filter({ visible: true })
+
+/** The scoreboard tab's game dropdown. */
+export const game = (page: Page) => page.getByRole('combobox', { name: 'Game' })
+
+export async function pickGame(page: Page, name: string) {
+  await game(page).click()
+  await page.getByRole('option', { name }).click()
+  await expect(game(page)).toHaveText(new RegExp(`^${name}`))
+}

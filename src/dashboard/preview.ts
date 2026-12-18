@@ -12,7 +12,7 @@ export function previewSnapshot(
   room: DashboardSnapshot,
   draft: ScoreboardDraft,
 ): { overlay: Snapshot; screenshot: string | null } {
-  const game = room.dashboard.games.find(({ id }) => id === draft.game)
+  const offered = room.dashboard.games.find(({ id }) => id === draft.game)
   const logo = room.dashboard.logos.find(({ id }) => id === draft.logo)
   return {
     overlay: {
@@ -25,12 +25,12 @@ export function previewSnapshot(
         // A cleared score can't be saved; its input shows it empty.
         p1Score: draft.p1Score ?? 0,
         p2Score: draft.p2Score ?? 0,
-        game: game
-          ? { name: game.name, shortCode: game.shortCode, hudLayout: game.hudLayout }
+        game: offered
+          ? { name: offered.name, shortCode: offered.shortCode, hudLayout: offered.hudLayout }
           : null,
         logo: logo ? { url: logo.url } : null,
       },
     },
-    screenshot: game?.screenshot?.url ?? null,
+    screenshot: offered?.screenshot?.url ?? null,
   }
 }
