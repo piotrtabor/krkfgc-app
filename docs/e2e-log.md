@@ -50,7 +50,7 @@ A finding is **substantial** when a failure shows a real bug in the app that the
 | 2026-12-18 | 13    | verify                               | 2.9m  | 38 passed           | No: the full suite after the slice was built. The slice adds no browser behavior (`/api/health` and ops scripts); its checks ran in int tests and in a local fake VPS                                                         |
 | 2026-12-18 | 13    | review fix (CI red on the docs PR)   | 18.3s | 2 passed, 2 failed  | No: the test was wrong. At 23:xx Warsaw the dashboard proposes 00:00 with Tomorrow ticked, and the timer tests only ever ticked it; `break.e2e.spec.ts` alone, reproduced at 23:06 Warsaw                                     |
 | 2026-12-18 | 13    | review fix (rerun)                   | 16.5s | 4 passed            | No: the Tomorrow box set both ways (`setChecked`)                                                                                                                                                                             |
-| 2026-12-18 | 13    | review fix (CI flake on the docs PR) | 43.1s | 5 passed            | No: a flaky test. In CI, `pick(…, '1')` also matched another spec's upload `e2e marquee 720 mxtjl1i5` (random suffix with a 1); `pick` now matches exactly. `customize.e2e.spec.ts` alone                                     |
+| 2026-12-18 | 13    | review fix (CI flake on the docs PR) | 43.1s | 5 passed            | No: a flaky test. In CI, `pick(…, '1')` also matched another spec's upload `e2e marquee 720 <random suffix>`, whose suffix had a 1; `pick` now matches exactly. `customize.e2e.spec.ts` alone                                 |
 
 ## Baseline: CI (backfilled 2026-12-16)
 
