@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
 import { createRoom } from './member'
 
@@ -55,7 +55,8 @@ test('searching the rooms list by name or slug', async ({ page }) => {
 })
 
 // Members paste a slug or an overlay URL into OBS or a chat, so both copy
-// with one click (the full https URL, ready for an OBS browser source).
+// with one click (the full https URL, ready for an OBS browser source). The
+// row copies the slug; the URLs are in its details (below) and the dashboard.
 test('the slug and the scoreboard URL copy with one click', async ({ page, context, baseURL }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   const slug = `e2e-copy-${Date.now().toString(36)}`
@@ -68,11 +69,82 @@ test('the slug and the scoreboard URL copy with one click', async ({ page, conte
   const row = page.getByRole('row').nth(1)
   await row.getByRole('button', { name: `Copy slug ${slug}` }).click()
   await expect.poll(clipboard).toBe(slug)
-  await row.getByRole('button', { name: 'Copy scoreboard URL' }).click()
-  await expect.poll(clipboard).toBe(overlayUrl)
 
   await page.goto(`/r/${slug}/dashboard`)
-  await page.evaluate(() => navigator.clipboard.writeText(''))
   await page.getByRole('button', { name: 'Copy scoreboard URL' }).click()
   await expect.poll(clipboard).toBe(overlayUrl)
+})
+
+/** Opens a room's details panel on /rooms, found by its slug. */
+async function openDetails(page: Page, slug: string) {
+  await page.goto(`/rooms?q=${slug}`)
+  const details = page.getByRole('region', { name: /^Details of/ })
+  // Click until React has hydrated the row, as for the New room dialog.
+  await expect(async () => {
+    await page.getByRole('row').nth(1).getByRole('button', { name: 'Details', exact: true }).click()
+    await expect(details).toBeVisible({ timeout: 1_000 })
+  }).toPass()
+  return details
+}
+
+// Setting up a station: the details panel holds what OBS needs, the browser
+// source size and both overlay URLs, and the dashboard URL for a phone
+// (R1, R2; issue 04, Decisions).
+test("a room's details: creator, theme, OBS size and three addresses", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const slug = `e2e-details-${Date.now().toString(36)}`
+  await createRoom(page, 'E2E details room', slug, 'krashout')
+  await expect(page).toHaveURL(`/r/${slug}/dashboard`)
+
+  const details = await openDetails(page, slug)
+  await expect(details).toContainText('E2E member')
+  await expect(details).toContainText('krashout')
+  await expect(details).toContainText('1920 × 1080')
+
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
+  for (const [label, path] of [
+    ['Copy scoreboard URL', 'scoreboard'],
+    ['Copy break URL', 'break'],
+    ['Copy dashboard URL', 'dashboard'],
+  ]) {
+    await details.getByRole('button', { name: label }).click()
+    await expect.poll(clipboard).toBe(`${baseURL}/r/${slug}/${path}`)
+  }
+})
+
+test('renaming a room keeps its slug (R5)', async ({ page }) => {
+  const slug = `e2e-rename-${Date.now().toString(36)}`
+  await createRoom(page, 'E2E old name', slug)
+  await expect(page).toHaveURL(`/r/${slug}/dashboard`)
+
+  const details = await openDetails(page, slug)
+  await details.getByRole('button', { name: 'Rename' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByLabel('Name')).toHaveValue('E2E old name')
+  await dialog.getByLabel('Name').fill('E2E new name')
+  await dialog.getByRole('button', { name: 'Save name' }).click()
+
+  await expect(dialog).toBeHidden()
+  const row = page.getByRole('row').nth(1)
+  await expect(row).toContainText('E2E new name')
+  await expect(row).toContainText(slug)
+})
+
+test('deleting a room asks first, then removes it (R6)', async ({ page }) => {
+  const slug = `e2e-delete-${Date.now().toString(36)}`
+  await createRoom(page, 'E2E doomed room', slug)
+  await expect(page).toHaveURL(`/r/${slug}/dashboard`)
+
+  const details = await openDetails(page, slug)
+  await details.getByRole('button', { name: 'Delete' }).click()
+  const confirm = page.getByRole('alertdialog')
+  await expect(confirm).toContainText('Delete “E2E doomed room”?')
+  await expect(confirm).toContainText(`Overlays using ${slug} go blank`)
+  await confirm.getByRole('button', { name: 'Delete room' }).click()
+
+  await expect(page.getByText(`No rooms match “${slug}”.`)).toBeVisible()
 })

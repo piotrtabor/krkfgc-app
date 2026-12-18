@@ -8,6 +8,8 @@ import type { FeedStatus } from '@/realtime/client'
 
 const feedNotices: Partial<Record<FeedStatus, string>> = {
   reconnecting: 'Reconnecting to live updates…',
+  // The room was deleted while the dashboard was open (issue 04, Decisions).
+  'not-found': 'This room was deleted.',
   busy: 'This room has too many open connections. Trying again in 30 s.',
   'signed-out': 'Signed out, so live updates stopped. Save to sign in again; your changes stay.',
 }

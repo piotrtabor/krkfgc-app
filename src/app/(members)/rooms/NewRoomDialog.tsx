@@ -14,7 +14,7 @@ import {
 import { CreateRoomForm } from './CreateRoomForm'
 
 /** The "New room" button above the search, which opens the new room form. */
-export function NewRoomDialog() {
+export function NewRoomDialog({ themes }: { themes: string[] }) {
   return (
     <Dialog>
       <DialogTrigger render={<Button className="self-start" />}>
@@ -24,7 +24,7 @@ export function NewRoomDialog() {
         <DialogHeader>
           <DialogTitle>New room</DialogTitle>
         </DialogHeader>
-        <CreateRoomForm />
+        <CreateRoomForm themes={themes} />
       </DialogContent>
     </Dialog>
   )
