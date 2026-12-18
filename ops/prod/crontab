@@ -1,0 +1,4 @@
+# The deploy user's crontab, installed by every deploy (it replaces the whole
+# crontab). The VPS clock is UTC: Thursday 02:00 UTC is after a Wednesday
+# event (issue 13).
+0 2 * * 4 $HOME/krkfgc/backup.sh >> $HOME/krkfgc/backup-work/cron.log 2>&1
