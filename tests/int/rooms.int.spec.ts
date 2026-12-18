@@ -8,7 +8,7 @@ import type { DashboardSnapshot, Snapshot } from '@/rooms/snapshot'
 import { DEFAULT_TITLE_PRESETS } from '@/rooms/rules'
 import { readSeedData, seed } from '@/seed/seed'
 
-import { createMember, readEvents, uniqueSlug, uploadImage } from './helpers'
+import { createMember, readEvents, rest, uniqueSlug, uploadImage } from './helpers'
 
 let actor: Actor
 let games: { id: number; shortCode: string }[]
@@ -644,5 +644,38 @@ describe('deleteRoom', () => {
       ok: false,
       error: 'not-found',
     })
+  })
+})
+
+describe("Payload's REST API (0038, F9)", () => {
+  it('refuses every write to a room, from a member and from an admin', async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Locked', slug })
+    const { id } = (await storedRoom(slug))!
+    for (const role of ['member', 'admin'] as const) {
+      const { token } = await createMember({ role })
+      const patch = await rest('PATCH', `/rooms/${id}`, {
+        token,
+        body: { slug: 'moved', name: 'X' },
+      })
+      expect(patch.status).toBe(403)
+      expect((await rest('DELETE', `/rooms/${id}`, { token })).status).toBe(403)
+      expect(
+        (await rest('POST', '/rooms', { token, body: { slug: uniqueSlug(), name: 'X' } })).status,
+      ).toBe(403)
+    }
+    expect(await storedRoom(slug)).toMatchObject({ slug, name: 'Locked' })
+  })
+
+  it('shows rooms to admins only, read-only in /admin', async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Seen', slug })
+    const query = `/rooms?where[slug][equals]=${slug}`
+    const member = await createMember()
+    expect((await rest('GET', query, { token: member.token })).status).toBe(403)
+    const admin = await createMember({ role: 'admin' })
+    const read = await rest('GET', query, { token: admin.token })
+    expect(read.status).toBe(200)
+    expect(read.body.docs).toHaveLength(1)
   })
 })

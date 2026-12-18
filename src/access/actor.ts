@@ -13,7 +13,11 @@ export type Actor = {
   isAdmin: boolean
 }
 
-export const toActor = (user: { id: number; displayName: string; role?: string | null }): Actor => ({
+export const toActor = (user: {
+  id: number
+  displayName: string
+  role?: string | null
+}): Actor => ({
   userId: user.id,
   displayName: user.displayName,
   isAdmin: isAdmin(user),
