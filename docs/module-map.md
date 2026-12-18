@@ -35,10 +35,10 @@ Interface:
 ```ts
 saveScoreboard(actor, slug, input)        saveBreak(actor, slug, input)
 saveCustomization(actor, slug, input)
-loadTheme(actor, slug, themeId)      saveAsTheme(actor, slug, { name, overwriteId? })
+loadTheme(actor, { name })           saveAsTheme(actor, slug, { name, overwrite })
 createRoom(actor, { name, slug, themeId? })
 renameRoom(actor, slug, name)        deleteRoom(actor, slug)
-// each → { ok: true, snapshot } | { ok: false, error: 'unauthenticated' | 'forbidden' | 'invalid' | 'rate-limited' | 'not-found' | 'slug-taken', details? }
+// each → { ok: true, snapshot } | { ok: false, error: 'unauthenticated' | 'forbidden' | 'invalid' | 'rate-limited' | 'not-found' | 'slug-taken' | 'name-taken', details? }
 ```
 
 Hides: the save-then-broadcast order (0028); whole-tab replacement and "last saved by / at" (0009); timer conversion (0010, via Live state); copy-on-load of themes (0022); creator-or-admin delete (0005); slug rules and immutability (0006); per-member save limit (0016). Server actions and the customization page call it and do nothing else. Errors are values, not throws, so the UI maps them without try/catch.
@@ -66,7 +66,7 @@ Hides: field limits, the timer's time-zone and DST rules. Used by Room commands 
 
 ### 5. Theme (pure, shared) — `src/themes/`
 
-Interface: zod schema `ThemeValues` (strict hex colors, 0021; at least one marquee image; built-in boxes or three box images), `themeToRoomCopy(theme)`, `roomCopyToTheme(copy, name)`, `isSeededTheme(theme)`.
+Interface: zod schema `ThemeValues` (strict hex colors, 0021; at least one marquee image; built-in boxes or three box images), `themeValuesFromDoc(doc)` (a theme or a room's copy, as Payload stores it, in `ThemeValues` shape), `ThemeName`, `isSeededTheme(name)`.
 Hides: what a theme contains (0022) and the guarantee that a color can never carry CSS. Room commands, the customization form and the Themes collection validation all use it.
 
 ### 6. Limits (server, in-memory) — `src/limits/`

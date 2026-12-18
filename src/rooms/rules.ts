@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import type { SeededTheme } from '@/themes/seeded'
+
 /**
  * A room's slug goes into overlay URLs that people type into OBS, so it is
  * short, lowercase and readable, e.g. `stacja-1` (0006). It never changes.
@@ -28,7 +30,7 @@ export const CreateRoomInput = z.object({
 export type CreateRoomInput = z.infer<typeof CreateRoomInput>
 
 /** The theme a new room starts from when none is picked (R4). */
-export const DEFAULT_THEME_NAME = 'bijatyki'
+export const DEFAULT_THEME_NAME: SeededTheme = 'bijatyki'
 
 /** The title presets a new room offers: KRK FGC's event titles. */
 export const DEFAULT_TITLE_PRESETS = [

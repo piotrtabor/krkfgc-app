@@ -27,6 +27,7 @@ async function newRoom() {
   await createRoom(actor, { name: 'Customize', slug })
   const room = await storedRoom(slug)
   const input = {
+    themeName: room.themeName,
     colors: { ...room.colors },
     overlayTexts: { ...room.overlayTexts },
     tips: (room.tips ?? []).map((tip) => tip.text),

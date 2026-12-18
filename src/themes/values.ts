@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
-import { RecordId as Id } from '@/lib/relationId'
+import { RecordId as Id, relationId, relationIdOrNull } from '@/lib/relationId'
+import type { Theme } from '@/payload-types'
 
 import { ThemeColors } from './colors'
 import { OverlayTexts, Tip } from './texts'
@@ -47,3 +48,37 @@ export const ThemeValues = z.object({
   boxes: Boxes,
 })
 export type ThemeValues = z.infer<typeof ThemeValues>
+
+/** The theme fields as Payload stores them, on Themes and on each Room's copy. */
+export type ThemeDoc = Pick<
+  Theme,
+  'colors' | 'overlayTexts' | 'tips' | 'mainLogo' | 'marquee' | 'boxes'
+>
+
+/**
+ * A theme or room copy in `ThemeValues` shape, not yet checked: images as
+ * ids, tips as strings. Box picks can be empty while the boxes are built
+ * in, or on data made outside the customize page.
+ */
+export function themeValuesFromDoc(doc: ThemeDoc) {
+  return {
+    colors: { ...doc.colors },
+    overlayTexts: { ...doc.overlayTexts },
+    tips: (doc.tips ?? []).map((tip) => tip.text),
+    mainLogo: relationIdOrNull(doc.mainLogo),
+    marquee: (doc.marquee ?? []).map(relationId),
+    boxes: {
+      style: doc.boxes?.style ?? 'builtIn',
+      p1Image: relationIdOrNull(doc.boxes?.p1Image),
+      p2Image: relationIdOrNull(doc.boxes?.p2Image),
+      titleImage: relationIdOrNull(doc.boxes?.titleImage),
+    },
+  }
+}
+
+/** A theme's name, as Save as theme and a room's "based on" label use it. */
+export const ThemeName = z
+  .string()
+  .trim()
+  .min(1, 'Name the theme')
+  .max(64, 'A theme name is at most 64 characters')

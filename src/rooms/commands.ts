@@ -1,3 +1,6 @@
+import { ValidationError } from 'payload'
+import { z } from 'zod'
+
 import type { Actor } from '@/access/actor'
 import { getPayloadClient } from '@/lib/payload'
 import { relationId, relationIdOrNull } from '@/lib/relationId'
@@ -5,8 +8,7 @@ import { rateLimit } from '@/limits'
 import { BreakInput, type BreakState, DEFAULT_BREAK, toBreakState } from '@/live-state/break'
 import { ScoreboardInput } from '@/live-state/scoreboard'
 import { notifyRoomsChanged } from '@/realtime/broadcast'
-
-import type { Theme } from '@/payload-types'
+import { ThemeName, themeValuesFromDoc, ThemeValues } from '@/themes/values'
 
 import { CustomizationInput } from './customization'
 import { withRoomLock } from './lock'
@@ -32,6 +34,7 @@ export type CommandError =
   | 'invalid'
   | 'not-found'
   | 'slug-taken'
+  | 'name-taken'
   | 'no-theme'
   | 'no-game'
   | 'rate-limited'
@@ -76,15 +79,9 @@ export async function createRoom(
     return { ok: false, error: 'slug-taken', details: { slug: 'This slug is already used' } }
   }
 
-  const theme = (
-    await payload.find({
-      collection: 'themes',
-      where: { name: { equals: themeName } },
-      limit: 1,
-      overrideAccess: true,
-    })
-  ).docs[0]
+  const theme = await findThemeByName(themeName)
   if (!theme) return { ok: false, error: 'no-theme', details: { themeName } }
+  const values = themeValuesFromDoc(theme)
 
   // A new room offers every game and starts on the first seeded one.
   const games = (
@@ -120,10 +117,8 @@ export async function createRoom(
         name,
         createdBy: actor.userId,
         themeName: theme.name,
-        colors: { ...theme.colors },
-        overlayTexts: { ...theme.overlayTexts },
-        tips: (theme.tips ?? []).map(({ text }) => ({ text })),
-        ...themeImages(theme),
+        ...values,
+        tips: values.tips.map((text) => ({ text })),
         roomSettings: {
           resolution: DEFAULT_RESOLUTION,
           games: games.map(({ id }) => id),
@@ -161,19 +156,26 @@ export async function createRoom(
   return { ok: true, slug }
 }
 
-/** A theme's images as ids, for a room's copy (0022). */
-function themeImages(theme: Theme) {
-  const boxes = theme.boxes
-  return {
-    mainLogo: relationIdOrNull(theme.mainLogo),
-    marquee: (theme.marquee ?? []).map(relationId),
-    boxes: {
-      style: boxes?.style ?? 'builtIn',
-      p1Image: relationIdOrNull(boxes?.p1Image),
-      p2Image: relationIdOrNull(boxes?.p2Image),
-      titleImage: relationIdOrNull(boxes?.titleImage),
-    },
+export type LoadThemeResult = CommandResult<{
+  themeName: string
+  values: ReturnType<typeof themeValuesFromDoc>
+}>
+
+/**
+ * A theme's values for the customize page's draft (C5). A read: the page's
+ * Save writes them, so a load never restyles a live stream by itself
+ * (issue 11, Decisions).
+ */
+export async function loadTheme(actor: Actor | null, input: unknown): Promise<LoadThemeResult> {
+  if (!actor) return { ok: false, error: 'unauthenticated' }
+  // A read, like a page load, so no save limit (issue 11, Decisions).
+  const parsed = z.object({ name: ThemeName }).safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, error: 'invalid', details: fieldErrors(parsed.error.issues) }
   }
+  const theme = await findThemeByName(parsed.data.name)
+  if (!theme) return { ok: false, error: 'not-found' }
+  return { ok: true, themeName: theme.name, values: themeValuesFromDoc(theme) }
 }
 
 /**
@@ -223,6 +225,18 @@ export async function deleteRoom(actor: Actor | null, input: unknown): Promise<C
 
   if (result.ok) await notifyRoomsChanged([slug])
   return result
+}
+
+async function findThemeByName(name: string) {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: 'themes',
+    where: { name: { equals: name } },
+    depth: 0,
+    limit: 1,
+    overrideAccess: true,
+  })
+  return docs[0] ?? null
 }
 
 async function findRoom(slug: string) {
@@ -411,4 +425,85 @@ export async function saveCustomization(
 
   if (result.ok) await notifyRoomsChanged([slug])
   return result
+}
+
+const SaveAsThemeInput = z.object({ name: ThemeName, overwrite: z.boolean() })
+export type SaveAsThemeInput = z.infer<typeof SaveAsThemeInput>
+
+export type SaveAsThemeResult = CommandResult<{ themeName: string }>
+
+/**
+ * Saves the room's last save as a theme (C6), and marks the room as based on
+ * it. From the last save, not the page's draft, so the theme is what's on
+ * stream (issue 11, Decisions). An existing name is replaced only with
+ * `overwrite`, so two members picking one new name can't overwrite each
+ * other unawares. Nothing on an overlay changes, so nothing is notified.
+ */
+export async function saveAsTheme(
+  actor: Actor | null,
+  slug: string,
+  input: unknown,
+): Promise<SaveAsThemeResult> {
+  if (!actor) return { ok: false, error: 'unauthenticated' }
+  const verdict = rateLimit('save', String(actor.userId))
+  if (!verdict.ok) return { ok: false, error: 'rate-limited', retryAfterS: verdict.retryAfterS }
+  const parsed = SaveAsThemeInput.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, error: 'invalid', details: fieldErrors(parsed.error.issues) }
+  }
+  const { name, overwrite } = parsed.data
+  const payload = await getPayloadClient()
+  const nameTaken = {
+    ok: false,
+    error: 'name-taken',
+    details: { name: `There is already a theme named ${name}` },
+  } as const
+
+  return withRoomLock(slug, async (): Promise<SaveAsThemeResult> => {
+    const room = await findRoom(slug)
+    if (!room) return { ok: false, error: 'not-found' }
+    const values = ThemeValues.safeParse(themeValuesFromDoc(room))
+    if (!values.success) {
+      // The fields are on the page, not in the dialog that asked, so say it in one line.
+      const why = values.error.issues[0].message
+      return {
+        ok: false,
+        error: 'invalid',
+        details: {
+          form: `This room's last save isn't a complete theme: ${why}. Fix it here and save first.`,
+        },
+      }
+    }
+    const data = {
+      ...values.data,
+      tips: values.data.tips.map((text) => ({ text })),
+    }
+
+    const existing = await findThemeByName(name)
+    if (existing && !overwrite) return nameTaken
+    try {
+      if (existing) {
+        await payload.update({ collection: 'themes', id: existing.id, overrideAccess: true, data })
+      } else {
+        await payload.create({
+          collection: 'themes',
+          overrideAccess: true,
+          data: { name, ...data },
+        })
+      }
+    } catch (error) {
+      // Another member created the name since the read above.
+      if (error instanceof ValidationError && error.data.errors.some((e) => e.path === 'name')) {
+        return nameTaken
+      }
+      throw error
+    }
+    await payload.update({
+      collection: 'rooms',
+      id: room.id,
+      overrideAccess: true,
+      data: { themeName: name },
+    })
+    return { ok: true, themeName: name }
+  })
 }

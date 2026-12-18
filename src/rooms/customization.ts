@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
-import { RecordId as Id, relationId, relationIdOrNull } from '@/lib/relationId'
+import { RecordId as Id, relationId } from '@/lib/relationId'
 import type { Room } from '@/payload-types'
-import { ThemeValues } from '@/themes/values'
+import { ThemeName, themeValuesFromDoc, ThemeValues } from '@/themes/values'
 
 import { Resolution } from './resolution'
 
@@ -18,6 +18,8 @@ const TitlePreset = z
  * `saveCustomization`, since only the room knows it.
  */
 export const CustomizationInput = ThemeValues.extend({
+  // The theme the room is based on (issue 11, Decisions).
+  themeName: ThemeName,
   resolution: Resolution,
   games: z.array(Id).min(1, 'Offer at least one game'),
   logos: z.array(Id),
@@ -41,17 +43,8 @@ export type CustomizationDraft = Omit<CustomizationInput, 'boxes'> & {
 /** A room as the customize page starts editing it. */
 export function customizationFromRoom(room: Room): CustomizationDraft {
   return {
-    colors: { ...room.colors },
-    overlayTexts: { ...room.overlayTexts },
-    tips: (room.tips ?? []).map((tip) => tip.text),
-    mainLogo: relationIdOrNull(room.mainLogo),
-    marquee: (room.marquee ?? []).map(relationId),
-    boxes: {
-      style: room.boxes.style,
-      p1Image: relationIdOrNull(room.boxes.p1Image),
-      p2Image: relationIdOrNull(room.boxes.p2Image),
-      titleImage: relationIdOrNull(room.boxes.titleImage),
-    },
+    ...themeValuesFromDoc(room),
+    themeName: room.themeName,
     resolution: room.roomSettings.resolution,
     games: (room.roomSettings.games ?? []).map(relationId),
     logos: (room.roomSettings.logos ?? []).map(relationId),
