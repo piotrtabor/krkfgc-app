@@ -1,8 +1,9 @@
-import { ScanEye, Settings } from 'lucide-react'
+import { Palette, ScanEye, Settings } from 'lucide-react'
 import Link from 'next/link'
 
 import { memberOrLogin } from '@/access/session'
 import { CopyButton } from '@/components/CopyButton'
+import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -15,6 +16,8 @@ import {
 } from '@/components/ui/table'
 import { getPayloadClient } from '@/lib/payload'
 import { siteUrl } from '@/lib/siteUrl'
+import type { MarqueeImage } from '@/payload-types'
+import { shortMarqueeImages } from '@/rooms/resolution'
 
 import { MembersShell } from '../MembersShell'
 import { NewRoomDialog } from './NewRoomDialog'
@@ -35,7 +38,9 @@ export default async function RoomsPage({
     // `like` ignores case and matches every word anywhere in the field.
     where: q ? { or: [{ name: { like: q } }, { slug: { like: q } }] } : undefined,
     sort: '-createdAt', // newest first: the room just set up is on top
-    depth: 0,
+    // Depth 1 for the marquee images' heights, for the badge (R3).
+    depth: 1,
+    select: { slug: true, name: true, marquee: true, roomSettings: { resolution: true } },
     limit: 200,
     overrideAccess: true,
   })
@@ -69,7 +74,24 @@ export default async function RoomsPage({
             <TableRow key={room.id}>
               {/* On a phone the slug moves under the name, so the actions stay in view. */}
               <TableCell className="whitespace-normal">
-                <div className="font-medium">{room.name}</div>
+                <div className="font-medium">
+                  {room.name}
+                  {shortMarqueeImages(
+                    (room.marquee ?? []).filter(
+                      (image): image is MarqueeImage => typeof image === 'object',
+                    ),
+                    room.roomSettings.resolution,
+                  ).length > 0 && (
+                    <Badge
+                      variant="outline"
+                      className="ml-2 border-amber-500 text-amber-700 dark:text-amber-400"
+                      title="A marquee image is shorter than this room's resolution, so it looks soft on stream. Customize the room to replace it."
+                      data-testid="marquee-badge"
+                    >
+                      Soft marquee
+                    </Badge>
+                  )}
+                </div>
                 <CopyButton
                   value={room.slug}
                   label={`Copy slug ${room.slug}`}
@@ -92,6 +114,14 @@ export default async function RoomsPage({
                     title="Dashboard"
                   >
                     <Settings />
+                  </Link>
+                  <Link
+                    href={`/rooms/${room.slug}/customize`}
+                    className={buttonVariants({ variant: 'outline', size: 'icon' })}
+                    aria-label="Customize"
+                    title="Customize"
+                  >
+                    <Palette />
                   </Link>
                   <Link
                     href={`/r/${room.slug}/scoreboard`}

@@ -10,7 +10,7 @@ const validateWith = (schema: z.ZodType) => (value: string | null | undefined) =
   return result.success || result.error.issues[0].message
 }
 
-const labels: Record<(typeof themeColorKeys)[number], string> = {
+export const COLOR_LABELS: Record<(typeof themeColorKeys)[number], string> = {
   boxFillCenter: 'Box fill (center side)',
   boxFillMiddle: 'Box fill (middle)',
   boxFillEdge: 'Box fill (edge side)',
@@ -33,14 +33,14 @@ export const colorsField: GroupField = {
   type: 'group',
   fields: themeColorKeys.map((key) => ({
     name: key,
-    label: labels[key],
+    label: COLOR_LABELS[key],
     type: 'text' as const,
     required: true,
     validate: validateWith(HexColor),
   })),
 }
 
-const textLabels: Record<(typeof overlayTextKeys)[number], string> = {
+export const TEXT_LABELS: Record<(typeof overlayTextKeys)[number], string> = {
   defaultMessage: 'Default break message',
   timerPrefix: 'Timer prefix',
   tipsHeading: 'Tips heading',
@@ -53,7 +53,7 @@ export const overlayTextsField: GroupField = {
   type: 'group',
   fields: overlayTextKeys.map((key) => ({
     name: key,
-    label: textLabels[key],
+    label: TEXT_LABELS[key],
     type: 'text' as const,
     required: true,
     defaultValue: DEFAULT_OVERLAY_TEXTS[key],

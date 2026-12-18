@@ -88,6 +88,7 @@ const Mask = memo(function Mask({ top, bottom }: { top: string; bottom: string }
     <>
       <div style={{ ...full, background: '#000', opacity: 0.7 }} />
       <div
+        data-testid="break-gradient"
         style={{ ...full, background: `linear-gradient(to top, ${bottom}, ${top})`, opacity: 0.3 }}
       />
     </>

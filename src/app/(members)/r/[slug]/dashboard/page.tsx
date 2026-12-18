@@ -24,9 +24,14 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
   ]
   return (
     <MembersShell title={`Dashboard: ${slug}`} member={member}>
-      <Link href="/rooms" className="flex items-center gap-1 text-sm underline">
-        <ChevronLeft className="size-4" /> Rooms
-      </Link>
+      <div className="flex flex-wrap gap-4 text-sm">
+        <Link href="/rooms" className="flex items-center gap-1 underline">
+          <ChevronLeft className="size-4" /> Rooms
+        </Link>
+        <Link href={`/rooms/${slug}/customize`} className="underline">
+          Customize
+        </Link>
+      </div>
       {overlays.map(({ name, url }) => (
         <p key={name} className="text-sm">
           {name} overlay:{' '}
