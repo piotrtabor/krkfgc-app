@@ -123,6 +123,8 @@
     "ptrtabor",
     "publickey",
     "rels",
+    "requestfailed",
+    "requestfinished",
     "resends",
     "restic",
     "rgba",
