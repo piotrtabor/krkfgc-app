@@ -1,6 +1,7 @@
 // cspell:ignore Warboss Dakka Łukasz Ślązak Lukasz Slazak
 import { describe, expect, it } from 'vitest'
 
+import { DINISH_WIDTHS } from './dinishWidths'
 import { fitFontSize } from './fitText'
 
 const box = { maxWidth: 340, base: 26, min: 16 }
@@ -12,8 +13,13 @@ describe('fitFontSize', () => {
   })
 
   it('shrinks a long name to fill the box', () => {
-    // Chromium draws this at 16.8px when it is exactly 340px wide in Arial.
-    expect(fitFontSize('Odyssey of Combat | WarbossDakkaRush (L)', box)).toBeCloseTo(16.8, 1)
+    const name = 'Odyssey of Combat | WarbossDakkaRush (L)'
+    const size = fitFontSize(name, box)
+    const em = [...name].reduce((sum, char) => sum + DINISH_WIDTHS[char], 0)
+    expect(size).toBeLessThan(26)
+    expect(size).toBeGreaterThan(16)
+    // That the table matches the browser is the e2e test's job (names.e2e).
+    expect(size * em).toBeCloseTo(340, 6)
   })
 
   it('stops at the floor, where the overlay ellipsis takes over', () => {

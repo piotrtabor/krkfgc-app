@@ -21,9 +21,12 @@ export const DEFAULT_OVERLAY_TEXTS: OverlayTexts = {
 
 export const overlayTextKeys = Object.keys(OverlayTexts.shape) as (keyof OverlayTexts)[]
 
-/** A tip is one or two sentences; the longest old tip is about 300 characters. */
+/**
+ * A tip is one or two sentences. 350 characters fill the break overlay's
+ * tips box (five lines of DINish at 20px); measured in issue 12.
+ */
 export const Tip = z
   .string()
   .trim()
   .min(1, 'A tip cannot be empty')
-  .max(500, 'A tip is at most 500 characters')
+  .max(350, 'A tip is at most 350 characters')

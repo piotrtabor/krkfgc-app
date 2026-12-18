@@ -1,4 +1,3 @@
-// cspell:ignore Warboss Dakka
 import { expect, type Page, test } from '@playwright/test'
 
 import { createRoom, PHONE } from './member'
@@ -6,7 +5,9 @@ import { createRoom, PHONE } from './member'
 // These type into the plain form, which a phone shows (issue 06).
 test.use({ viewport: PHONE })
 
-const sponsored = 'Odyssey of Combat | WarbossDakkaRush (L)'
+// Digits are much narrower in DINish than in most fonts, so a width table
+// measured for another font leaves a visible gap here.
+const sponsored = 'Team 1111 | Kid 2011 [W1] (L) 111'
 const tooLong = 'W'.repeat(64) // the longest name the dashboard accepts
 
 async function nameStyle(page: Page, testId: string) {
@@ -17,12 +18,14 @@ async function nameStyle(page: Page, testId: string) {
       textOverflow: style.textOverflow,
       overflow: style.overflow,
       spills: el.scrollWidth > el.clientWidth,
+      width: el.getBoundingClientRect().width,
     }
   })
 }
 
-// Long names shrink to fit their box, down to 16px, then end in an
-// ellipsis. Checked before React loads, so the first paint is right.
+// Long names shrink to fill their box, down to 16px, then end in an
+// ellipsis. Checked before React loads, so the first paint is right, and in
+// DINish, so a width table measured for other font settings fails.
 test('long player names fit their boxes', async ({ browser }) => {
   const slug = `e2e-names-${Date.now().toString(36)}`
 
@@ -35,14 +38,24 @@ test('long player names fit their boxes', async ({ browser }) => {
   await expect(dashboard.getByRole('status')).toHaveText('Saved')
 
   const overlay = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
-  await overlay.route('**/_next/static/**', (route) => route.abort())
+  // No JS; the font file and CSS still load.
+  await overlay.route('**/_next/static/**/*.js', (route) => route.abort())
   await overlay.goto(`/r/${slug}/scoreboard`)
   await expect(overlay.getByTestId('p1-name')).toHaveText(sponsored)
+
+  await overlay.evaluate(() => document.fonts.ready)
+  const dinishLoaded = await overlay.evaluate(() =>
+    [...document.fonts].some((font) => /dinish/i.test(font.family) && font.status === 'loaded'),
+  )
+  expect(dinishLoaded).toBe(true)
 
   const p1 = await nameStyle(overlay, 'p1-name')
   expect(p1.fontSize).toBeLessThan(26)
   expect(p1.fontSize).toBeGreaterThan(16)
   expect(p1.spills).toBe(false)
+  // Fills the visible 340px of the box: no gap a viewer would notice.
+  expect(p1.width).toBeGreaterThan(330)
+  expect(p1.width).toBeLessThanOrEqual(340)
 
   const p2 = await nameStyle(overlay, 'p2-name')
   expect(p2.fontSize).toBe(16)

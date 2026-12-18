@@ -10,9 +10,20 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 4. Domain modeling      | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary                                              | `GLOSSARY.md`, `docs/adr/`                     |
 | 5. Prototype            | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered) | branch `prototype/obs-sse`; result in ADR 0015 |
 | 6. Codebase design      | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040)                            | `docs/module-map.md`                           |
-| 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01–11 and 16 done; 12 next (order below)                           | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
+| 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01–11 and 16 done; 12 in PR #21; 13 next (order below)             | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
 
-## Where we stopped (2026-12-18, late night): issue 06 built, PR #20 open
+## Where we stopped (2026-12-18, late night): issue 12 built, PR #21 open
+
+Issue 12 (visual parity and DINish) is built on `issue-12-visual-parity-and-font`, PR #21 (https://github.com/piotrtabor/krkfgc-app/pull/21). CI is green, and the code review's fixes are on the branch. The production image builds locally with the font in it (CI's `image` job is skipped on PRs). All three acceptance checks are ticked: the user approved the side-by-side images by eye, an overlay in OBS, and members' pages in DINish. The issue is `done`. Decisions are in issue 12's `## Decisions` and ADR 0044's correction. The ones a later issue builds on:
+
+- The font settings live in `src/overlays/font.ts` (stretch 119%, weight 520/750, word spacing 0.08 em) and `src/fonts/dinish.ts` (`next/font/local`, Bahnschrift's line box through `ascent-override`). After changing either, run `pnpm fonts:measure`: it rewrites `src/overlays/dinishWidths.ts`, which sizes long names and titles. `names.e2e` fails on a stale table.
+- Tips are at most 350 characters (what the tips box holds).
+- `seed/assets/` on this machine now holds the old app's logos and marquee images (gitignored; usable at the cutover, 15). The dev database's logos and themes use them; Payload stored kusoge as `kusoge-1.png`.
+- The comparison scripts (old app on ports 3002 and 1999) are in this session's scratchpad, not the repo; the old app was started with `npx partykit dev` and `npx next dev -p 3002` in `../overlay`.
+
+**Next:** the user reviews and merges PR #21. Then issue 13, with `/slice 13`.
+
+## Earlier (2026-12-18, late night): issue 06 built, PR #20 merged
 
 Issue 06 (desktop preview) is built on `issue-06-desktop-preview`, PR #20 (https://github.com/piotrtabor/krkfgc-app/pull/20). CI is green, the code review's fixes are on the branch, every acceptance check is verified by e2e, and the issue is `done`. The user checked the look on the dev server. Decisions are in issue 06's `## Decisions`. The ones a later issue builds on:
 
@@ -25,7 +36,7 @@ Issue 06 (desktop preview) is built on `issue-06-desktop-preview`, PR #20 (https
 
 This branch includes PR #19's docs commit, so the two merge in either order.
 
-**Next:** the user reviews and merges PR #20 (and #19). Then issue 12 (visual parity and font), with `/slice 12`.
+PR #20 was merged 2026-12-18. Then issue 12, above.
 
 ## Earlier (2026-12-18, night): issue 11 done, PR #18 merged
 
