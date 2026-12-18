@@ -6,6 +6,9 @@ import { BreakInput, type BreakState, DEFAULT_BREAK, toBreakState } from '@/live
 import { ScoreboardInput } from '@/live-state/scoreboard'
 import { notifyRoomsChanged } from '@/realtime/broadcast'
 
+import type { Theme } from '@/payload-types'
+
+import { DEFAULT_RESOLUTION } from './resolution'
 import { CreateRoomInput, DEFAULT_THEME_NAME, DEFAULT_TITLE_PRESETS } from './rules'
 
 /**
@@ -106,7 +109,9 @@ export async function createRoom(
         colors: { ...theme.colors },
         overlayTexts: { ...theme.overlayTexts },
         tips: (theme.tips ?? []).map(({ text }) => ({ text })),
+        ...themeImages(theme),
         roomSettings: {
+          resolution: DEFAULT_RESOLUTION,
           games: games.map(({ id }) => id),
           logos: logos.map(({ id }) => id),
           titlePresets: DEFAULT_TITLE_PRESETS.map((text) => ({ text })),
@@ -140,6 +145,23 @@ export async function createRoom(
   // Overlays already waiting on this slug start drawing (0048).
   await notifyRoomsChanged([slug])
   return { ok: true, slug }
+}
+
+/** A theme's images as ids, for a room's copy (0022). */
+function themeImages(theme: Theme) {
+  const id = (value: number | { id: number } | null | undefined) =>
+    value == null ? null : relationId(value)
+  const boxes = theme.boxes
+  return {
+    mainLogo: id(theme.mainLogo),
+    marquee: (theme.marquee ?? []).map(relationId),
+    boxes: {
+      style: boxes?.style ?? 'builtIn',
+      p1Image: id(boxes?.p1Image),
+      p2Image: id(boxes?.p2Image),
+      titleImage: id(boxes?.titleImage),
+    },
+  }
 }
 
 async function findRoom(slug: string) {

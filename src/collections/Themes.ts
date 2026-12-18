@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { colorsField, overlayTextsField, tipsField } from '../themes/fields'
+import { colorsField, imageFields, overlayTextsField, tipsField } from '../themes/fields'
 
 /** A named bundle of look settings that rooms copy (0022). */
 export const Themes: CollectionConfig = {
@@ -11,5 +11,6 @@ export const Themes: CollectionConfig = {
     colorsField,
     overlayTextsField,
     tipsField,
+    ...imageFields,
   ],
 }

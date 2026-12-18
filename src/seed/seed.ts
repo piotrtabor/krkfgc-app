@@ -89,7 +89,11 @@ export async function seed(
     if (found.totalDocs === 0) {
       await payload.create({
         collection: 'themes',
-        data: { ...theme, tips: theme.tips.map((text) => ({ text })) },
+        data: {
+          ...theme,
+          tips: theme.tips.map((text) => ({ text })),
+          boxes: { style: 'builtIn' },
+        },
       })
       created.push(`theme ${theme.name}`)
     }

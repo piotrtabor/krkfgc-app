@@ -102,6 +102,49 @@ describe('createRoom', () => {
     expect(room.tips?.length).toBeGreaterThan(0)
   })
 
+  it("copies the theme's images, and starts at 1920×1080 (issue 10, Decisions)", async () => {
+    const { token } = await createMember()
+    const [logo, marqueeA, marqueeB, p1, p2, title] = await Promise.all([
+      uploadImage('logos', token),
+      uploadImage('marquee-images', token),
+      uploadImage('marquee-images', token),
+      uploadImage('box-images', token),
+      uploadImage('box-images', token),
+      uploadImage('box-images', token),
+    ])
+    const payload = await getPayloadClient()
+    const bijatyki = (
+      await payload.find({ collection: 'themes', where: { name: { equals: 'bijatyki' } } })
+    ).docs[0]
+    const themeName = uniqueSlug('theme')
+    await payload.create({
+      collection: 'themes',
+      data: {
+        name: themeName,
+        colors: bijatyki.colors,
+        overlayTexts: bijatyki.overlayTexts,
+        mainLogo: logo.id,
+        // Out of upload order, to show the order is the theme's.
+        marquee: [marqueeB.id, marqueeA.id],
+        boxes: { style: 'images', p1Image: p1.id, p2Image: p2.id, titleImage: title.id },
+      },
+    })
+    const slug = uniqueSlug()
+
+    await createRoom(actor, { name: 'Images', slug, themeName })
+
+    const room = await storedRoom(slug)
+    expect(room.mainLogo).toBe(logo.id)
+    expect(room.marquee).toEqual([marqueeB.id, marqueeA.id])
+    expect(room.boxes).toEqual({
+      style: 'images',
+      p1Image: p1.id,
+      p2Image: p2.id,
+      titleImage: title.id,
+    })
+    expect(room.roomSettings?.resolution).toBe('1080')
+  })
+
   it('offers every game and the default title presets, until customization edits them (10)', async () => {
     const slug = uniqueSlug()
     await createRoom(actor, { name: 'Lists', slug })

@@ -186,10 +186,13 @@ export async function uploadImage(
 ) {
   const response = await restUpload(`/${collection}`, {
     token,
-    file: { name: 'image.png', type: 'image/png', bytes: grayPng(12, 14) },
+    // A unique file name: parallel uploads of one name race on Payload's
+    // unique `filename` before it renames either.
+    file: { name: `image-${randomUUID()}.png`, type: 'image/png', bytes: grayPng(12, 14) },
     data: { name },
   })
-  if (response.status !== 201) throw new Error(`Upload failed: ${response.status}`)
+  if (response.status !== 201)
+    throw new Error(`Upload failed: ${response.status} ${JSON.stringify(response.body)}`)
   return response.body.doc as { id: number; url: string; filename: string; updatedAt: string }
 }
 

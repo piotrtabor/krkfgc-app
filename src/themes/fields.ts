@@ -1,4 +1,4 @@
-import type { ArrayField, GroupField } from 'payload'
+import type { ArrayField, Field, GroupField } from 'payload'
 import type { z } from 'zod'
 
 import { HexColor, themeColorKeys } from './colors'
@@ -74,3 +74,36 @@ export const tipsField: ArrayField = {
     },
   ],
 }
+
+/**
+ * The theme's images (0022), on Themes and on each Room's copy. Optional in
+ * the database, so rooms made before issue 10 stay valid; `ThemeValues`
+ * requires a marquee image when the customize page saves (issue 10,
+ * Decisions).
+ */
+export const imageFields: Field[] = [
+  // Empty: the break overlay draws the bundled KRK FGC logo.
+  { name: 'mainLogo', type: 'upload', relationTo: 'logos' },
+  // In order: the break overlay scrolls them left to right.
+  { name: 'marquee', type: 'upload', relationTo: 'marquee-images', hasMany: true },
+  {
+    name: 'boxes',
+    type: 'group',
+    fields: [
+      {
+        name: 'style',
+        type: 'select',
+        required: true,
+        defaultValue: 'builtIn',
+        options: [
+          { label: 'Built-in boxes in the theme colors', value: 'builtIn' },
+          { label: 'Box images', value: 'images' },
+        ],
+      },
+      // Kept while the style is built in (issue 10, Decisions).
+      { name: 'p1Image', label: 'P1 box image', type: 'upload', relationTo: 'box-images' },
+      { name: 'p2Image', label: 'P2 box image', type: 'upload', relationTo: 'box-images' },
+      { name: 'titleImage', label: 'Title box image', type: 'upload', relationTo: 'box-images' },
+    ],
+  },
+]

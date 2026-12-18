@@ -30,9 +30,22 @@ export const USAGES: Record<LibraryCollection, User[]> = {
   logos: [
     { collection: 'rooms', field: 'roomSettings.logos', blocksDelete: false },
     { collection: 'rooms', field: 'liveScoreboard.logo', blocksDelete: true },
+    { collection: 'rooms', field: 'mainLogo', blocksDelete: true },
+    { collection: 'themes', field: 'mainLogo', blocksDelete: true },
   ],
-  'marquee-images': [],
-  'box-images': [],
+  'marquee-images': [
+    { collection: 'rooms', field: 'marquee', blocksDelete: true },
+    { collection: 'themes', field: 'marquee', blocksDelete: true },
+  ],
+  // Kept picks block too, while the boxes are built in (issue 10, Decisions).
+  'box-images': [
+    { collection: 'rooms', field: 'boxes.p1Image', blocksDelete: true },
+    { collection: 'themes', field: 'boxes.p1Image', blocksDelete: true },
+    { collection: 'rooms', field: 'boxes.p2Image', blocksDelete: true },
+    { collection: 'themes', field: 'boxes.p2Image', blocksDelete: true },
+    { collection: 'rooms', field: 'boxes.titleImage', blocksDelete: true },
+    { collection: 'themes', field: 'boxes.titleImage', blocksDelete: true },
+  ],
   'game-screenshots': [{ collection: 'games', field: 'screenshot', blocksDelete: true }],
 }
 

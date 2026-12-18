@@ -164,7 +164,16 @@ export interface Room {
         id?: string | null;
       }[]
     | null;
-  roomSettings?: {
+  mainLogo?: (number | null) | Logo;
+  marquee?: (number | MarqueeImage)[] | null;
+  boxes: {
+    style: 'builtIn' | 'images';
+    p1Image?: (number | null) | BoxImage;
+    p2Image?: (number | null) | BoxImage;
+    titleImage?: (number | null) | BoxImage;
+  };
+  roomSettings: {
+    resolution: '720' | '1080' | '1440' | '2160';
     games?: (number | Game)[] | null;
     logos?: (number | Logo)[] | null;
     titlePresets?:
@@ -174,6 +183,8 @@ export interface Room {
         }[]
       | null;
   };
+  customizationSavedBy?: (number | null) | User;
+  customizationSavedAt?: string | null;
   liveScoreboard: {
     game: number | Game;
     logo?: (number | null) | Logo;
@@ -234,6 +245,63 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "logos".
+ */
+export interface Logo {
+  id: number;
+  name: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "marquee-images".
+ */
+export interface MarqueeImage {
+  id: number;
+  name: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "box-images".
+ */
+export interface BoxImage {
+  id: number;
+  name: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "games".
  */
 export interface Game {
@@ -255,25 +323,6 @@ export interface Game {
  * via the `definition` "game-screenshots".
  */
 export interface GameScreenshot {
-  id: number;
-  name: string;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "logos".
- */
-export interface Logo {
   id: number;
   name: string;
   updatedAt: string;
@@ -320,46 +369,16 @@ export interface Theme {
         id?: string | null;
       }[]
     | null;
+  mainLogo?: (number | null) | Logo;
+  marquee?: (number | MarqueeImage)[] | null;
+  boxes: {
+    style: 'builtIn' | 'images';
+    p1Image?: (number | null) | BoxImage;
+    p2Image?: (number | null) | BoxImage;
+    titleImage?: (number | null) | BoxImage;
+  };
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "marquee-images".
- */
-export interface MarqueeImage {
-  id: number;
-  name: string;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "box-images".
- */
-export interface BoxImage {
-  id: number;
-  name: string;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -497,9 +516,20 @@ export interface RoomsSelect<T extends boolean = true> {
         text?: T;
         id?: T;
       };
+  mainLogo?: T;
+  marquee?: T;
+  boxes?:
+    | T
+    | {
+        style?: T;
+        p1Image?: T;
+        p2Image?: T;
+        titleImage?: T;
+      };
   roomSettings?:
     | T
     | {
+        resolution?: T;
         games?: T;
         logos?: T;
         titlePresets?:
@@ -509,6 +539,8 @@ export interface RoomsSelect<T extends boolean = true> {
               id?: T;
             };
       };
+  customizationSavedBy?: T;
+  customizationSavedAt?: T;
   liveScoreboard?:
     | T
     | {
@@ -590,6 +622,16 @@ export interface ThemesSelect<T extends boolean = true> {
     | {
         text?: T;
         id?: T;
+      };
+  mainLogo?: T;
+  marquee?: T;
+  boxes?:
+    | T
+    | {
+        style?: T;
+        p1Image?: T;
+        p2Image?: T;
+        titleImage?: T;
       };
   updatedAt?: T;
   createdAt?: T;

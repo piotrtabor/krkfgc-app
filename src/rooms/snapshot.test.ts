@@ -56,7 +56,8 @@ const room = (liveGame: Room['liveScoreboard']['game']): Room => ({
     { id: 'a', text: 'Tip one' },
     { id: 'b', text: 'Tip two' },
   ],
-  roomSettings: {},
+  roomSettings: { resolution: '1080' },
+  boxes: { style: 'builtIn' },
   liveScoreboard: {
     game: liveGame,
     title: 'Top 8',
@@ -161,7 +162,10 @@ describe('toSnapshot', () => {
   it('gives the dashboard the logo saved and the logos offered', () => {
     const offering = {
       ...room(game),
-      roomSettings: { logos: [logo(4, 'kusoge'), logo(5, 'bijatyki')] },
+      roomSettings: {
+        resolution: '1080' as const,
+        logos: [logo(4, 'kusoge'), logo(5, 'bijatyki')],
+      },
       liveScoreboard: { ...room(game).liveScoreboard, logo: logo(4, 'kusoge') },
     }
     // The offered list is members-only: an overlay gets only the shown logo (0031).
