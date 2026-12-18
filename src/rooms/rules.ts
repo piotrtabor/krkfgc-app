@@ -50,3 +50,6 @@ export const canDeleteRoom = (
   actor: { userId: number; isAdmin: boolean },
   room: { createdBy: number | null },
 ) => actor.isAdmin || room.createdBy === actor.userId
+
+/** Only the name: no input can carry a new slug (0006). */
+export const RenameRoomInput = z.object({ slug: z.string(), name: RoomName })

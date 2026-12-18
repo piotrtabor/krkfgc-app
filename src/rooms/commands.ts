@@ -11,7 +11,13 @@ import type { Theme } from '@/payload-types'
 import { CustomizationInput } from './customization'
 import { withRoomLock } from './lock'
 import { DEFAULT_RESOLUTION } from './resolution'
-import { CreateRoomInput, DEFAULT_THEME_NAME, DEFAULT_TITLE_PRESETS } from './rules'
+import {
+  canDeleteRoom,
+  CreateRoomInput,
+  DEFAULT_THEME_NAME,
+  DEFAULT_TITLE_PRESETS,
+  RenameRoomInput,
+} from './rules'
 
 /**
  * Room commands: the only way to change a room (0038). Each one checks the
@@ -28,6 +34,7 @@ export type CommandError =
   | 'no-theme'
   | 'no-game'
   | 'rate-limited'
+  | 'forbidden'
 
 export type CommandResult<T = object> =
   | ({ ok: true } & T)
@@ -166,6 +173,55 @@ function themeImages(theme: Theme) {
       titleImage: relationIdOrNull(boxes?.titleImage),
     },
   }
+}
+
+/**
+ * Renames a room; any member may (0005). The slug stays: the input has no
+ * field for it (0006). No feed shows the room's name, so there is nothing
+ * to notify.
+ */
+export async function renameRoom(
+  actor: Actor | null,
+  input: unknown,
+): Promise<CommandResult<{ name: string }>> {
+  if (!actor) return { ok: false, error: 'unauthenticated' }
+  const parsed = RenameRoomInput.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, error: 'invalid', details: fieldErrors(parsed.error.issues) }
+  }
+  const { slug, name } = parsed.data
+  const payload = await getPayloadClient()
+  return withRoomLock(slug, async () => {
+    const room = await findRoom(slug)
+    if (!room) return { ok: false, error: 'not-found' } as const
+    await payload.update({ collection: 'rooms', id: room.id, overrideAccess: true, data: { name } })
+    return { ok: true, name } as const
+  })
+}
+
+/**
+ * Deletes a room, for its creator or an admin (0005). Open overlays then
+ * hear "not-found" and wait, so a new room with the same slug draws on them
+ * (0048; issue 04, Decisions).
+ */
+export async function deleteRoom(actor: Actor | null, input: unknown): Promise<CommandResult> {
+  if (!actor) return { ok: false, error: 'unauthenticated' }
+  const parsed = RenameRoomInput.pick({ slug: true }).safeParse(input)
+  if (!parsed.success) return { ok: false, error: 'invalid' }
+  const { slug } = parsed.data
+  const payload = await getPayloadClient()
+  const result = await withRoomLock(slug, async (): Promise<CommandResult> => {
+    const room = await findRoom(slug)
+    if (!room) return { ok: false, error: 'not-found' }
+    if (!canDeleteRoom(actor, { createdBy: relationIdOrNull(room.createdBy) })) {
+      return { ok: false, error: 'forbidden' }
+    }
+    await payload.delete({ collection: 'rooms', id: room.id, overrideAccess: true })
+    return { ok: true }
+  })
+
+  if (result.ok) await notifyRoomsChanged([slug])
+  return result
 }
 
 async function findRoom(slug: string) {

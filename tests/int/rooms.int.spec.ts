@@ -3,7 +3,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import type { Actor } from '@/access/actor'
 import { getPayloadClient } from '@/lib/payload'
 import { type FeedMessage, openFeedCount, openRoomFeed } from '@/realtime/broadcast'
-import { createRoom, saveBreak, saveScoreboard } from '@/rooms/commands'
+import { createRoom, deleteRoom, renameRoom, saveBreak, saveScoreboard } from '@/rooms/commands'
 import type { DashboardSnapshot, Snapshot } from '@/rooms/snapshot'
 import { DEFAULT_TITLE_PRESETS } from '@/rooms/rules'
 import { readSeedData, seed } from '@/seed/seed'
@@ -561,5 +561,88 @@ describe('room feed', () => {
     expect(openFeedCount(slug)).toBe(1)
     controller.abort()
     expect(openFeedCount(slug)).toBe(0)
+  })
+})
+
+describe('renameRoom', () => {
+  it('saves the new name and keeps the slug, even when asked to change it (0006)', async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Old', slug })
+    expect(await renameRoom(actor, { slug, name: '  New name ', newSlug: 'other' })).toEqual({
+      ok: true,
+      name: 'New name',
+    })
+    expect(await storedRoom(slug)).toMatchObject({ name: 'New name', slug })
+  })
+
+  it('lets any member rename a room (0005)', async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Old', slug })
+    const other = (await createMember()).actor
+    expect(await renameRoom(other, { slug, name: 'Theirs' })).toMatchObject({ ok: true })
+  })
+
+  it('returns a field message for an invalid name, and changes nothing', async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Old', slug })
+    expect(await renameRoom(actor, { slug, name: ' ' })).toMatchObject({
+      ok: false,
+      error: 'invalid',
+      details: { name: expect.any(String) },
+    })
+    expect((await storedRoom(slug)).name).toBe('Old')
+  })
+
+  it('refuses without an actor, and returns not-found for an unknown room', async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Old', slug })
+    expect(await renameRoom(null, { slug, name: 'X' })).toEqual({
+      ok: false,
+      error: 'unauthenticated',
+    })
+    expect(await renameRoom(actor, { slug: uniqueSlug('gone'), name: 'X' })).toMatchObject({
+      ok: false,
+      error: 'not-found',
+    })
+  })
+})
+
+describe('deleteRoom', () => {
+  it("refuses a member who didn't create the room, and keeps it (0005)", async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Mine', slug })
+    const other = (await createMember()).actor
+    expect(await deleteRoom(other, { slug })).toEqual({ ok: false, error: 'forbidden' })
+    expect(await storedRoom(slug)).toBeDefined()
+  })
+
+  it('lets the creator delete, and open overlays hear "not-found"', async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Mine', slug })
+    const feed = openFeed(slug)
+    expect((await feed.next()).event).toBe('snapshot')
+
+    expect(await deleteRoom(actor, { slug })).toEqual({ ok: true })
+    expect(await storedRoom(slug)).toBeUndefined()
+    expect(await feed.next()).toEqual({ event: 'not-found', data: { slug } })
+  })
+
+  it('lets an admin delete any room, and frees the slug (issue 04, Decisions)', async () => {
+    const slug = uniqueSlug()
+    await createRoom(actor, { name: 'Mine', slug })
+    const admin = (await createMember({ role: 'admin' })).actor
+    expect(await deleteRoom(admin, { slug })).toEqual({ ok: true })
+    expect(await createRoom(actor, { name: 'Again', slug })).toMatchObject({ ok: true })
+  })
+
+  it('refuses without an actor, and returns not-found for an unknown room', async () => {
+    expect(await deleteRoom(null, { slug: uniqueSlug() })).toEqual({
+      ok: false,
+      error: 'unauthenticated',
+    })
+    expect(await deleteRoom(actor, { slug: uniqueSlug('gone') })).toMatchObject({
+      ok: false,
+      error: 'not-found',
+    })
   })
 })
