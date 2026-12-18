@@ -8,6 +8,7 @@ import { notifyRoomsChanged } from '@/realtime/broadcast'
 
 import type { Theme } from '@/payload-types'
 
+import { withRoomLock } from './lock'
 import { DEFAULT_RESOLUTION } from './resolution'
 import { CreateRoomInput, DEFAULT_THEME_NAME, DEFAULT_TITLE_PRESETS } from './rules'
 
@@ -192,46 +193,50 @@ export async function saveScoreboard(
     return { ok: false, error: 'invalid', details: fieldErrors(parsed.error.issues) }
   }
   const payload = await getPayloadClient()
-  const room = await findRoom(slug)
-  if (!room) return { ok: false, error: 'not-found' }
+  // Read and written in the room's queue, so a racing save can't undo it (0035).
+  const result = await withRoomLock(slug, async (): Promise<SaveScoreboardResult> => {
+    const room = await findRoom(slug)
+    if (!room) return { ok: false, error: 'not-found' }
 
-  const offered = (room.roomSettings?.games ?? []).map(relationId)
-  if (!offered.includes(parsed.data.game)) {
-    return {
-      ok: false,
-      error: 'invalid',
-      details: { game: "This room doesn't offer that game" },
+    const offered = (room.roomSettings?.games ?? []).map(relationId)
+    if (!offered.includes(parsed.data.game)) {
+      return {
+        ok: false,
+        error: 'invalid',
+        details: { game: "This room doesn't offer that game" },
+      }
     }
-  }
-  const offeredLogos = (room.roomSettings?.logos ?? []).map(relationId)
-  if (parsed.data.logo !== null && !offeredLogos.includes(parsed.data.logo)) {
-    return {
-      ok: false,
-      error: 'invalid',
-      details: { logo: "This room doesn't offer that logo" },
+    const offeredLogos = (room.roomSettings?.logos ?? []).map(relationId)
+    if (parsed.data.logo !== null && !offeredLogos.includes(parsed.data.logo)) {
+      return {
+        ok: false,
+        error: 'invalid',
+        details: { logo: "This room doesn't offer that logo" },
+      }
     }
-  }
 
-  // A save replaces the whole scoreboard group; the last save wins (0009).
-  const savedAt = new Date().toISOString()
-  await payload.update({
-    collection: 'rooms',
-    id: room.id,
-    overrideAccess: true,
-    data: {
-      liveScoreboard: {
-        ...parsed.data,
-        savedBy: actor.userId,
-        savedAt,
+    // A save replaces the whole scoreboard group; the last save wins (0009).
+    const savedAt = new Date().toISOString()
+    await payload.update({
+      collection: 'rooms',
+      id: room.id,
+      overrideAccess: true,
+      data: {
+        liveScoreboard: {
+          ...parsed.data,
+          savedBy: actor.userId,
+          savedAt,
+        },
       },
-    },
+    })
+    // As stored (trimmed), so the dashboard's draft closes on exactly these.
+    // `savedAt` lets the tab tell its own save from anyone else's (issue 05).
+    return { ok: true, saved: parsed.data, savedAt }
   })
 
   // Written to Postgres first, broadcast second (0028).
-  await notifyRoomsChanged([slug])
-  // As stored (trimmed), so the dashboard's draft closes on exactly these.
-  // `savedAt` lets the tab tell its own save from anyone else's (issue 05).
-  return { ok: true, saved: parsed.data, savedAt }
+  if (result.ok) await notifyRoomsChanged([slug])
+  return result
 }
 
 export type SaveBreakResult = CommandResult<{ saved: BreakState; savedAt: string }>
@@ -254,19 +259,22 @@ export async function saveBreak(
   const state = toBreakState(parsed.data, Date.now())
   if (!state.ok) return { ok: false, error: 'invalid', details: { [state.field]: state.message } }
 
-  const room = await findRoom(slug)
-  if (!room) return { ok: false, error: 'not-found' }
-
-  // A save replaces the whole break group; the last save wins (0009).
-  const savedAt = new Date().toISOString()
   const payload = await getPayloadClient()
-  await payload.update({
-    collection: 'rooms',
-    id: room.id,
-    overrideAccess: true,
-    data: { liveBreak: { ...state.state, savedBy: actor.userId, savedAt } },
+  const result = await withRoomLock(slug, async (): Promise<SaveBreakResult> => {
+    const room = await findRoom(slug)
+    if (!room) return { ok: false, error: 'not-found' }
+
+    // A save replaces the whole break group; the last save wins (0009).
+    const savedAt = new Date().toISOString()
+    await payload.update({
+      collection: 'rooms',
+      id: room.id,
+      overrideAccess: true,
+      data: { liveBreak: { ...state.state, savedBy: actor.userId, savedAt } },
+    })
+    return { ok: true, saved: state.state, savedAt }
   })
 
-  await notifyRoomsChanged([slug])
-  return { ok: true, saved: state.state, savedAt }
+  if (result.ok) await notifyRoomsChanged([slug])
+  return result
 }
