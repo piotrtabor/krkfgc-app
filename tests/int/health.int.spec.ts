@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { GET } from '@/app/(payload)/api/health/route'
+import { GET } from '@/app/api/health/route'
 
 describe('/api/health', () => {
   it('answers 200 when the database answers', async () => {
