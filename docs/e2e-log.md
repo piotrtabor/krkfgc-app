@@ -42,6 +42,7 @@ A finding is **substantial** when a failure shows a real bug in the app that the
 | 2026-12-18 | 12    | tdd (debug)                      | 7.6s  | 2 passed            | No: printed the width (335 px) and the computed font, to confirm the above                                                                                                                                                    |
 | 2026-12-18 | 12    | tdd (red)                        | 6.1s  | 1 passed, 1 failed  | No: the planned red. A digit-heavy name with the Arial table was 288 px of 340                                                                                                                                                |
 | 2026-12-18 | 12    | tdd                              | 6.8s  | 2 passed            | No: `names.e2e.spec.ts` with the DINish table                                                                                                                                                                                 |
+| 2026-12-18 | 12    | tdd                              | 20.6s | 5 passed            | No: `names` and `break` specs after tuning weight, line box and the message margin                                                                                                                                            |
 
 ## Baseline: CI (backfilled 2026-12-16)
 

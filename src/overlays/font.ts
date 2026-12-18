@@ -6,7 +6,7 @@ import type { CSSProperties } from 'react'
 // `pnpm fonts:measure` after changing them.
 export const FONT_STRETCH = '119%'
 /** Where the old app used Bahnschrift Regular (400). */
-export const REGULAR = 575
+export const REGULAR = 520
 /** Where it used Bold (700), or asked for 800, which Bahnschrift draws as 700. */
 export const BOLD = 750
 

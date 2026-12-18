@@ -133,7 +133,8 @@ const Tips = memo(function Tips({
 
 function MessageText({ above, text }: { above?: string; text: string }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 32, marginBottom: 32 }}>
+    // 64 below: the old app nested two `mb-8` blocks here (issue 12).
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 32, marginBottom: 64 }}>
       {above && <p style={labelStyle}>{above}</p>}
       <p
         data-testid="break-message"

@@ -13,5 +13,12 @@ export const dinish = localFont({
   weight: '300 900',
   display: 'block',
   variable: '--font-dinish',
-  declarations: [{ prop: 'font-stretch', value: '75% 125%' }],
+  declarations: [
+    { prop: 'font-stretch', value: '75% 125%' },
+    // Bahnschrift's line box, so text centered in a box sits where it did
+    // (docs/research/bahnschrift-fallback.md). Safari ignores these.
+    { prop: 'ascent-override', value: '89.4%' },
+    { prop: 'descent-override', value: '30.6%' },
+    { prop: 'line-gap-override', value: '0%' },
+  ],
 })
