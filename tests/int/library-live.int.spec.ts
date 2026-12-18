@@ -133,7 +133,8 @@ it("the dashboard gets each offered game's screenshot URL, for the desktop previ
   // Made after the game, so the room offers it.
   expect(await createRoom(actor, { name: `Room ${slug}`, slug })).toMatchObject({ ok: true })
 
-  const { snapshot } = (await openFeed(slug, 'dashboard').next()).data as FeedMessage<DashboardSnapshot>
+  const { snapshot } = (await openFeed(slug, 'dashboard').next())
+    .data as FeedMessage<DashboardSnapshot>
 
   expect(snapshot.dashboard.games.find(({ id }) => id === game.id)?.screenshot).toEqual({
     url: `${screenshot.url}?v=${Date.parse(screenshot.updatedAt)}`,
