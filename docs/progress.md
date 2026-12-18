@@ -10,18 +10,20 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 4. Domain modeling      | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary                                              | `GLOSSARY.md`, `docs/adr/`                     |
 | 5. Prototype            | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered) | branch `prototype/obs-sse`; result in ADR 0015 |
 | 6. Codebase design      | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040)                            | `docs/module-map.md`                           |
-| 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01–12 and 16 done; 13 in PR #22, waiting for the user's checks     | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
+| 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01–13 and 16 done; 14 next (order below)                           | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
 
-## Where we stopped (2026-12-18, night): issue 13 built, PR #22 open
+## Where we stopped (2026-12-18, night): issue 13 done, PR #22 merged, backups running on test.krkfgc.pl
 
 Issue 13 (operations) is built on `issue-13-operations`, PR #22 (https://github.com/piotrtabor/krkfgc-app/pull/22). CI is green, and the code review's fixes are on the branch. Decisions are in issue 13's `## Decisions`. The ones a later issue builds on:
 
 - `/api/health` (`src/app/api/health/route.ts`, outside the `(payload)` group so it is linted) runs `select 1` on the adapter's pool with a 3 s timeout: 200 `{ ok: true }` or 503 `{ ok: false }`.
 - The weekly backup is `ops/prod/backup.sh`, run by the `deploy` user's crontab (Thursday 02:00 UTC), which every deploy installs. restic runs as the `restic/restic:0.20.0` image through `ops/prod/restic.sh`, and keeps 8 weekly snapshots on the Storage Box. The result pings healthchecks.io with its exit status.
 - Setup, checking and restore are in `docs/ops/backups.md`, including a restore log for X2.
-- Backup, failure ping, restore and the health check were all exercised locally in a "fake VPS": a `docker:cli` container with the Docker socket, its work folder at the same path in Docker Desktop's VM (`/opt/fakevps`; `/tmp` there is `noexec`), an `atmoz/sftp` container as the Storage Box, and `mendhak/http-https-echo` as healthchecks.io. Ubuntu in WSL has no Docker access on this machine.
+- Locally, backup, failure ping, restore and the health check were exercised in a "fake VPS": a `docker:cli` container with the Docker socket, its work folder at the same path in Docker Desktop's VM (`/opt/fakevps`; `/tmp` there is `noexec`), an `atmoz/sftp` container as the Storage Box, and `mendhak/http-https-echo` as healthchecks.io. Ubuntu in WSL has no Docker access on this machine.
 
-None of the three acceptance checks is ticked: each needs the user's accounts. The deploy runs only images CI built on `main`, so the order is: **the user reviews and merges PR #22, deploys, then follows `docs/ops/backups.md`, "One-time setup"** on test.krkfgc.pl. Then the three checks: a backup on the box and its ping; a restore on a clean database (a row in the guide's restore log); stopping Postgres, so `/api/health` fails and UptimeRobot emails. Tick them and set issue 13 to `done` in a small docs PR. Issue 14 (load test, `/slice 14`) can start meanwhile.
+PR #22 was merged and deployed 2026-12-18 (deploy with **Run workflow**: re-running an old Deploy run redeploys its old commit). The user did the one-time setup and all three checks on test.krkfgc.pl; the issue is `done`. The X2 restore found one bug the root-only local rehearsal missed: restic's restore folder is root-only, so the guide now reads the dump through a container (PR for the ticks). At the cutover (15), the Storage Box repository keeps test.krkfgc.pl's snapshots; they age out after 8 weeks.
+
+**Next:** the user merges the small docs PR (ticks, guide fix). Then issue 14 (load test), with `/slice 14`.
 
 ## Earlier (2026-12-18, late night): issue 12 built, PR #21 merged
 

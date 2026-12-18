@@ -84,7 +84,8 @@ test("a timer counts down on the server's clock when the overlay PC's clock is a
   const timer = timerIn(30)
   await pickMessageType(dashboard, 'Timer')
   await dashboard.getByLabel('Counts down to (Warsaw time)').fill(timer.hhmm)
-  if (timer.tomorrow) await dashboard.getByRole('checkbox', { name: 'Tomorrow' }).check()
+  // Set both ways: after 23:00 Warsaw the proposed time is 00:00, already tomorrow.
+  await dashboard.getByRole('checkbox', { name: 'Tomorrow' }).setChecked(timer.tomorrow)
   await dashboard.getByRole('button', { name: 'Save' }).click()
   await expect(dashboard.getByRole('status')).toHaveText('Saved')
 
@@ -102,7 +103,8 @@ test('an overlay opened on a timer counts on the server clock before its feed co
   const timer = timerIn(30)
   await pickMessageType(dashboard, 'Timer')
   await dashboard.getByLabel('Counts down to (Warsaw time)').fill(timer.hhmm)
-  if (timer.tomorrow) await dashboard.getByRole('checkbox', { name: 'Tomorrow' }).check()
+  // Set both ways: after 23:00 Warsaw the proposed time is 00:00, already tomorrow.
+  await dashboard.getByRole('checkbox', { name: 'Tomorrow' }).setChecked(timer.tomorrow)
   await dashboard.getByRole('button', { name: 'Save' }).click()
   await expect(dashboard.getByRole('status')).toHaveText('Saved')
 

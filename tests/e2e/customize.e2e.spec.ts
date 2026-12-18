@@ -13,7 +13,8 @@ async function customizeNewRoom(page: Page, name: string) {
 
 async function pick(page: Page, combobox: string, option: string) {
   await page.getByRole('combobox', { name: combobox }).click()
-  await page.getByRole('option', { name: option }).click()
+  // Exact: a random e2e upload's name can contain the option's text.
+  await page.getByRole('option', { name: option, exact: true }).click()
 }
 
 /** A marquee image of the given height, uploaded with the page's session. */
