@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 
 import type { Snapshot } from '@/rooms/snapshot'
 
+import { BoxImage } from './BoxImage'
 import { fitFontSize } from './fitText'
 import { PlayerBox } from './PlayerBox'
 import { TitleBox } from './TitleBox'
@@ -64,6 +65,7 @@ function Name({ name, testId }: { name: string; testId: string }) {
  */
 export function ScoreboardOverlay({ snapshot }: { snapshot: Snapshot }) {
   const { scoreboard, colors } = snapshot
+  const { boxes } = scoreboard
   const layout = scoreboard.game?.hudLayout
 
   const box: CSSProperties = { position: 'relative', width: BOX_WIDTH, height: BOX_HEIGHT }
@@ -71,7 +73,12 @@ export function ScoreboardOverlay({ snapshot }: { snapshot: Snapshot }) {
   return (
     // Temporary generic font: the overlay font is DINish (0044).
     <div style={{ color: colors.text, fontFamily: 'Arial, sans-serif' }}>
-      <TitleBox title={scoreboard.title} top={layout?.titleTop ?? 0} colors={colors} />
+      <TitleBox
+        title={scoreboard.title}
+        top={layout?.titleTop ?? 0}
+        colors={colors}
+        image={boxes?.title.url}
+      />
       <div
         style={{
           position: 'absolute',
@@ -82,7 +89,11 @@ export function ScoreboardOverlay({ snapshot }: { snapshot: Snapshot }) {
         }}
       >
         <div style={{ ...box, marginRight: layout?.playersGap ?? 0 }} data-testid="p1">
-          <PlayerBox side="p1" colors={colors} />
+          {boxes ? (
+            <BoxImage url={boxes.p1.url} testId="p1-box-image" />
+          ) : (
+            <PlayerBox side="p1" colors={colors} />
+          )}
           <div style={{ ...cell, left: 0, width: NAME_WIDTH }}>
             <Name name={scoreboard.p1Name} testId="p1-name" />
           </div>
@@ -94,7 +105,11 @@ export function ScoreboardOverlay({ snapshot }: { snapshot: Snapshot }) {
           </div>
         </div>
         <div style={box} data-testid="p2">
-          <PlayerBox side="p2" colors={colors} />
+          {boxes ? (
+            <BoxImage url={boxes.p2.url} testId="p2-box-image" />
+          ) : (
+            <PlayerBox side="p2" colors={colors} />
+          )}
           <div style={{ ...cell, right: 0, width: NAME_WIDTH }}>
             <Name name={scoreboard.p2Name} testId="p2-name" />
           </div>

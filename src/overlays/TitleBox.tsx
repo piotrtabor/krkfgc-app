@@ -2,6 +2,7 @@ import { useId } from 'react'
 
 import type { ThemeColors } from '@/themes/colors'
 
+import { BoxImage } from './BoxImage'
 import { fitFontSize } from './fitText'
 
 // Sizes from today's titlebox.svg and Overlay.module.css (0019).
@@ -13,17 +14,20 @@ const TEXT_WIDTH = 290
 const MIN_SIZE = 14
 
 /**
- * The title box, top center, drawn from theme colors (0021). It shows even
- * with an empty title, as today.
+ * The title box, top center, drawn from theme colors (0021) or the theme's
+ * title box image. It shows even with an empty title, as today.
  */
 export function TitleBox({
   title,
   top,
   colors,
+  image,
 }: {
   title: string
   top: number
   colors: ThemeColors
+  /** The title box image's URL; without one, the built-in shape. */
+  image?: string
 }) {
   const fill = `${useId()}-title`
   const fontSize = fitFontSize(title, { maxWidth: TEXT_WIDTH, base: SIZE, min: MIN_SIZE })
@@ -42,31 +46,35 @@ export function TitleBox({
         justifyContent: 'center',
       }}
     >
-      <svg
-        viewBox="0 0 357.14 30"
-        width="100%"
-        height="100%"
-        style={{ position: 'absolute', inset: 0 }}
-        aria-hidden
-      >
-        <defs>
-          <linearGradient
-            id={fill}
-            x1="178.57"
-            y1="30"
-            x2="178.57"
-            y2="0"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0" stopColor={colors.titleBoxBottom} />
-            <stop offset="1" stopColor={colors.titleBoxTop} />
-          </linearGradient>
-        </defs>
-        <polygon
-          fill={`url(#${fill})`}
-          points="309.24 0 309.2 0 0 0 26.61 29.41 32.09 29.41 32.05 29.41 329.45 30 357.14 0 309.24 0"
-        />
-      </svg>
+      {image ? (
+        <BoxImage url={image} testId="title-box-image" />
+      ) : (
+        <svg
+          viewBox="0 0 357.14 30"
+          width="100%"
+          height="100%"
+          style={{ position: 'absolute', inset: 0 }}
+          aria-hidden
+        >
+          <defs>
+            <linearGradient
+              id={fill}
+              x1="178.57"
+              y1="30"
+              x2="178.57"
+              y2="0"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0" stopColor={colors.titleBoxBottom} />
+              <stop offset="1" stopColor={colors.titleBoxTop} />
+            </linearGradient>
+          </defs>
+          <polygon
+            fill={`url(#${fill})`}
+            points="309.24 0 309.2 0 0 0 26.61 29.41 32.09 29.41 32.05 29.41 329.45 30 357.14 0 309.24 0"
+          />
+        </svg>
+      )}
       <span
         data-testid="title"
         style={{

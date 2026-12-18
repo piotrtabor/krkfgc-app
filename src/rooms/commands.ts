@@ -1,11 +1,16 @@
 import type { Actor } from '@/access/actor'
 import { getPayloadClient } from '@/lib/payload'
-import { relationId } from '@/lib/relationId'
+import { relationId, relationIdOrNull } from '@/lib/relationId'
 import { rateLimit } from '@/limits'
 import { BreakInput, type BreakState, DEFAULT_BREAK, toBreakState } from '@/live-state/break'
 import { ScoreboardInput } from '@/live-state/scoreboard'
 import { notifyRoomsChanged } from '@/realtime/broadcast'
 
+import type { Theme } from '@/payload-types'
+
+import { CustomizationInput } from './customization'
+import { withRoomLock } from './lock'
+import { DEFAULT_RESOLUTION } from './resolution'
 import { CreateRoomInput, DEFAULT_THEME_NAME, DEFAULT_TITLE_PRESETS } from './rules'
 
 /**
@@ -28,11 +33,15 @@ export type CommandResult<T = object> =
   | ({ ok: true } & T)
   | { ok: false; error: CommandError; details?: Record<string, string>; retryAfterS?: number }
 
-/** Turns zod issues into `{ field: message }` for the form. */
-function fieldErrors(issues: { path: PropertyKey[]; message: string }[]) {
+/**
+ * Turns zod issues into `{ field: message }` for the form. With `deep`, a
+ * field is its whole dotted path (`colors.text`), for nested forms.
+ */
+function fieldErrors(issues: { path: PropertyKey[]; message: string }[], { deep = false } = {}) {
   const details: Record<string, string> = {}
   for (const issue of issues) {
-    const field = String(issue.path[0] ?? 'form')
+    const path = deep ? issue.path.map(String).join('.') : String(issue.path[0] ?? '')
+    const field = path || 'form'
     details[field] ??= issue.message
   }
   return details
@@ -106,7 +115,9 @@ export async function createRoom(
         colors: { ...theme.colors },
         overlayTexts: { ...theme.overlayTexts },
         tips: (theme.tips ?? []).map(({ text }) => ({ text })),
+        ...themeImages(theme),
         roomSettings: {
+          resolution: DEFAULT_RESOLUTION,
           games: games.map(({ id }) => id),
           logos: logos.map(({ id }) => id),
           titlePresets: DEFAULT_TITLE_PRESETS.map((text) => ({ text })),
@@ -142,6 +153,21 @@ export async function createRoom(
   return { ok: true, slug }
 }
 
+/** A theme's images as ids, for a room's copy (0022). */
+function themeImages(theme: Theme) {
+  const boxes = theme.boxes
+  return {
+    mainLogo: relationIdOrNull(theme.mainLogo),
+    marquee: (theme.marquee ?? []).map(relationId),
+    boxes: {
+      style: boxes?.style ?? 'builtIn',
+      p1Image: relationIdOrNull(boxes?.p1Image),
+      p2Image: relationIdOrNull(boxes?.p2Image),
+      titleImage: relationIdOrNull(boxes?.titleImage),
+    },
+  }
+}
+
 async function findRoom(slug: string) {
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
@@ -170,46 +196,50 @@ export async function saveScoreboard(
     return { ok: false, error: 'invalid', details: fieldErrors(parsed.error.issues) }
   }
   const payload = await getPayloadClient()
-  const room = await findRoom(slug)
-  if (!room) return { ok: false, error: 'not-found' }
+  // Read and written in the room's queue, so a racing save can't undo it (0035).
+  const result = await withRoomLock(slug, async (): Promise<SaveScoreboardResult> => {
+    const room = await findRoom(slug)
+    if (!room) return { ok: false, error: 'not-found' }
 
-  const offered = (room.roomSettings?.games ?? []).map(relationId)
-  if (!offered.includes(parsed.data.game)) {
-    return {
-      ok: false,
-      error: 'invalid',
-      details: { game: "This room doesn't offer that game" },
+    const offered = (room.roomSettings?.games ?? []).map(relationId)
+    if (!offered.includes(parsed.data.game)) {
+      return {
+        ok: false,
+        error: 'invalid',
+        details: { game: "This room doesn't offer that game" },
+      }
     }
-  }
-  const offeredLogos = (room.roomSettings?.logos ?? []).map(relationId)
-  if (parsed.data.logo !== null && !offeredLogos.includes(parsed.data.logo)) {
-    return {
-      ok: false,
-      error: 'invalid',
-      details: { logo: "This room doesn't offer that logo" },
+    const offeredLogos = (room.roomSettings?.logos ?? []).map(relationId)
+    if (parsed.data.logo !== null && !offeredLogos.includes(parsed.data.logo)) {
+      return {
+        ok: false,
+        error: 'invalid',
+        details: { logo: "This room doesn't offer that logo" },
+      }
     }
-  }
 
-  // A save replaces the whole scoreboard group; the last save wins (0009).
-  const savedAt = new Date().toISOString()
-  await payload.update({
-    collection: 'rooms',
-    id: room.id,
-    overrideAccess: true,
-    data: {
-      liveScoreboard: {
-        ...parsed.data,
-        savedBy: actor.userId,
-        savedAt,
+    // A save replaces the whole scoreboard group; the last save wins (0009).
+    const savedAt = new Date().toISOString()
+    await payload.update({
+      collection: 'rooms',
+      id: room.id,
+      overrideAccess: true,
+      data: {
+        liveScoreboard: {
+          ...parsed.data,
+          savedBy: actor.userId,
+          savedAt,
+        },
       },
-    },
+    })
+    // As stored (trimmed), so the dashboard's draft closes on exactly these.
+    // `savedAt` lets the tab tell its own save from anyone else's (issue 05).
+    return { ok: true, saved: parsed.data, savedAt }
   })
 
   // Written to Postgres first, broadcast second (0028).
-  await notifyRoomsChanged([slug])
-  // As stored (trimmed), so the dashboard's draft closes on exactly these.
-  // `savedAt` lets the tab tell its own save from anyone else's (issue 05).
-  return { ok: true, saved: parsed.data, savedAt }
+  if (result.ok) await notifyRoomsChanged([slug])
+  return result
 }
 
 export type SaveBreakResult = CommandResult<{ saved: BreakState; savedAt: string }>
@@ -232,19 +262,96 @@ export async function saveBreak(
   const state = toBreakState(parsed.data, Date.now())
   if (!state.ok) return { ok: false, error: 'invalid', details: { [state.field]: state.message } }
 
-  const room = await findRoom(slug)
-  if (!room) return { ok: false, error: 'not-found' }
-
-  // A save replaces the whole break group; the last save wins (0009).
-  const savedAt = new Date().toISOString()
   const payload = await getPayloadClient()
-  await payload.update({
-    collection: 'rooms',
-    id: room.id,
-    overrideAccess: true,
-    data: { liveBreak: { ...state.state, savedBy: actor.userId, savedAt } },
+  const result = await withRoomLock(slug, async (): Promise<SaveBreakResult> => {
+    const room = await findRoom(slug)
+    if (!room) return { ok: false, error: 'not-found' }
+
+    // A save replaces the whole break group; the last save wins (0009).
+    const savedAt = new Date().toISOString()
+    await payload.update({
+      collection: 'rooms',
+      id: room.id,
+      overrideAccess: true,
+      data: { liveBreak: { ...state.state, savedBy: actor.userId, savedAt } },
+    })
+    return { ok: true, saved: state.state, savedAt }
   })
 
-  await notifyRoomsChanged([slug])
-  return { ok: true, saved: state.state, savedAt }
+  if (result.ok) await notifyRoomsChanged([slug])
+  return result
+}
+
+export type SaveCustomizationResult = CommandResult<{ saved: CustomizationInput; savedAt: string }>
+
+/**
+ * Saves the customize page: the room's theme copy and its room-only settings
+ * (0008). The live groups stay as they are, except that a logo the room
+ * stops offering stops showing (issue 09, Decisions).
+ */
+export async function saveCustomization(
+  actor: Actor | null,
+  slug: string,
+  input: unknown,
+): Promise<SaveCustomizationResult> {
+  if (!actor) return { ok: false, error: 'unauthenticated' }
+  const verdict = rateLimit('save', String(actor.userId))
+  if (!verdict.ok) return { ok: false, error: 'rate-limited', retryAfterS: verdict.retryAfterS }
+  const parsed = CustomizationInput.safeParse(input)
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: 'invalid',
+      details: fieldErrors(parsed.error.issues, { deep: true }),
+    }
+  }
+  const { resolution, games, logos, titlePresets, tips, ...theme } = parsed.data
+  const payload = await getPayloadClient()
+
+  const result = await withRoomLock(slug, async (): Promise<SaveCustomizationResult> => {
+    const room = await findRoom(slug)
+    if (!room) return { ok: false, error: 'not-found' }
+
+    // The shown game can't be emptied, and switching it would move the HUD
+    // on a live stream, so the member switches it first (issue 10, Decisions).
+    const shownGame = relationId(room.liveScoreboard.game)
+    if (!games.includes(shownGame)) {
+      const game = await payload.findByID({ collection: 'games', id: shownGame, depth: 0 })
+      return {
+        ok: false,
+        error: 'invalid',
+        details: {
+          games: `${game.name} is on the scoreboard now. Switch the game on the dashboard first.`,
+        },
+      }
+    }
+    const shownLogo = room.liveScoreboard.logo ? relationId(room.liveScoreboard.logo) : null
+    const dropsShownLogo = shownLogo !== null && !logos.includes(shownLogo)
+
+    const savedAt = new Date().toISOString()
+    await payload.update({
+      collection: 'rooms',
+      id: room.id,
+      overrideAccess: true,
+      data: {
+        ...theme,
+        tips: tips.map((text) => ({ text })),
+        roomSettings: {
+          resolution,
+          games,
+          logos,
+          titlePresets: titlePresets.map((text) => ({ text })),
+        },
+        // Payload fills the rest of the group from the room read above,
+        // inside the room's queue (0035).
+        ...(dropsShownLogo && { liveScoreboard: { logo: null } }),
+        customizationSavedBy: actor.userId,
+        customizationSavedAt: savedAt,
+      },
+    })
+    return { ok: true, saved: parsed.data, savedAt }
+  })
+
+  if (result.ok) await notifyRoomsChanged([slug])
+  return result
 }

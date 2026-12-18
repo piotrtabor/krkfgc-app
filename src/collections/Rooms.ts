@@ -1,7 +1,8 @@
 import type { CollectionConfig } from 'payload'
 
 import { DEFAULT_BREAK, MessageType } from '../live-state/break'
-import { colorsField, overlayTextsField, tipsField } from '../themes/fields'
+import { DEFAULT_RESOLUTION, RESOLUTION_OPTIONS } from '../rooms/resolution'
+import { colorsField, imageFields, overlayTextsField, tipsField } from '../themes/fields'
 
 /**
  * A room: one station's overlays. Rooms are changed only through Room
@@ -28,12 +29,23 @@ export const Rooms: CollectionConfig = {
     colorsField,
     overlayTextsField,
     tipsField,
+    ...imageFields,
     {
       // Room-only settings: what the dashboard offers this station (0008).
       // `createRoom` fills them with defaults.
       name: 'roomSettings',
       type: 'group',
       fields: [
+        {
+          // The OBS browser source size, as its 16:9 height (0018; issue 10,
+          // Decisions). Overlays scale to their window; this feeds the OBS
+          // hint and the too-short marquee warning.
+          name: 'resolution',
+          type: 'select',
+          required: true,
+          defaultValue: DEFAULT_RESOLUTION,
+          options: RESOLUTION_OPTIONS,
+        },
         { name: 'games', type: 'relationship', relationTo: 'games', hasMany: true },
         // The logos the scoreboard tab offers (issue 09, Decisions).
         { name: 'logos', type: 'upload', relationTo: 'logos', hasMany: true },
@@ -44,6 +56,9 @@ export const Rooms: CollectionConfig = {
         },
       ],
     },
+    // Who saved the customize page last, and when (issue 10, Decisions).
+    { name: 'customizationSavedBy', type: 'relationship', relationTo: 'users' },
+    { name: 'customizationSavedAt', type: 'date' },
     {
       name: 'liveScoreboard',
       type: 'group',

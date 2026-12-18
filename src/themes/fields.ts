@@ -1,4 +1,4 @@
-import type { ArrayField, GroupField } from 'payload'
+import type { ArrayField, Field, GroupField } from 'payload'
 import type { z } from 'zod'
 
 import { HexColor, themeColorKeys } from './colors'
@@ -10,7 +10,7 @@ const validateWith = (schema: z.ZodType) => (value: string | null | undefined) =
   return result.success || result.error.issues[0].message
 }
 
-const labels: Record<(typeof themeColorKeys)[number], string> = {
+export const COLOR_LABELS: Record<(typeof themeColorKeys)[number], string> = {
   boxFillCenter: 'Box fill (center side)',
   boxFillMiddle: 'Box fill (middle)',
   boxFillEdge: 'Box fill (edge side)',
@@ -33,14 +33,14 @@ export const colorsField: GroupField = {
   type: 'group',
   fields: themeColorKeys.map((key) => ({
     name: key,
-    label: labels[key],
+    label: COLOR_LABELS[key],
     type: 'text' as const,
     required: true,
     validate: validateWith(HexColor),
   })),
 }
 
-const textLabels: Record<(typeof overlayTextKeys)[number], string> = {
+export const TEXT_LABELS: Record<(typeof overlayTextKeys)[number], string> = {
   defaultMessage: 'Default break message',
   timerPrefix: 'Timer prefix',
   tipsHeading: 'Tips heading',
@@ -53,7 +53,7 @@ export const overlayTextsField: GroupField = {
   type: 'group',
   fields: overlayTextKeys.map((key) => ({
     name: key,
-    label: textLabels[key],
+    label: TEXT_LABELS[key],
     type: 'text' as const,
     required: true,
     defaultValue: DEFAULT_OVERLAY_TEXTS[key],
@@ -74,3 +74,38 @@ export const tipsField: ArrayField = {
     },
   ],
 }
+
+/** The scoreboard box styles, for `/admin` and the customize page. */
+export const BOX_STYLE_OPTIONS = [
+  { label: 'Built-in boxes in the theme colors', value: 'builtIn' },
+  { label: 'Box images', value: 'images' },
+] as const
+
+/**
+ * The theme's images (0022), on Themes and on each Room's copy. Optional in
+ * the database, so a room without them stays valid; `ThemeValues` requires a
+ * marquee image when the customize page saves (issue 10, Decisions).
+ */
+export const imageFields: Field[] = [
+  // Empty: the break overlay draws the bundled KRK FGC logo.
+  { name: 'mainLogo', type: 'upload', relationTo: 'logos' },
+  // In order: the break overlay scrolls them left to right.
+  { name: 'marquee', type: 'upload', relationTo: 'marquee-images', hasMany: true },
+  {
+    name: 'boxes',
+    type: 'group',
+    fields: [
+      {
+        name: 'style',
+        type: 'select',
+        required: true,
+        defaultValue: 'builtIn',
+        options: [...BOX_STYLE_OPTIONS],
+      },
+      // Kept while the style is built in (issue 10, Decisions).
+      { name: 'p1Image', label: 'P1 box image', type: 'upload', relationTo: 'box-images' },
+      { name: 'p2Image', label: 'P2 box image', type: 'upload', relationTo: 'box-images' },
+      { name: 'titleImage', label: 'Title box image', type: 'upload', relationTo: 'box-images' },
+    ],
+  },
+]

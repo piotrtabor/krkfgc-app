@@ -8,7 +8,10 @@ import { ScoreboardOverlay } from './ScoreboardOverlay'
 
 afterEach(cleanup)
 
-const snapshot = (logo: Snapshot['scoreboard']['logo']): Snapshot => ({
+const snapshot = (
+  logo: Snapshot['scoreboard']['logo'],
+  boxes: Snapshot['scoreboard']['boxes'] = null,
+): Snapshot => ({
   slug: 'stacja-1',
   colors: {
     boxFillCenter: '#000001',
@@ -35,6 +38,7 @@ const snapshot = (logo: Snapshot['scoreboard']['logo']): Snapshot => ({
       hudLayout: { playersTop: 14, playersGap: 580, titleTop: 0, logoTop: 900 },
     },
     logo,
+    boxes,
   },
   break: {
     showMessage: true,
@@ -64,5 +68,34 @@ describe('ScoreboardOverlay', () => {
     render(<ScoreboardOverlay snapshot={snapshot(null)} />)
 
     expect(screen.queryByTestId('scoreboard-logo')).toBeNull()
+  })
+
+  it('draws the built-in boxes in the theme colors when the room has no box images (0021)', () => {
+    const { container } = render(<ScoreboardOverlay snapshot={snapshot(null)} />)
+
+    expect(screen.queryByTestId('p1-box-image')).toBeNull()
+    const stops = [...container.querySelectorAll('stop')].map((stop) =>
+      stop.getAttribute('stop-color'),
+    )
+    expect(stops).toContain('#000001')
+    expect(stops).toContain('#000007')
+  })
+
+  it('draws the three box images instead, centered in the boxes, with names on top (O2)', () => {
+    const boxes = {
+      p1: { url: '/api/box-images/file/p1.svg?v=1' },
+      p2: { url: '/api/box-images/file/p2.svg?v=1' },
+      title: { url: '/api/box-images/file/title.svg?v=1' },
+    }
+    const { container } = render(<ScoreboardOverlay snapshot={snapshot(null, boxes)} />)
+
+    for (const [part, url] of Object.entries(boxes)) {
+      const image = screen.getByTestId(`${part}-box-image`)
+      expect(image.getAttribute('src')).toBe(url.url)
+      // `contain`: an image of another shape is never stretched (issue 10, Decisions).
+      expect(image.style).toMatchObject({ objectFit: 'contain', width: '100%', height: '100%' })
+    }
+    expect(container.querySelectorAll('stop')).toHaveLength(0)
+    expect(screen.getByText('A')).toBeTruthy()
   })
 })

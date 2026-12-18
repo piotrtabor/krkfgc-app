@@ -8,7 +8,7 @@ import type { DashboardSnapshot } from '@/rooms/snapshot'
 import { saveBreakAction, saveScoreboardAction } from './actions'
 import { BreakForm } from './BreakForm'
 import { ScoreboardForm } from './ScoreboardForm'
-import { SignInDialog } from './SignInDialog'
+import { SignInDialog } from '../../../_components/SignInDialog'
 
 export function Dashboard({ slug, initial }: { slug: string; initial: DashboardSnapshot }) {
   const dashboard = useDashboard(slug, initial, {
