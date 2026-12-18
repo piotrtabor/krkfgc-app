@@ -107,12 +107,8 @@ test('Save as theme makes a theme another room loads into its draft (C5, C6)', a
   // Opened before the theme exists, so its theme list lacks it.
   const target = await page.context().newPage()
   await customizeNewRoom(target, 'E2E theme target')
-  // A room made before customization has no marquee image, so it's no theme yet.
-  await target.getByRole('button', { name: 'Save as theme' }).click()
-  await target.getByRole('dialog').getByLabel('Theme name').fill(theme)
-  await target.getByRole('dialog').getByRole('button', { name: 'Save as theme' }).click()
-  await expect(target.getByRole('dialog')).toContainText('Pick at least one marquee image')
-  await target.keyboard.press('Escape')
+  // Whether the seeded theme has marquee images depends on the database's
+  // seed, so the incomplete-room message is pinned in themes.int.spec.ts.
   await pick(target, 'Add a marquee image', '1')
   await save(target)
   await expect(target.getByRole('status')).toHaveText('Saved')
