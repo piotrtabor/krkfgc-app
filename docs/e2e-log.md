@@ -21,6 +21,7 @@ A finding is **substantial** when a failure shows a real bug in the app that the
 | 2026-12-17 | 09    | review fix (logo dropdown look)  | 44.2s | 7 passed            | No: `dashboard` and `scoreboard` specs, after the 36px thumbnails and the aligned "No logo"                                                                                                                      |
 | 2026-12-18 | 04    | tdd (rooms page UI)              | 2.1m  | 6 passed, 1 failed  | No: the test was wrong. `name: 'Details'` also matched "Copy slug e2e-details-…" (Playwright matches names as substrings); fixed with `exact: true`                                                              |
 | 2026-12-18 | 04    | tdd (rerun)                      | 27.0s | 7 passed            | No: `rooms.e2e.spec.ts` alone. First run of the details panel, rename and delete checks                                                                                                                          |
+| 2026-12-18 | 04    | verify                           | 2.0m  | 33 passed           | No: the full suite after the slice was built                                                                                                                                                                     |
 
 ## Baseline: CI (backfilled 2026-12-16)
 

@@ -22,8 +22,8 @@ describe('RoomSlug', () => {
 
 describe('canDeleteRoom (0005)', () => {
   const creator = { userId: 1, displayName: 'Ania', isAdmin: false }
-  const other = { userId: 2, displayName: 'Bartek', isAdmin: false }
-  const admin = { userId: 3, displayName: 'Ola', isAdmin: true }
+  const other = { userId: 2, displayName: 'Ola', isAdmin: false }
+  const admin = { userId: 3, displayName: 'Admin', isAdmin: true }
 
   it('lets the creator and an admin delete', () => {
     expect(canDeleteRoom(creator, { createdBy: 1 })).toBe(true)
