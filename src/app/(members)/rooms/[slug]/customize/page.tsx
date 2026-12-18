@@ -48,7 +48,16 @@ export default async function CustomizePage({ params }: { params: Promise<{ slug
   ).docs[0]
   if (!room) notFound()
 
-  const [games, logos, marqueeImages, boxImages] = await Promise.all([
+  const [themes, games, logos, marqueeImages, boxImages] = await Promise.all([
+    payload
+      .find({
+        collection: 'themes',
+        sort: 'name',
+        select: { name: true },
+        pagination: false,
+        overrideAccess: true,
+      })
+      .then(({ docs }) => docs.map((theme) => theme.name)),
     payload
       .find({
         collection: 'games',
@@ -84,6 +93,7 @@ export default async function CustomizePage({ params }: { params: Promise<{ slug
         slug={slug}
         initial={customizationFromRoom(room)}
         lastSave={lastSave}
+        themes={themes}
         library={{ games, logos, marqueeImages, boxImages }}
       />
     </MembersShell>

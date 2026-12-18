@@ -116,7 +116,7 @@ export function RoomRow({ room }: { room: RoomRowData }) {
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
                 <dt className="text-muted-foreground">Created by</dt>
                 <dd>{room.creator}</dd>
-                <dt className="text-muted-foreground">Theme</dt>
+                <dt className="text-muted-foreground">Based on theme</dt>
                 <dd>{room.themeName}</dd>
                 <dt className="text-muted-foreground">OBS browser source</dt>
                 <dd>{room.obsSize}</dd>

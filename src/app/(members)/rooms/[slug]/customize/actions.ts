@@ -1,10 +1,18 @@
 'use server'
 
 import { actingMember } from '@/access/session'
-import { saveCustomization } from '@/rooms/commands'
+import { loadTheme, saveAsTheme, saveCustomization } from '@/rooms/commands'
 import type { CustomizationDraft } from '@/rooms/customization'
 
-// A one-line adapter over the command (0038).
+// One-line adapters over the commands (0038).
 export async function saveCustomizationAction(slug: string, input: CustomizationDraft) {
   return saveCustomization(await actingMember(), slug, input)
+}
+
+export async function loadThemeAction(name: string) {
+  return loadTheme(await actingMember(), { name })
+}
+
+export async function saveAsThemeAction(slug: string, input: { name: string; overwrite: boolean }) {
+  return saveAsTheme(await actingMember(), slug, input)
 }

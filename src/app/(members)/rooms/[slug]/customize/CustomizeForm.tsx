@@ -30,6 +30,7 @@ import { overlayTextKeys } from '@/themes/texts'
 import { FieldError } from '../../../_components/FieldError'
 import { SignInDialog } from '../../../_components/SignInDialog'
 import { saveCustomizationAction } from './actions'
+import { ThemeControls } from './ThemeControls'
 
 export type LibraryImage = { id: number; name: string; url: string; width: number; height: number }
 
@@ -214,11 +215,13 @@ export function CustomizeForm({
   slug,
   initial,
   lastSave: initialLastSave,
+  themes,
   library,
 }: {
   slug: string
   initial: CustomizationDraft
   lastSave: LastSave | null
+  themes: string[]
   library: Library
 }) {
   const [saved, setSaved] = useState(initial)
@@ -275,6 +278,25 @@ export function CustomizeForm({
       </div>
 
       <fieldset disabled={pending} className="grid gap-6">
+        <Section title="Theme">
+          <ThemeControls
+            slug={slug}
+            themes={themes}
+            basedOn={draft.themeName}
+            isDraft={isDraft}
+            // Only the theme part: the room-only settings stay (issue 11, Decisions).
+            onLoaded={({ values, themeName }) => {
+              edit({ ...values, themeName })
+              setErrors({})
+            }}
+            onSavedAsTheme={(themeName) => {
+              setSaved((s) => ({ ...s, themeName }))
+              setDraft((d) => ({ ...d, themeName }))
+            }}
+            onMessage={setMessage}
+          />
+        </Section>
+
         <Section title="Room">
           <div className="grid gap-2 sm:max-w-xs">
             <Label htmlFor="resolution">Resolution (the OBS browser source size)</Label>

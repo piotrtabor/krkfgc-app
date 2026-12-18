@@ -34,7 +34,7 @@ async function uploadMarquee(page: Page, height: number) {
 }
 
 const save = async (page: Page) => {
-  await page.getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
 }
 
 test('a saved gradient changes an open break overlay; a color with CSS is refused (C3, C4)', async ({
@@ -100,4 +100,43 @@ test('a × clears a box image pick, so the image can be deleted in /admin (issue
   await clear.click()
   await expect(p1).toHaveText(/None/)
   await expect(clear).toBeDisabled()
+})
+
+test('Save as theme makes a theme another room loads into its draft (C5, C6)', async ({ page }) => {
+  const theme = `e2e-theme-${Date.now().toString(36)}`
+  await customizeNewRoom(page, 'E2E theme source')
+  await pick(page, 'Add a marquee image', '1')
+  await page.getByLabel('Text', { exact: true }).fill('#abcdef')
+  // The theme is the last save, what's on stream (issue 11, Decisions).
+  await expect(page.getByRole('button', { name: 'Save as theme' })).toBeDisabled()
+  await save(page)
+  await expect(page.getByRole('status')).toHaveText('Saved')
+
+  await page.getByRole('button', { name: 'Save as theme' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Theme name').fill(theme)
+  await dialog.getByRole('button', { name: 'Save as theme' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByTestId('based-on')).toHaveText(`Based on ${theme}`)
+
+  await customizeNewRoom(page, 'E2E theme target')
+  await pick(page, 'Theme to load', theme)
+  await page.getByRole('button', { name: 'Load', exact: true }).click()
+  await expect(page.getByText('DRAFT!')).toBeVisible()
+  await expect(page.getByLabel('Text', { exact: true })).toHaveValue('#abcdef')
+  await save(page)
+  await expect(page.getByRole('status')).toHaveText('Saved')
+  await expect(page.getByTestId('based-on')).toHaveText(`Based on ${theme}`)
+
+  // An existing name asks to overwrite.
+  await page.getByRole('button', { name: 'Save as theme' }).click()
+  await page.getByRole('dialog').getByLabel('Theme name').fill(theme)
+  await expect(
+    page.getByRole('dialog').getByRole('button', { name: `Overwrite ${theme}` }),
+  ).toBeVisible()
+
+  // Keeps the dev database's theme list short.
+  const found = await page.request.get(`/api/themes?where[name][equals]=${theme}&depth=0`)
+  const id = (await found.json()).docs[0].id
+  expect((await page.request.delete(`/api/themes/${id}`)).status()).toBe(200)
 })
