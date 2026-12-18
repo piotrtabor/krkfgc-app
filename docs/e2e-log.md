@@ -27,6 +27,9 @@ A finding is **substantial** when a failure shows a real bug in the app that the
 | 2026-12-18 | 11    | tdd (theme controls)             | 6.2s  | 1 passed, 1 failed  | No: the test was wrong. The spec's `save` helper's `name: 'Save'` also matched "Save as theme…"; fixed with `exact: true`                                                                                        |
 | 2026-12-18 | 11    | tdd (rerun)                      | 10.3s | 2 passed            | No: first green run of Load and Save as theme                                                                                                                                                                    |
 | 2026-12-18 | 11    | verify                           | 1.8m  | 34 passed           | No: the full suite after the slice was built                                                                                                                                                                     |
+| 2026-12-18 | 11    | review fix (red)                 | 12.7s | 1 passed, 1 failed  | No: the planned red. The dialog said "fix the fields marked below" for a room with no marquee image; found by the review, not by e2e                                                                             |
+| 2026-12-18 | 11    | review fix                       | 29.6s | 2 passed            | No: "Overwrite" after another tab took the name, and the incomplete-room message                                                                                                                                 |
+| 2026-12-18 | 11    | review fix (full suite)          | 2.2m  | 34 passed           | No: the full suite after the review fixes                                                                                                                                                                        |
 
 ## Baseline: CI (backfilled 2026-12-16)
 

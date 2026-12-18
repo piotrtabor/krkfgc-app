@@ -82,6 +82,25 @@ describe('Themes in /admin', () => {
     expect(await themeNamed(renamed)).toBeUndefined()
   })
 
+  it("holds a theme's name to Save as theme's rule: trimmed, at most 64 characters (T3)", async () => {
+    const theme = await newTheme()
+    const name = uniqueSlug('trimmed')
+
+    const tooLong = await rest('PATCH', `/themes/${theme.id}`, {
+      token,
+      body: { name: 'x'.repeat(65) },
+    })
+    expect(tooLong.status).toBe(400)
+    expect(JSON.stringify(tooLong.body)).toContain('A theme name is at most 64 characters')
+
+    const spaced = await rest('PATCH', `/themes/${theme.id}`, {
+      token,
+      body: { name: ` ${name} ` },
+    })
+    expect(spaced.status).toBe(200)
+    expect(spaced.body.doc.name).toBe(name)
+  })
+
   // The customize page's messages: see customization.int.spec.ts (T3).
   it.each([
     ['an invalid color', { colors: { text: 'red' } }, 'Use a hex color like #1e75bb'],
@@ -144,6 +163,10 @@ describe('loadTheme', () => {
     const room = await storedRoom(slug)
     expect(room.colors.text).toBe('#abcdef')
     expect(room.themeName).toBe(theme.name)
+  })
+
+  it('refuses an input that is not a name', async () => {
+    expect(await loadTheme(actor, { name: 42 })).toMatchObject({ ok: false, error: 'invalid' })
   })
 
   it('answers not-found for a theme that does not exist', async () => {
@@ -220,6 +243,23 @@ describe('saveAsTheme', () => {
     expect(result.ok).toBe(true)
     expect((await themeNamed(theme.name)).colors.text).toBe('#222222')
     expect((await storedRoom(slug)).themeName).toBe(theme.name)
+  })
+
+  it('refuses a room whose last save is no complete theme, saying why', async () => {
+    const { slug } = await newRoom()
+    const payload = await getPayloadClient()
+    const room = await storedRoom(slug)
+    await payload.update({ collection: 'rooms', id: room.id, data: { marquee: [] } })
+
+    expect(
+      await saveAsTheme(actor, slug, { name: uniqueSlug('incomplete'), overwrite: false }),
+    ).toEqual({
+      ok: false,
+      error: 'invalid',
+      details: {
+        form: "This room's last save isn't a complete theme: Pick at least one marquee image. Fix it here and save first.",
+      },
+    })
   })
 
   it('refuses an empty name', async () => {

@@ -104,6 +104,19 @@ test('a × clears a box image pick, so the image can be deleted in /admin (issue
 
 test('Save as theme makes a theme another room loads into its draft (C5, C6)', async ({ page }) => {
   const theme = `e2e-theme-${Date.now().toString(36)}`
+  // Opened before the theme exists, so its theme list lacks it.
+  const target = await page.context().newPage()
+  await customizeNewRoom(target, 'E2E theme target')
+  // A room made before customization has no marquee image, so it's no theme yet.
+  await target.getByRole('button', { name: 'Save as theme' }).click()
+  await target.getByRole('dialog').getByLabel('Theme name').fill(theme)
+  await target.getByRole('dialog').getByRole('button', { name: 'Save as theme' }).click()
+  await expect(target.getByRole('dialog')).toContainText('Pick at least one marquee image')
+  await target.keyboard.press('Escape')
+  await pick(target, 'Add a marquee image', '1')
+  await save(target)
+  await expect(target.getByRole('status')).toHaveText('Saved')
+
   await customizeNewRoom(page, 'E2E theme source')
   await pick(page, 'Add a marquee image', '1')
   await page.getByLabel('Text', { exact: true }).fill('#abcdef')
@@ -111,7 +124,6 @@ test('Save as theme makes a theme another room loads into its draft (C5, C6)', a
   await expect(page.getByRole('button', { name: 'Save as theme' })).toBeDisabled()
   await save(page)
   await expect(page.getByRole('status')).toHaveText('Saved')
-
   await page.getByRole('button', { name: 'Save as theme' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel('Theme name').fill(theme)
@@ -119,21 +131,23 @@ test('Save as theme makes a theme another room loads into its draft (C5, C6)', a
   await expect(dialog).toBeHidden()
   await expect(page.getByTestId('based-on')).toHaveText(`Based on ${theme}`)
 
-  await customizeNewRoom(page, 'E2E theme target')
-  await pick(page, 'Theme to load', theme)
-  await page.getByRole('button', { name: 'Load', exact: true }).click()
-  await expect(page.getByText('DRAFT!')).toBeVisible()
-  await expect(page.getByLabel('Text', { exact: true })).toHaveValue('#abcdef')
-  await save(page)
-  await expect(page.getByRole('status')).toHaveText('Saved')
-  await expect(page.getByTestId('based-on')).toHaveText(`Based on ${theme}`)
-
-  // An existing name asks to overwrite.
-  await page.getByRole('button', { name: 'Save as theme' }).click()
-  await page.getByRole('dialog').getByLabel('Theme name').fill(theme)
+  // The name was taken after the target page loaded: the answer offers to overwrite.
+  await target.getByRole('button', { name: 'Save as theme' }).click()
+  await target.getByRole('dialog').getByLabel('Theme name').fill(theme)
+  await target.getByRole('dialog').getByRole('button', { name: 'Save as theme' }).click()
   await expect(
-    page.getByRole('dialog').getByRole('button', { name: `Overwrite ${theme}` }),
+    target.getByRole('dialog').getByRole('button', { name: `Overwrite ${theme}` }),
   ).toBeVisible()
+  await target.keyboard.press('Escape')
+
+  await pick(target, 'Theme to load', theme)
+  await target.getByRole('button', { name: 'Load', exact: true }).click()
+  await expect(target.getByText('DRAFT!')).toBeVisible()
+  await expect(target.getByLabel('Text', { exact: true })).toHaveValue('#abcdef')
+  await save(target)
+  await expect(target.getByRole('status')).toHaveText('Saved')
+  await expect(target.getByTestId('based-on')).toHaveText(`Based on ${theme}`)
+  await target.close()
 
   // Keeps the dev database's theme list short.
   const found = await page.request.get(`/api/themes?where[name][equals]=${theme}&depth=0`)

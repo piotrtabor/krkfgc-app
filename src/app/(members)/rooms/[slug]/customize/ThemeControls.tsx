@@ -81,8 +81,12 @@ export function ThemeControls({
         onSavedAsTheme(result.themeName)
         onMessage(`Saved as theme ${result.themeName}`)
         setDialogOpen(false)
-      } else if (result?.details?.name) {
-        setNameError(result.details.name)
+      } else if (result?.details) {
+        // Taken since the page loaded: the button turns into Overwrite.
+        if (result.error === 'name-taken' && !themes.includes(name.trim())) {
+          setThemes([...themes, name.trim()].sort())
+        }
+        setNameError(result.details.name ?? result.details.form)
       } else {
         setNameError(result ? saveErrorMessage(result) : "Not saved: the server didn't answer.")
       }

@@ -6,3 +6,4 @@
 export const SEEDED_THEMES = ['bijatyki', 'krashout'] as const
 
 export const isSeededTheme = (name: string) => (SEEDED_THEMES as readonly string[]).includes(name)
+export type SeededTheme = (typeof SEEDED_THEMES)[number]

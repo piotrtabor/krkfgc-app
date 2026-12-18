@@ -10,7 +10,7 @@ import type { Theme } from '@/payload-types'
 
 import { colorsField, imageFields, overlayTextsField, tipsField } from '../themes/fields'
 import { isSeededTheme } from '../themes/seeded'
-import { themeValuesFromDoc, ThemeValues } from '../themes/values'
+import { ThemeName, themeValuesFromDoc, ThemeValues } from '../themes/values'
 
 /**
  * Checks the whole theme with the customize page's schema (T3), which adds
@@ -58,14 +58,22 @@ export const Themes: CollectionConfig = {
       type: 'text',
       required: true,
       unique: true,
-      // A seeded theme is recognized by its name (issue 11, Decisions).
+      // Save as theme's rule, so a theme made here loads and saves on the
+      // customize page.
+      hooks: {
+        beforeValidate: [({ value }) => (typeof value === 'string' ? value.trim() : value)],
+      },
       validate: (
         value: string | null | undefined,
         { previousValue }: { previousValue?: string },
-      ) =>
-        !previousValue || value === previousValue || !isSeededTheme(previousValue)
+      ) => {
+        const name = ThemeName.safeParse(value)
+        if (!name.success) return name.error.issues[0].message
+        // A seeded theme is recognized by its name (issue 11, Decisions).
+        return !previousValue || value === previousValue || !isSeededTheme(previousValue)
           ? true
-          : `${previousValue} is a seeded theme, so its name can't change.`,
+          : `${previousValue} is a seeded theme, so its name can't change.`
+      },
     },
     colorsField,
     overlayTextsField,
