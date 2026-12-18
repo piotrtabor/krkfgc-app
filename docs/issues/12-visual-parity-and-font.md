@@ -19,3 +19,10 @@ The overlays look like today's, on every device.
 - [ ] X1, checked by eye, side by side with the old app showing the same state: 7 games × 2 themes on the scoreboard overlay, and the break overlay for each theme.
 - [ ] The overlay looks the same on a PC without Bahnschrift installed.
 - [ ] A long player name in DINish shrinks to fill its box, neither spilling out nor leaving a visible gap.
+
+## Decisions
+
+- **The font loads with `next/font/local`**, as in the old app: Next hashes the file's URL, writes the `@font-face` and preloads it in `<head>`, so an overlay opening on stream doesn't flash a fallback font first. `font-stretch: 75% 125%` goes in its `declarations`, or Chrome ignores the width axis.
+- **The width table is measured in Chromium** by a Playwright script that loads the committed WOFF2 at the tuned weight and stretch and prints the table; rerun it after any change to either. Reading the font's `hmtx` and `HVAR` in Node was rejected: a new dependency, and axis math by hand that nothing checks. An e2e test checks that a long name fills its box, so a stale table fails.
+- **Members' pages use DINish at the overlay's width** (`font-stretch` on `<body>`, about 119%) **and shadcn's own weights** (the user's choice). Fully tuned weights (400→575 in every shadcn class) were rejected as too much CSS for a control panel; if text looks too light, raising the weight is a follow-up. The dashboard's preview takes the overlay's own font settings either way.
+- **The side-by-side check runs from a throwaway screenshot script** (outside the repo: it only works while the old app exists). It puts the old and new overlays in the same state and writes old, new and a difference image per case; the numbers are tuned from those, then the user checks the final set by eye and once in OBS. Setting both dashboards by hand is the fallback.
