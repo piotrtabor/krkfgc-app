@@ -29,6 +29,7 @@ One app, hosted on a VPS at `krkfgc.pl`, built on Payload 3 inside Next.js with 
 - **M5** A session lasts 3 days and every save extends it; page loads only check it (0030, 0055).
 - **M6** An account locks for 10 minutes after 10 failed logins; login attempts are also limited to 10 per IP per 15 minutes (0016, 0030).
 - **M7** Members' pages (`/rooms`, customization, dashboard) send a signed-out visitor to `/login` and back afterwards. `next` must be a local path (0046).
+- **M8** An admin makes a one-time link for a member to set their own password: an invite (7 days) or a reset (1 hour). The admin sends it by hand; the app sends no email (issue 18).
 
 ### Rooms (R)
 
@@ -78,6 +79,7 @@ One app, hosted on a VPS at `krkfgc.pl`, built on Payload 3 inside Next.js with 
 - **D9** A member makes at most 60 saves per minute; a rejected save tells the member to wait (0016).
 - **D10** The dashboard and admin UI are in English (0017).
 - **D11** Dropdowns (game, title preset) follow remote updates when the tab has no draft (fixes current bug 6; 0047).
+- **D12** Plus and minus buttons next to each score change the draft, for touch devices. A score never goes below 0 (issue 17).
 
 ### Members' pages look (U)
 
@@ -122,6 +124,7 @@ One app, hosted on a VPS at `krkfgc.pl`, built on Payload 3 inside Next.js with 
 - **P5** The first deploy seeds the library and the two themes from `seed/seed-data.local.json` (gitignored, real tips) or `seed/seed-data.example.json` (placeholders) (0027).
 - **P6** `/` redirects to the Discord invite (0020).
 - **P7** The repo has `AGENTS.md` with a one-line `CLAUDE.md` pointing to it (0027).
+- **P9** On a hostname other than `krkfgc.pl`, such as `test.krkfgc.pl`, `/` redirects to `/rooms` (issue 17).
 
 ## Release criteria
 
