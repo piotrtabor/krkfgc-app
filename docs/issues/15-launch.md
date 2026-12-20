@@ -34,7 +34,7 @@ Move to `krkfgc.pl` and prepare the stations for the first event.
 
 - [ ] Plan B and the checklist are in the repo, and someone other than the author has followed them once.
 - [ ] After the DNS change, `https://krkfgc.pl/` redirects to the Discord invite with a valid certificate, and `https://krkfgc.pl/rooms` works.
-- [ ] Every redirect the friend's server served before the DNS change works on `krkfgc.pl` afterwards (`/donate`, `/sticker`, `/poster`, `/`), `/links` goes to the Linktree,, and `https://www.krkfgc.pl/` redirects to `https://krkfgc.pl/` with a valid certificate.
+- [ ] Every redirect the friend's server served before the DNS change works on `krkfgc.pl` afterwards (`/donate`, `/sticker`, `/poster`, `/`), `/links` goes to the Linktree, and `https://www.krkfgc.pl/` redirects to `https://krkfgc.pl/` with a valid certificate.
 - [ ] The cutover happens before the first event, not during it (0023).
 
 ## Decisions
