@@ -1,0 +1,23 @@
+# 18 Invite and reset links
+
+Status: todo
+Covers: M8
+Depends on: 02
+
+Members choose their own password, and a lost password doesn't need an admin to pick a new one. There is still no email (M1, 0004): an admin makes a one-time link and sends it to the member, for example on Discord. Asked for by the user 2026-12-20, after a bulk add of members for the first event.
+
+## What to build
+
+- An admin-only command that makes a one-time link to set a password, with Payload's password-reset token and no email sent. A reset link lasts 1 hour; an invite link lasts 7 days.
+- A "Make link" button on a member's page in `/admin`, with a copy button. If a button there is awkward, it goes on a members' page instead.
+- Inviting: an admin creates the member with a random password nobody knows, then makes the link.
+- The set-password page: Payload's `/admin/reset/<token>` if it takes the longer expiry and looks right, else a small page of our own under the members' pages.
+- After setting the password, the member is signed in or sent to `/login`.
+
+## Acceptance checks
+
+- [ ] Only an admin can make a link; a member's request is refused.
+- [ ] A link sets the password once; opened again, or after it expires, it says the link is no longer valid.
+- [ ] Making a new link makes the old one invalid.
+- [ ] E2E: an admin invites a new member, the link sets a password, and the member signs in and sees `/rooms`.
+- [ ] The user invites a real new member (Lucid) on `test.krkfgc.pl` this way: the final manual check before launch.
