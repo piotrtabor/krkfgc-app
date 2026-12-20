@@ -12,7 +12,23 @@ The plan follows the process in `docs/brief.md`. Read this file first when you p
 | 6. Codebase design      | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040)                            | `docs/module-map.md`                           |
 | 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01–13 and 16 done; 14 in PR #24, waiting for the user's run        | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
 
-## Where we stopped (2026-12-19, night): issue 14 built, PR #24 open
+## Where we stopped (2026-12-20): first event done, feedback sorted
+
+PR #24 (issue 14) is merged; its checks still wait for the user's run against test.krkfgc.pl (below).
+
+On 2026-12-19 KRK FGC ran an event on test.krkfgc.pl: 3 rooms with their overlays, no issues, and the team praised the app. Their feedback, and where it goes:
+
+1. `/` on test.krkfgc.pl redirects to `/rooms`: decided (option A) and written into issue 15.
+2. Plus and minus buttons for the scores, for touch devices: not written up yet.
+3. A tutorial page with screenshots and short WebM clips, instead of the PDF: not written up yet.
+4. Live preview in customization (text boxes, marquee, break): already in `docs/deferred.md` (0008).
+5. Drag-and-drop HUD layout editor over the game's screenshot: already in `docs/deferred.md` (0033).
+
+Claude proposed this order, not yet confirmed by the user: a small issue for 1 and 2 before launch, then 15, then the tutorial, then 4 and 5 as the first issues after v1.
+
+Also added to issue 15: the short links on `krkfgc.pl` (Linktree, Zrzutka, and every other redirect the friend's server serves today). **The user asks their friend for the full list of paths and targets.**
+
+## Earlier (2026-12-19, night): issue 14 built, PR #24 open
 
 Issue 14 (load test) is built on `issue-14-load-test`, PR #24 (https://github.com/piotrtabor/krkfgc-app/pull/24). CI is green, and the code review's fixes are on the branch. Decisions are in issue 14's `## Decisions`. The ones a later issue builds on:
 
