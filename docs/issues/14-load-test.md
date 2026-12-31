@@ -1,6 +1,6 @@
 # 14 Load test
 
-Status: todo
+Status: done
 Covers: X3
 Depends on: 08
 
@@ -15,8 +15,26 @@ Prove that the VPS holds a busy event before the first one.
 
 ## Acceptance checks
 
-- [ ] The run holds about 300 feeds for at least 10 minutes with no dropped connections.
-- [ ] CPU and memory stay at acceptable levels, and update latency stays low. Record the numbers in this issue.
+- [x] The run holds about 300 feeds for at least 10 minutes with no dropped connections.
+- [x] CPU and memory stay at acceptable levels, and update latency stays low. Record the numbers in this issue.
+
+## Results
+
+Run of 2026-12-31 from the user's PC against `test.krkfgc.pl` (commit `c51096e`), 15 minutes, 10 rooms × 29 overlay feeds + 1 dashboard:
+
+| Measure                    | Result                                                                    |
+| -------------------------- | ------------------------------------------------------------------------- |
+| Overlay feeds              | 290 connections; 0 dropped, 0 failed to connect, 0 `busy`                 |
+| Dashboard feeds            | 10; 0 dropped                                                             |
+| Saves                      | 600, each one delivered to all 29 overlay feeds of its room               |
+| Deliveries                 | 17,400; 0 missed                                                          |
+| Save click to overlay feed | p50 184 ms, p95 238 ms, max 298 ms; no upward trend over the run          |
+| App, highest               | 54% CPU, about 230 MiB (`docker stats`, where 100% is one of the 4 vCPUs) |
+| Postgres, highest          | 15% CPU, about 35 MiB                                                     |
+
+The script's save round trip (p50 37 ms) is left out: its timer stopped at the previous save's "Saved". Fixed after the run; the click-to-feed latency is measured separately and wasn't affected.
+
+After the run, `OVERLAY_FEEDS_PER_IP` was removed, and 22 feeds opened from one IP gave 20 snapshots and 2 `busy`: the limit is back.
 
 ## Decisions
 

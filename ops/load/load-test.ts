@@ -170,6 +170,7 @@ async function openDashboard(page: Page, slug: string) {
 /** Saves the room every 15 s, a new P1 score each time, until saving stops. */
 async function saveLoop(page: Page, slug: string, offsetMs: number) {
   const score = page.getByRole('group', { name: 'P1' }).getByLabel('Score')
+  const save = page.getByRole('button', { name: 'Save', exact: true })
   let n = Number(await score.inputValue()) || 0
   await sleep(offsetMs, stopSaving.signal)
   while (!stopSaving.signal.aborted) {
@@ -178,10 +179,12 @@ async function saveLoop(page: Page, slug: string, offsetMs: number) {
     await score.fill(String(n))
     const clickedAt = Date.now()
     deliveries.sent(slug, n, clickedAt, openFeeds.get(slug)!)
-    await page.getByRole('button', { name: 'Save', exact: true }).click()
+    await save.click()
     const status = page.getByRole('status')
     try {
-      await status.filter({ hasText: /^(Saved|Not saved)/ }).waitFor({ timeout: 10_000 })
+      // Save is disabled until the server answers. The status alone can't say
+      // so: it still shows the previous save's "Saved" until then.
+      await save.and(page.locator(':enabled')).waitFor({ timeout: 10_000 })
       const text = (await status.textContent()) ?? ''
       if (text.startsWith('Saved')) {
         saves.ok++
