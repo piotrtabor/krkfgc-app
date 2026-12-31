@@ -2,19 +2,28 @@
 
 The plan follows the process in `docs/brief.md`. Read this file first when you pick up the work in a new session.
 
-| Step                    | Status                                                                                                                                        | Output                                         |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| 1. Read `../overlay`    | Done; user confirmed 2026-12-04                                                                                                               | `docs/current-overlay.md`                      |
-| 2. Grilling (with docs) | Done; frontier empty, user confirmed shared understanding                                                                                     | ADRs 0001–0034, `docs/deferred.md`             |
-| 3. Research             | Done for all decisions so far                                                                                                                 | `docs/research/*.md`                           |
-| 4. Domain modeling      | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary                                                    | `GLOSSARY.md`, `docs/adr/`                     |
-| 5. Prototype            | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered)       | branch `prototype/obs-sse`; result in ADR 0015 |
-| 6. Codebase design      | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040)                                  | `docs/module-map.md`                           |
-| 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01–14 (14's checks wait for the user's run) and 16 done; 17, 18, 15 left | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
+| Step                    | Status                                                                                                                                  | Output                                         |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| 1. Read `../overlay`    | Done; user confirmed 2026-12-04                                                                                                         | `docs/current-overlay.md`                      |
+| 2. Grilling (with docs) | Done; frontier empty, user confirmed shared understanding                                                                               | ADRs 0001–0034, `docs/deferred.md`             |
+| 3. Research             | Done for all decisions so far                                                                                                           | `docs/research/*.md`                           |
+| 4. Domain modeling      | Done: every decision has an ADR naming its rejected options; ADR terms are in the glossary                                              | `GLOSSARY.md`, `docs/adr/`                     |
+| 5. Prototype            | Done 2026-12-07: verdict **yes** (T1–T10 passed in OBS 33.0.3 over LAN; T10 turned into an unplanned server-sleep test, also recovered) | branch `prototype/obs-sse`; result in ADR 0015 |
+| 6. Codebase design      | Done 2026-12-07: every v1 feature maps to a module; four design choices reviewed one by one (ADRs 0035–0040)                            | `docs/module-map.md`                           |
+| 7. PRD + issues         | Done 2026-12-10: 15 issues approved (16 added 2026-12-12). Building: 01–14 and 16 done; 17, 18, 15 left                                 | `docs/PRD.md`, `docs/issues/` (0041, 0049)     |
 
-## Where we stopped (2026-12-20): first event done, feedback sorted
+## Where we stopped (2026-12-31): issue 14 done, the load test passed
 
-PR #24 (issue 14) is merged; its checks still wait for the user's run against test.krkfgc.pl (below).
+`main` at `c51096e` is deployed to test.krkfgc.pl. The 15-minute run held 290 overlay feeds with no drops and no missed updates (p95 238 ms from click to overlay); the numbers are in issue 14's `## Results`. The per-IP limit is back on.
+
+**Next: issue 17**, with `/slice 17`, then 18, then 15.
+
+Small things left over:
+
+- Bug, from the 2026-12-19 event: `ops/prod/restic.sh` and the restore step in `docs/ops/backups.md` mount the media volume at `/media`. If the volume is empty, Docker copies the image's own root-owned `/media` folders into it, and every upload then fails with a permission error. Fixed by hand on the VPS; the permanent fix is a mount path that doesn't exist in those images.
+- The rooms `load-01` … `load-10` are on test.krkfgc.pl. A later load test reuses them; delete them in `/admin` before the cutover (15).
+
+## Earlier (2026-12-20): first event done, feedback sorted
 
 On 2026-12-19 KRK FGC ran an event on test.krkfgc.pl: 3 rooms with their overlays, no issues, and the team praised the app. Their feedback, and where it goes:
 
