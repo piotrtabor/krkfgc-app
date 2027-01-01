@@ -1,6 +1,6 @@
 # 17 Root redirect on the test hostname, score buttons
 
-Status: todo
+Status: done
 Covers: P9, D12
 Depends on: 05
 
@@ -13,9 +13,9 @@ Feedback from the first event on `test.krkfgc.pl` (2026-12-19): members had to k
 
 ## Acceptance checks
 
-- [ ] On `test.krkfgc.pl`, `/` opens `/rooms` when signed in, and `/login` (then back to `/rooms`) when signed out.
-- [ ] On a phone, tapping + and − changes a score, shows DRAFT!, and Save puts the new score on the overlay.
-- [ ] − at 0 leaves the score at 0.
+- [x] On `test.krkfgc.pl`, `/` opens `/rooms` when signed in, and `/login` (then back to `/rooms`) when signed out.
+- [x] On a phone, tapping + and − changes a score, shows DRAFT!, and Save puts the new score on the overlay.
+- [x] − at 0 leaves the score at 0.
 
 ## Decisions
 
