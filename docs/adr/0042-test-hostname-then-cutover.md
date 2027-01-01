@@ -6,6 +6,8 @@ The public hostname is configuration, not code. Payload's server URL, the Caddy 
 
 The VPS used to host a small hobby project; it was rebuilt from a fresh image (0043), so Caddy owns ports 80 and 443.
 
+**Corrected 2027-01-01 (issue 17).** On the test hostname `/` goes to `/rooms`, not to Discord: after the first event, members asked not to need the path. The Discord redirect is built for `krkfgc.pl` in issue 15 and has to be deployed before the DNS change.
+
 ## Considered Options
 
 - **Deploying straight to `krkfgc.pl` from the start.** Rejected: it would take over the working Discord redirect while the app is still unfinished.

@@ -14,6 +14,8 @@ import { previewSnapshot } from './preview'
 import {
   type DraftAction,
   type ScoreboardDraft,
+  type ScoreField,
+  type ScoreStep,
   type TabDraftAction,
   type TabDraftState,
   breakDraftReducer,
@@ -196,7 +198,7 @@ export function useDashboard(
       ...scoreboard,
       reset: () => scoreboard.dispatch({ type: 'reset' }),
       swapNames: () => scoreboard.dispatch({ type: 'swapNames' }),
-      stepScore: (field: 'p1Score' | 'p2Score', by: 1 | -1) =>
+      stepScore: (field: ScoreField, by: ScoreStep) =>
         scoreboard.dispatch({ type: 'stepScore', field, by }),
       games: current.dashboard.games,
       logos: current.dashboard.logos,

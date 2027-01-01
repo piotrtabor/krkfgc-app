@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import type { ScoreboardDraft } from '@/dashboard/draft'
+import type { ScoreboardDraft, ScoreField, ScoreStep } from '@/dashboard/draft'
 import type { TabDraft } from '@/dashboard/useDashboard'
 import type { FeedStatus } from '@/realtime/client'
 import type { OfferedLogo, Snapshot } from '@/rooms/snapshot'
@@ -25,7 +25,7 @@ import { TabHeader } from './TabHeader'
 type ScoreboardTab = TabDraft<ScoreboardDraft> & {
   reset: () => void
   swapNames: () => void
-  stepScore: (field: 'p1Score' | 'p2Score', by: 1 | -1) => void
+  stepScore: (field: ScoreField, by: ScoreStep) => void
   games: { id: number; name: string }[]
   logos: OfferedLogo[]
   titlePresets: string[]
@@ -41,7 +41,7 @@ export function ScoreboardForm({ tab, status }: { tab: ScoreboardTab; status: Fe
   // Controlled, so they follow remote saves when there is no draft (0047).
   const preset = tab.titlePresets.includes(shown.title) ? shown.title : null
 
-  const score = (field: 'p1Score' | 'p2Score') => ({
+  const score = (field: ScoreField) => ({
     id: field,
     name: field,
     type: 'number',

@@ -2,8 +2,12 @@ import { type BreakInput, type BreakState, breakStateKeys, timerInputs } from '@
 import { MAX_SCORE, ScoreboardInput } from '@/live-state/scoreboard'
 import type { CommandResult } from '@/rooms/commands'
 
+export type ScoreField = 'p1Score' | 'p2Score'
+/** One tap on a + or − button (D12). */
+export type ScoreStep = 1 | -1
+
 /** The scoreboard tab as the form holds it: a cleared score field is `null`. */
-export type ScoreboardDraft = Omit<ScoreboardInput, 'p1Score' | 'p2Score'> & {
+export type ScoreboardDraft = Omit<ScoreboardInput, ScoreField> & {
   p1Score: number | null
   p2Score: number | null
 }
@@ -72,7 +76,7 @@ export type DraftAction =
   | { type: 'reset' }
   | { type: 'swapNames' }
   /** The + and − buttons (D12). */
-  | { type: 'stepScore'; field: 'p1Score' | 'p2Score'; by: 1 | -1 }
+  | { type: 'stepScore'; field: ScoreField; by: ScoreStep }
 
 export function draftReducer(state: DraftState, action: DraftAction): DraftState {
   const current = shown(state)

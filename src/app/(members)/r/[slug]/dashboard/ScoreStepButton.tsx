@@ -1,6 +1,7 @@
 import { Minus, Plus } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
+import type { ScoreField, ScoreStep } from '@/dashboard/draft'
 
 /** A + or − button for one player's score (D12). */
 export function ScoreStepButton({
@@ -9,8 +10,8 @@ export function ScoreStepButton({
   stepScore,
 }: {
   player: 'p1' | 'p2'
-  by: 1 | -1
-  stepScore: (field: 'p1Score' | 'p2Score', by: 1 | -1) => void
+  by: ScoreStep
+  stepScore: (field: ScoreField, by: ScoreStep) => void
 }) {
   const name = player.toUpperCase()
   return (
