@@ -57,6 +57,7 @@ A finding is **substantial** when a failure shows a real bug in the app that the
 | 2027-01-01 | 17    | verify                               | 2.7m  | 40 passed           | No: the full suite after the slice was built                                                                                                                                                                                  |
 | 2027-01-01 | 17    | review fix (named score types)       | 28.0s | 5 passed            | No: `dashboard.e2e.spec.ts` alone, at the same time as the row below                                                                                                                                                          |
 | 2027-01-01 | 17    | review fix (named score types)       | 31.5s | 7 passed            | No: the `preview` and `scoreboard` specs                                                                                                                                                                                      |
+| 2027-01-01 | 18    | tdd (invite e2e)                     | 23.5s | 2 passed            | No: `invite.e2e.spec.ts` alone, first run, after the commands were green in int tests                                                                                                                                         |
 
 ## Baseline: CI (backfilled 2026-12-16)
 

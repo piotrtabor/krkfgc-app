@@ -225,7 +225,7 @@ function screenshotFile(assetsDir: string, shortCode: string) {
   return { file: { name, data, mimetype: 'image/png', size: data.length }, standIn }
 }
 
-type MemberSeed = { email: string; password: string; displayName: string }
+type MemberSeed = { email: string; password: string; displayName: string; role?: 'admin' }
 
 /**
  * The account end-to-end tests sign in with, named by `E2E_MEMBER_EMAIL`
@@ -239,6 +239,14 @@ export function e2eMemberFromEnv(env: Record<string, string | undefined>): Membe
   return { email, password, displayName: 'E2E member' }
 }
 
+/** The admin the end-to-end tests invite members with, in the same way. */
+export function e2eAdminFromEnv(env: Record<string, string | undefined>): MemberSeed | null {
+  const email = env.E2E_ADMIN_EMAIL
+  const password = env.E2E_ADMIN_PASSWORD
+  if (!email || !password) return null
+  return { email, password, displayName: 'E2E admin', role: 'admin' }
+}
+
 /** Creates the member unless the email is taken; true if it did. */
 export async function ensureMember(payload: Payload, member: MemberSeed) {
   const found = await payload.count({
@@ -246,6 +254,6 @@ export async function ensureMember(payload: Payload, member: MemberSeed) {
     where: { email: { equals: member.email } },
   })
   if (found.totalDocs > 0) return false
-  await payload.create({ collection: 'users', data: { ...member, role: 'member' } })
+  await payload.create({ collection: 'users', data: { role: 'member', ...member } })
   return true
 }
