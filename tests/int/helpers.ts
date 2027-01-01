@@ -3,6 +3,7 @@ import { REST_DELETE, REST_GET, REST_PATCH, REST_POST } from '@payloadcms/next/r
 import { randomUUID } from 'node:crypto'
 
 import { type Actor, toActor } from '@/access/actor'
+import { type LinkRequest, makePasswordLink } from '@/access/passwordLink'
 import { getPayloadClient } from '@/lib/payload'
 import { grayPng } from '@/seed/grayPng'
 import type { User } from '@/payload-types'
@@ -39,6 +40,17 @@ export async function createMember({ role = 'member' }: { role?: User['role'] } 
   })
   const actor: Actor = toActor(user)
   return { user, email, password, token: token!, actor }
+}
+
+/** The token at the end of a password link that `admin` makes for a member. */
+export async function passwordLinkToken(
+  admin: Actor,
+  userId: number,
+  kind: LinkRequest['kind'] = 'reset',
+) {
+  const result = await makePasswordLink(admin, { userId, kind })
+  if (!result.ok) throw new Error(`No link: ${result.error}`)
+  return result.url.split('/').at(-1)!
 }
 
 /**

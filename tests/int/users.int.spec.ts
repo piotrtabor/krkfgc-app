@@ -1,10 +1,18 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { makePasswordLink, passwordLinkOwner } from '@/access/passwordLink'
+import { passwordLinkOwner } from '@/access/passwordLink'
 import { Users } from '@/collections/Users'
 import { getPayloadClient } from '@/lib/payload'
 
-import { createMember, deleteAllUsers, localLogin, rest, restLogin, uniqueIp } from './helpers'
+import {
+  createMember,
+  deleteAllUsers,
+  localLogin,
+  passwordLinkToken,
+  rest,
+  restLogin,
+  uniqueIp,
+} from './helpers'
 
 beforeAll(async () => {
   await getPayloadClient()
@@ -221,8 +229,7 @@ describe('setting a password (issue 18)', () => {
   it('nobody can replace a link through the public forgot-password route', async () => {
     const admin = await createMember({ role: 'admin' })
     const { user, email } = await createMember()
-    const link = await makePasswordLink(admin.actor, { userId: user.id, kind: 'invite' })
-    if (!link.ok) throw new Error(link.error)
+    const linkToken = await passwordLinkToken(admin.actor, user.id, 'invite')
 
     const stranger = await rest('POST', '/users/forgot-password', { body: { email } })
     const asAdmin = await rest('POST', '/users/forgot-password', {
@@ -233,7 +240,7 @@ describe('setting a password (issue 18)', () => {
     expect(stranger.status).toBe(403)
     expect(stranger.body.errors[0].message).toMatch(/Ask an admin/)
     expect(asAdmin.status).toBe(403)
-    expect(await passwordLinkOwner(link.url.split('/').at(-1)!)).toEqual({ email })
+    expect(await passwordLinkOwner(linkToken)).toEqual({ email })
   })
 
   it('a new account needs at least 8 characters', async () => {
@@ -258,10 +265,9 @@ describe('setting a password (issue 18)', () => {
     })
     expect(change.status).toBe(400)
 
-    const link = await makePasswordLink(admin.actor, { userId: user.id, kind: 'reset' })
-    if (!link.ok) throw new Error(link.error)
+    const linkToken = await passwordLinkToken(admin.actor, user.id)
     const reset = await rest('POST', '/users/reset-password', {
-      body: { token: link.url.split('/').at(-1), password: '7-chars' },
+      body: { token: linkToken, password: '7-chars' },
     })
     expect(reset.status).toBe(400)
     expect(await localLogin(email, password, uniqueIp())).toBe(200)

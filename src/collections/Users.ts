@@ -35,8 +35,8 @@ export const Users: CollectionConfig = {
     admin: membersOnly,
   },
   hooks: {
-    // Runs first on every login path: /login, /admin and /api (0057).
     beforeOperation: [
+      // Runs first on every login path: /login, /admin and /api (0057).
       ({ operation, req }) => {
         if (operation !== 'login') return
         const verdict = rateLimit('login', clientIp(req.headers))

@@ -4,7 +4,7 @@ import { currentMember } from '@/access/member'
 import { makePasswordLink, passwordLinkOwner, setPassword } from '@/access/passwordLink'
 import { getPayloadClient } from '@/lib/payload'
 
-import { createMember, localLogin, uniqueIp } from './helpers'
+import { createMember, localLogin, passwordLinkToken, uniqueIp } from './helpers'
 
 let admin: Awaited<ReturnType<typeof createMember>>
 
@@ -13,12 +13,8 @@ beforeAll(async () => {
   admin = await createMember({ role: 'admin' })
 })
 
-/** The token at the end of a link an admin made for this member. */
-async function tokenFor(userId: number, kind: 'invite' | 'reset' = 'reset') {
-  const result = await makePasswordLink(admin.actor, { userId, kind })
-  if (!result.ok) throw new Error(`No link: ${result.error}`)
-  return result.url.split('/').at(-1)!
-}
+const tokenFor = (userId: number, kind?: 'invite' | 'reset') =>
+  passwordLinkToken(admin.actor, userId, kind)
 
 afterEach(() => {
   vi.useRealTimers()

@@ -16,4 +16,4 @@ Each user also has a required `displayName`, set by the admin who creates the ac
 ## Considered Options
 
 - **A `roles` array (multi-select), as in Payload's examples.** Rejected: an admin is already a member, so with two roles a list only adds invalid states (no roles, or both).
-- **Making the first admin from the seed script.** Rejected: the seed would need an admin password, and 0004 already chose the create-first-user screen.
+- **Making the first admin from the seed script.** Rejected: the seed would need an admin password, and 0004 already chose the create-first-user screen. The exception is local development and CI: with `E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD` set, `pnpm seed` creates the admin the e2e tests sign in as (issue 18).

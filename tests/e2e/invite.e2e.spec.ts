@@ -24,7 +24,10 @@ test('an admin invites a member, who sets a password and signs in with it', asyn
   await expect(admin.getByText('Filled in.')).toBeVisible()
   await admin.locator('#action-save').click()
 
-  await admin.getByRole('button', { name: 'Invite link (7 days)' }).click()
+  const inviteButton = admin.getByRole('button', { name: 'Invite link (7 days)' })
+  await expect(inviteButton).toBeVisible()
+  await admin.locator('#field-displayName').fill('Not saved yet')
+  await inviteButton.click()
   const link = (await admin.getByText(/\/set-password\/[0-9a-f]{40}$/).textContent())!
 
   // Another browser: the member's own.
@@ -40,6 +43,10 @@ test('an admin invites a member, who sets a password and signs in with it', asyn
   await expect(member).toHaveURL('/login')
   await signInAs(member, { email, password })
   await expect(member).toHaveURL('/rooms')
+
+  // Making the link kept what the admin was still typing. Checked this late
+  // because the page would re-render a moment after the link shows.
+  await expect(admin.locator('#field-displayName')).toHaveValue('Not saved yet')
 
   // The link is used up.
   await member.goto(new URL(link).pathname)

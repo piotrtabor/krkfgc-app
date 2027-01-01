@@ -4,6 +4,7 @@ import { Button, toast, useAuth, useDocumentInfo, useFormFields } from '@payload
 import { useState, useTransition } from 'react'
 
 import type { LinkRequest, MakeLinkError } from '@/access/passwordLink'
+import { isAdmin } from '@/access/roles'
 
 import { makePasswordLinkAction } from './actions'
 
@@ -23,7 +24,7 @@ export function PasswordTools() {
   const { user } = useAuth()
   // A member sees their own account in /admin too, without these. This only
   // hides the buttons; makePasswordLink refuses.
-  if (!user || !('role' in user) || user.role !== 'admin') return null
+  if (!isAdmin(user)) return null
 
   return (
     <div className="field-type">
