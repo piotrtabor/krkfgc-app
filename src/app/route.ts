@@ -1,5 +1,5 @@
-// SITE_HOSTNAME must be read per request: a prerendered answer would be
-// frozen into the image at build time (0042).
+// SITE_HOSTNAME must be read per request: an answer made at build time would be
+// frozen into the image (0042).
 export const dynamic = 'force-dynamic'
 
 /**
