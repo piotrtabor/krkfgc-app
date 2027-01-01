@@ -21,3 +21,7 @@ Members choose their own password, and a lost password doesn't need an admin to 
 - [ ] Making a new link makes the old one invalid.
 - [ ] E2E: an admin invites a new member, the link sets a password, and the member signs in and sees `/rooms`.
 - [ ] The user invites a real new member (Lucid) on `test.krkfgc.pl` this way: the final manual check before launch.
+
+## Decisions
+
+- **The set-password page is our own, `/set-password/<token>`** (2027-01-01), a members' page that looks like `/login`. It says at once when a link is no longer valid, shows whose account it is, and ends in `/rooms`. Rejected: Payload's `/admin/reset/<token>`. It takes the 7-day expiry, but it shows the form for an expired link and fails only on submit, ends in `/admin`, and shows "already logged in" instead of the form to anyone with a session.
