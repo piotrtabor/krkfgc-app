@@ -75,6 +75,25 @@ describe('draftReducer', () => {
     expect(draftReducer(state, { type: 'swapNames' }).draft).toBeNull()
   })
 
+  it.each([
+    ['+ adds one', 2, 1, 3],
+    ['− takes one away', 2, -1, 1],
+    ['− at 0 stays at 0', 0, -1, 0],
+    ['+ at 999 stays at 999, the most a save accepts', 999, 1, 999],
+    ['+ on an empty score makes it 1', null, 1, 1],
+    ['− on an empty score makes it 0', null, -1, 0],
+  ] as const)('a score step: %s', (_name, from, by, to) => {
+    const start = draftReducer(clean, { type: 'edit', patch: { p1Score: from } })
+    const state = draftReducer(start, { type: 'stepScore', field: 'p1Score', by })
+    expect(shown(state)).toEqual({ ...saved, p1Score: to })
+  })
+
+  it('stepping a score back to the save closes the draft', () => {
+    const up = draftReducer(clean, { type: 'stepScore', field: 'p2Score', by: 1 })
+    expect(up.draft).toEqual({ ...saved, p2Score: 2 })
+    expect(draftReducer(up, { type: 'stepScore', field: 'p2Score', by: -1 }).draft).toBeNull()
+  })
+
   it('a remote update without a draft shows the new save', () => {
     const remote = { ...saved, game: 2, p2Name: 'MenaRD' }
     const state = draftReducer(clean, { type: 'remote', saved: remote, at: T1 })

@@ -1,5 +1,5 @@
 import { type BreakInput, type BreakState, breakStateKeys, timerInputs } from '@/live-state/break'
-import { ScoreboardInput } from '@/live-state/scoreboard'
+import { MAX_SCORE, ScoreboardInput } from '@/live-state/scoreboard'
 import type { CommandResult } from '@/rooms/commands'
 
 /** The scoreboard tab as the form holds it: a cleared score field is `null`. */
@@ -68,7 +68,11 @@ const scoreboardDraftRules = tabDraftReducer<ScoreboardInput, ScoreboardDraft>((
 
 export type DraftState = TabDraftState<ScoreboardInput, ScoreboardDraft>
 export type DraftAction =
-  TabDraftAction<ScoreboardInput, ScoreboardDraft> | { type: 'reset' } | { type: 'swapNames' }
+  | TabDraftAction<ScoreboardInput, ScoreboardDraft>
+  | { type: 'reset' }
+  | { type: 'swapNames' }
+  /** The + and − buttons (D12). */
+  | { type: 'stepScore'; field: 'p1Score' | 'p2Score'; by: 1 | -1 }
 
 export function draftReducer(state: DraftState, action: DraftAction): DraftState {
   const current = shown(state)
@@ -84,6 +88,14 @@ export function draftReducer(state: DraftState, action: DraftAction): DraftState
         type: 'edit',
         patch: { p1Name: current.p2Name, p2Name: current.p1Name },
       })
+    case 'stepScore': {
+      // An empty score counts as 0 (issue 17, Decisions).
+      const score = (current[action.field] ?? 0) + action.by
+      return scoreboardDraftRules(state, {
+        type: 'edit',
+        patch: { [action.field]: Math.min(MAX_SCORE, Math.max(0, score)) },
+      })
+    }
     default:
       return scoreboardDraftRules(state, action)
   }
