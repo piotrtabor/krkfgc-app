@@ -76,7 +76,7 @@ Hides: the numbers in 0016, the sliding windows and the counters. One process, s
 
 ### 7. Members & access (server) — `src/access/`
 
-Interface: `currentMember(headers) → Actor | null` (checks only); for pages `memberOrLogin(path)`, which redirects a signed-out visitor to `/login?next=` (0046); for server actions `actingMember()`, which also extends the session (0030, 0055); `signIn(credentials, headers)` behind `/login`; `safeNext(next)`; collection access functions `adminsOnly`, `membersOnly`, `publicRead`; `canDeleteRoom(member, room)`.
+Interface: `currentMember(headers) → Actor | null` (checks only); for pages `memberOrLogin(path)`, which redirects a signed-out visitor to `/login?next=` (0046); for server actions `actingMember()`, which also extends the session (0030, 0055); `signIn(credentials, headers)` behind `/login`; `makePasswordLink(actor, { userId, kind })` for admins, `passwordLinkOwner(token)` and `setPassword({ token, password })` behind `/set-password/<token>` (issue 18); `safeNext(next)`; collection access functions `adminsOnly`, `membersOnly`, `publicRead`; `canDeleteRoom(member, room)`.
 Hides: Payload auth calls, roles (0004), the users-collection `create` trap, lockout settings, session refresh.
 
 ### 8. Library (Payload collections + hooks) — `src/collections/library/`

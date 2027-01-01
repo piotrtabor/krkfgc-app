@@ -28,7 +28,7 @@ Payload 3 inside Next.js, on Postgres. Hosted stream overlays for KRK FGC events
 1. Node from `.nvmrc`, pnpm 10.
 2. `cp .env.example .env`, then `pnpm db:up` (Postgres 18 in Docker, on host port 5433).
 3. `pnpm seed`, then `pnpm dev`. On an empty database, `http://localhost:3000/admin` asks for the first account, which becomes the admin (0056). Then open `http://localhost:3000/rooms`.
-4. For `pnpm test:e2e`, set `E2E_MEMBER_EMAIL` and `E2E_MEMBER_PASSWORD` in `.env` and run `pnpm seed` again: it creates that member, and Playwright signs in as it.
+4. For `pnpm test:e2e`, set `E2E_MEMBER_EMAIL`, `E2E_MEMBER_PASSWORD`, `E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD` in `.env` (see `.env.example`) and run `pnpm seed` again: it creates that member and that admin, and Playwright signs in as them.
 5. A second dev server (another worktree, or an agent's) gets its own databases and port: two servers on one database undo each other's schema push, and `pnpm test:int` empties its test database every run. `pnpm db:clone <name>` copies the dev database and prints the `.env` lines; `pnpm db:clone --all` makes every copy again. Run that server with `next dev -p 3001` and its e2e with `E2E_BASE_URL=http://localhost:3001`.
 
 ## Testing on a phone
@@ -39,7 +39,7 @@ The session cookie is always `Secure`, so a phone can't sign in over `http://<la
 
 - Unit tests sit next to their module (`*.test.ts`). Integration tests (`tests/int`) run against the real `krkfgc_test` database. No mocking Payload (0039). Each test makes its own rooms with unique slugs.
 - `pnpm test:e2e` runs Playwright against the dev server and the dev database, which must be seeded first.
-- To test the production image locally: `docker build -t ghcr.io/piotrtabor/krkfgc-app:local .`, copy `ops/prod/` and `seed/seed-data.example.json` (into `seed/`) to a scratch folder with a `.env` from `ops/prod/.env.example` (`SITE_HOSTNAME=localhost`, `IMAGE_TAG=local`), then `docker compose up -d --pull missing`. Create the e2e member through `/api/users` as the first admin, and run `E2E_BASE_URL=https://localhost pnpm test:e2e`.
+- To test the production image locally: `docker build -t ghcr.io/piotrtabor/krkfgc-app:local .`, copy `ops/prod/` and `seed/seed-data.example.json` (into `seed/`) to a scratch folder with a `.env` from `ops/prod/.env.example` (`SITE_HOSTNAME=localhost`, `IMAGE_TAG=local`), then `docker compose up -d --pull missing`. Create the e2e member and the e2e admin (`role: admin`) through `/api/users` as the first admin, and run `E2E_BASE_URL=https://localhost pnpm test:e2e`.
 - Locally every login shares one IP bucket (there's no Caddy to add `X-Forwarded-For`), and the e2e run adds one failed login. If sign-in says "Too many failed logins from this network", restart `pnpm dev`: the counter lives in memory (0057).
 
 ## Working with the user

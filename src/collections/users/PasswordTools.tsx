@@ -50,7 +50,7 @@ function RandomPassword() {
       <Button type="button" buttonStyle="secondary" margin={false} onClick={fill}>
         Random password
       </Button>
-      <p aria-live="polite">
+      <p className="field-description" aria-live="polite" style={{ marginTop: 8 }}>
         {filled
           ? 'Filled in. Save the member, then make an invite link here.'
           : 'For a member who will choose their own password with an invite link.'}
@@ -81,7 +81,7 @@ function PasswordLinks({ userId }: { userId: number }) {
 
   return (
     <>
-      <p>
+      <p className="field-description" style={{ marginBottom: 8 }}>
         A link lets the member set their own password, once. Send it to them yourself. A new link
         replaces the old one.
       </p>
