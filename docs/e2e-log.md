@@ -55,6 +55,8 @@ A finding is **substantial** when a failure shows a real bug in the app that the
 | 2027-01-01 | 17    | tdd (score buttons, red)             | 2.3m  | 1 passed, 2 failed  | No: the planned red. The + and − buttons didn't exist yet                                                                                                                                                                     |
 | 2027-01-01 | 17    | tdd (score buttons)                  | 19.0s | 3 passed            | No: the two new D12 checks and the sign-in setup                                                                                                                                                                              |
 | 2027-01-01 | 17    | verify                               | 2.7m  | 40 passed           | No: the full suite after the slice was built                                                                                                                                                                                  |
+| 2027-01-01 | 17    | review fix (named score types)       | 28.0s | 5 passed            | No: `dashboard.e2e.spec.ts` alone, at the same time as the row below                                                                                                                                                          |
+| 2027-01-01 | 17    | review fix (named score types)       | 31.5s | 7 passed            | No: the `preview` and `scoreboard` specs                                                                                                                                                                                      |
 
 ## Baseline: CI (backfilled 2026-12-16)
 
