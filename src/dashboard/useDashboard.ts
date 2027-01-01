@@ -196,6 +196,8 @@ export function useDashboard(
       ...scoreboard,
       reset: () => scoreboard.dispatch({ type: 'reset' }),
       swapNames: () => scoreboard.dispatch({ type: 'swapNames' }),
+      stepScore: (field: 'p1Score' | 'p2Score', by: 1 | -1) =>
+        scoreboard.dispatch({ type: 'stepScore', field, by }),
       games: current.dashboard.games,
       logos: current.dashboard.logos,
       titlePresets: current.dashboard.titlePresets,

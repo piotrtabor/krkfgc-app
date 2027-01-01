@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import { createRoom, draftMark, game, MEMBER_SESSION, PHONE, pickGame } from './member'
+import { createRoom, draftMark, game, MEMBER_SESSION, PHONE, pickGame, SIGNED_OUT } from './member'
 
 // These type into the plain form, which a phone shows (issue 06).
 test.use({ viewport: PHONE })
@@ -113,4 +113,32 @@ test('a save the server never answers keeps the draft and says so', async ({ pag
   await page.unroute(dashboardUrl)
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByRole('status')).toHaveText('Saved')
+})
+
+test('on a phone, + and − change the draft, and Save puts the scores on the overlay (D12)', async ({
+  page,
+  browser,
+}) => {
+  const slug = `e2e-steps-${Date.now().toString(36)}`
+  await createRoom(page, 'E2E score buttons', slug)
+  await expect(page).toHaveURL(`/r/${slug}/dashboard`)
+  const overlay = await browser.newPage({ storageState: SIGNED_OUT })
+  await overlay.goto(`/r/${slug}/scoreboard`)
+  const p2 = page.getByRole('group', { name: 'P2' })
+
+  await page.getByRole('button', { name: 'Take 1 from P1' }).click()
+  await expect(p1(page).getByLabel('Score')).toHaveValue('0')
+  await expect(draftMark(page)).toBeHidden()
+
+  await page.getByRole('button', { name: 'Add 1 to P1' }).dblclick()
+  await page.getByRole('button', { name: 'Add 1 to P2' }).dblclick()
+  await page.getByRole('button', { name: 'Take 1 from P2' }).click()
+  await expect(p1(page).getByLabel('Score')).toHaveValue('2')
+  await expect(p2.getByLabel('Score')).toHaveValue('1')
+  await expect(draftMark(page)).toBeVisible()
+  await expect(overlay.getByTestId('p1-score')).toHaveText('0')
+
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(overlay.getByTestId('p1-score')).toHaveText('2')
+  await expect(overlay.getByTestId('p2-score')).toHaveText('1')
 })

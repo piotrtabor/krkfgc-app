@@ -52,6 +52,8 @@ A finding is **substantial** when a failure shows a real bug in the app that the
 | 2026-12-18 | 13    | review fix (rerun)                   | 16.5s | 4 passed            | No: the Tomorrow box set both ways (`setChecked`)                                                                                                                                                                             |
 | 2026-12-18 | 13    | review fix (CI flake on the docs PR) | 43.1s | 5 passed            | No: a flaky test. In CI, `pick(…, '1')` also matched another spec's upload `e2e marquee 720 <random suffix>`, whose suffix had a 1; `pick` now matches exactly. `customize.e2e.spec.ts` alone                                 |
 | 2026-12-18 | 14    | verify                               | 3.1m  | 38 passed           | No: the full suite after the slice was built. The slice adds no browser behavior; the load script ran twice against the local production stack instead                                                                        |
+| 2027-01-01 | 17    | tdd (score buttons, red)             | 2.3m  | 1 passed, 2 failed  | No: the planned red. The + and − buttons didn't exist yet                                                                                                                                                                     |
+| 2027-01-01 | 17    | tdd (score buttons)                  | 19.0s | 3 passed            | No: the two new D12 checks and the sign-in setup                                                                                                                                                                              |
 
 ## Baseline: CI (backfilled 2026-12-16)
 

@@ -19,11 +19,13 @@ import type { OfferedLogo, Snapshot } from '@/rooms/snapshot'
 
 import { FieldError } from '../../../_components/FieldError'
 import { PREVIEW_LABELS, ScoreboardPreview } from './ScoreboardPreview'
+import { ScoreStepButton } from './ScoreStepButton'
 import { TabHeader } from './TabHeader'
 
 type ScoreboardTab = TabDraft<ScoreboardDraft> & {
   reset: () => void
   swapNames: () => void
+  stepScore: (field: 'p1Score' | 'p2Score', by: 1 | -1) => void
   games: { id: number; name: string }[]
   logos: OfferedLogo[]
   titlePresets: string[]
@@ -159,6 +161,16 @@ export function ScoreboardForm({ tab, status }: { tab: ScoreboardTab; status: Fe
             isDraft={tab.isDraft}
             edit={edit}
           />
+          {/* Under the preview, so they stay put when the game moves the boxes (issue 17, Decisions). */}
+          <div className="mt-4 grid grid-cols-2">
+            {(['p1', 'p2'] as const).map((p) => (
+              <div key={p} className="flex items-center justify-center gap-3">
+                <span className="text-sm font-semibold">{PREVIEW_LABELS[`${p}Score`]}</span>
+                <ScoreStepButton player={p} by={-1} stepScore={tab.stepScore} />
+                <ScoreStepButton player={p} by={1} stepScore={tab.stepScore} />
+              </div>
+            ))}
+          </div>
           {/* The errors of the fields hidden here, named by their box. */}
           {Object.entries(PREVIEW_LABELS).map(([field, label]) => {
             const error = errors[field as keyof typeof PREVIEW_LABELS]
@@ -181,7 +193,11 @@ export function ScoreboardForm({ tab, status }: { tab: ScoreboardTab; status: Fe
               </div>
               <div className="grid gap-2">
                 <Label htmlFor={`${p}Score`}>Score</Label>
-                <Input {...score(`${p}Score`)} />
+                <div className="flex items-center gap-2">
+                  <ScoreStepButton player={p} by={-1} stepScore={tab.stepScore} />
+                  <Input {...score(`${p}Score`)} className="h-11 text-center" />
+                  <ScoreStepButton player={p} by={1} stepScore={tab.stepScore} />
+                </div>
                 <FieldError message={errors[`${p}Score`]} />
               </div>
             </fieldset>
