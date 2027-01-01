@@ -66,3 +66,14 @@ test('switching the game swaps the screenshot and moves the boxes to its HUD lay
   await expect.poll(p1Top).toBeCloseTo(tekken.top + 33, 0)
   await expect(screenshot).not.toHaveAttribute('src', tekken.src!)
 })
+
+test('on a desktop, + and − under the preview change the scores in it (D12)', async ({ page }) => {
+  await newRoom(page)
+  await page.getByRole('button', { name: 'Add 1 to P1' }).dblclick()
+  await page.getByRole('button', { name: 'Take 1 from P1' }).click()
+  await page.getByRole('button', { name: 'Add 1 to P2' }).dblclick()
+
+  await expect(preview(page).getByLabel('P1 score')).toHaveValue('1')
+  await expect(preview(page).getByLabel('P2 score')).toHaveValue('2')
+  await expect(preview(page).getByText('DRAFT!')).toBeVisible()
+})

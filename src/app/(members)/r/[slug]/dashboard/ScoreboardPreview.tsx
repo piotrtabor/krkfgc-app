@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from 'react'
 
-import type { ScoreboardDraft } from '@/dashboard/draft'
+import type { ScoreboardDraft, ScoreField } from '@/dashboard/draft'
 import { CANVAS_HEIGHT, CANVAS_WIDTH, Canvas } from '@/overlays/Canvas'
 import { type ScoreboardFieldName, ScoreboardOverlay } from '@/overlays/ScoreboardOverlay'
 import type { Snapshot } from '@/rooms/snapshot'
@@ -44,7 +44,7 @@ export function ScoreboardPreview({
   isDraft: boolean
   edit: (patch: Partial<ScoreboardDraft>) => void
 }) {
-  const score = (field: 'p1Score' | 'p2Score') => (
+  const score = (field: ScoreField) => (
     <input
       aria-label={PREVIEW_LABELS[field]}
       type="number"

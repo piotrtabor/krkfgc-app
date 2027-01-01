@@ -1,11 +1,13 @@
 import { z } from 'zod'
 
 const PlayerName = z.string().trim().max(64, 'Names are at most 64 characters')
+/** The highest score a save accepts. */
+export const MAX_SCORE = 999
 const Score = z
   .number({ error: 'A score must be a number' })
   .int('A score must be a whole number')
   .min(0, 'A score cannot be negative')
-  .max(999, 'A score is at most 999')
+  .max(MAX_SCORE, `A score is at most ${MAX_SCORE}`)
 
 /**
  * What a member saves from the scoreboard tab. `game` is a Games id; `logo`
