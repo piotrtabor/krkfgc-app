@@ -1,7 +1,8 @@
 name: CI
 
 # Lint, typecheck and tests on every push; on `main`, then the production
-# image (P2, 0023). Deploys are a separate, manual workflow (deploy.yml).
+# image (P2, 0023). A branch that changes only Markdown gets lint alone.
+# Deploys are a separate, manual workflow (deploy.yml).
 on:
   push:
   pull_request:
@@ -34,6 +35,22 @@ jobs:
       E2E_MEMBER_PASSWORD: e2e-only-password
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The whole history, to compare the branch with main.
+          fetch-depth: 0
+      # Steps are skipped, not the workflow (`paths-ignore`): main's ruleset
+      # waits for a result from `check`. On main everything runs, because a
+      # deploy needs the image of main's newest commit.
+      - name: Find out whether only Markdown changed
+        id: changes
+        if: github.ref != 'refs/heads/main'
+        run: |
+          # --no-renames lists a renamed file's old name too.
+          files=$(git diff --name-only --no-renames origin/main...HEAD)
+          echo "$files"
+          if [ -n "$files" ] && ! grep -qv '\.md$' <<< "$files"; then
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -41,16 +58,23 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Create the test database
+        if: steps.changes.outputs.docs_only != 'true'
         run: PGPASSWORD=krkfgc psql -h localhost -p 5433 -U krkfgc -d krkfgc -c "CREATE DATABASE krkfgc_test"
       - run: pnpm lint
       - run: pnpm typecheck
+        if: steps.changes.outputs.docs_only != 'true'
       # A collection change must come with its migration: production only
       # migrates, it never pushes the schema (issue 03).
       - run: pnpm migrate:check
+        if: steps.changes.outputs.docs_only != 'true'
       - run: pnpm test:int
+        if: steps.changes.outputs.docs_only != 'true'
       - run: pnpm seed
+        if: steps.changes.outputs.docs_only != 'true'
       - run: pnpm exec playwright install --with-deps chromium
+        if: steps.changes.outputs.docs_only != 'true'
       - run: pnpm test:e2e
+        if: steps.changes.outputs.docs_only != 'true'
 
   # Every push to main that passes the checks becomes an image, tagged with
   # its commit so a deploy or a rollback names exactly what runs (issue 03).
