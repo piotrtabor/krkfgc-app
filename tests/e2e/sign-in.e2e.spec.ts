@@ -56,3 +56,13 @@ test('signing out from /rooms ends the session', async ({ page }) => {
   await page.goto('/rooms')
   await expect(page).toHaveURL(`/login?next=${encodeURIComponent('/rooms')}`)
 })
+
+// Payload's own form there says an email was sent, and we send none (0004).
+test('"Forgot password?" in /admin leads to /login, which says to ask an admin', async ({
+  page,
+}) => {
+  await page.goto('/admin/login')
+  await page.getByRole('link', { name: 'Forgot password?' }).click()
+  await expect(page).toHaveURL('/login')
+  await expect(page.getByText('No account, or forgot your password? Ask an admin.')).toBeVisible()
+})

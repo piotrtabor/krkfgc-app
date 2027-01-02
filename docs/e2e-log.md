@@ -63,6 +63,8 @@ A finding is **substantial** when a failure shows a real bug in the app that the
 | 2027-01-02 | 18    | verify                               | 3.2m  | 41 passed           | No: the full suite after the slice was built                                                                                                                                                                                  |
 | 2027-01-02 | 18    | review fix (red)                     | 17.5s | 1 passed, 1 failed  | No: the planned red. The code review, not e2e, found that making a link dropped the admin's unsaved edits                                                                                                                     |
 | 2027-01-02 | 18    | review fix (green)                   | 10.9s | 1 passed            | No: `invite.e2e.spec.ts` alone                                                                                                                                                                                                |
+| 2027-01-02 | 18    | review fix (red)                     | 11.0s | 1 passed, 1 failed  | No: the planned red. The code review found that Payload's `/admin/forgot` says an email was sent                                                                                                                              |
+| 2027-01-02 | 18    | review fix (green)                   | 8.7s  | 2 passed            | No: the new `sign-in.e2e.spec.ts` test alone                                                                                                                                                                                  |
 
 ## Baseline: CI (backfilled 2026-12-16)
 
