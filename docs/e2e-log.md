@@ -65,6 +65,7 @@ A finding is **substantial** when a failure shows a real bug in the app that the
 | 2027-01-02 | 18    | review fix (green)                   | 10.9s | 1 passed            | No: `invite.e2e.spec.ts` alone                                                                                                                                                                                                |
 | 2027-01-02 | 18    | review fix (red)                     | 11.0s | 1 passed, 1 failed  | No: the planned red. The code review found that Payload's `/admin/forgot` says an email was sent                                                                                                                              |
 | 2027-01-02 | 18    | review fix (green)                   | 8.7s  | 2 passed            | No: the new `sign-in.e2e.spec.ts` test alone                                                                                                                                                                                  |
+| 2027-01-02 | 18    | verify (after the review fixes)      | 3.5m  | 42 passed           | No: the full suite on the last code commit                                                                                                                                                                                    |
 
 ## Baseline: CI (backfilled 2026-12-16)
 

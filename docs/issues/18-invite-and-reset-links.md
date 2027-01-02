@@ -16,10 +16,10 @@ Members choose their own password, and a lost password doesn't need an admin to 
 
 ## Acceptance checks
 
-- [ ] Only an admin can make a link; a member's request is refused.
-- [ ] A link sets the password once; opened again, or after it expires, it says the link is no longer valid.
-- [ ] Making a new link makes the old one invalid.
-- [ ] E2E: an admin invites a new member, the link sets a password, and the member signs in and sees `/rooms`.
+- [x] Only an admin can make a link; a member's request is refused.
+- [x] A link sets the password once; opened again, or after it expires, it says the link is no longer valid.
+- [x] Making a new link makes the old one invalid.
+- [x] E2E: an admin invites a new member, the link sets a password, and the member signs in and sees `/rooms`.
 - [ ] The user invites a real new member (Lucid) on `test.krkfgc.pl` this way: the final manual check before launch.
 
 ## Decisions
