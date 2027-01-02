@@ -25,10 +25,24 @@ export function memberCredentials() {
   return { email, password }
 }
 
-/** Fills in and sends the /login form the page is on. */
+/** The admin `pnpm seed` creates, for what only an admin can do. */
+export function adminCredentials() {
+  const email = process.env.E2E_ADMIN_EMAIL
+  const password = process.env.E2E_ADMIN_PASSWORD
+  if (!email || !password) {
+    throw new Error('Set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD (see .env.example), then pnpm seed')
+  }
+  return { email, password }
+}
+
+/** Fills in and sends the /login form the page is on, as the e2e member. */
 export async function signIn(page: Page, password = memberCredentials().password) {
-  await page.getByLabel('Email').fill(memberCredentials().email)
-  await page.getByLabel('Password').fill(password)
+  await signInAs(page, { email: memberCredentials().email, password })
+}
+
+export async function signInAs(page: Page, credentials: { email: string; password: string }) {
+  await page.getByLabel('Email').fill(credentials.email)
+  await page.getByLabel('Password').fill(credentials.password)
   await page.getByRole('button', { name: 'Sign in' }).click()
 }
 

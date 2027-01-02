@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
   // Testing on a phone in development goes through an HTTPS tunnel,
   // because the session cookie is always Secure (AGENTS.md).
   allowedDevOrigins: ['*.trycloudflare.com'],
+  // Payload's "Forgot password?" form says an email was sent, and we send
+  // none (0004). /login says to ask an admin.
+  redirects: () => [{ source: '/admin/forgot', destination: '/login', permanent: false }],
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],

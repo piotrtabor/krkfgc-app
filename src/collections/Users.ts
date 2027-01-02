@@ -1,5 +1,6 @@
-import { APIError, type CollectionConfig } from 'payload'
+import { APIError, type CollectionConfig, ValidationError } from 'payload'
 
+import { MIN_PASSWORD_LENGTH, PASSWORD_TOO_SHORT } from '@/access/passwordRules'
 import { adminsOnly, adminsOnlyField, adminsOrSelf, isAdmin, membersOnly } from '@/access/roles'
 import { clientIp, rateLimit, refund } from '@/limits'
 
@@ -34,13 +35,35 @@ export const Users: CollectionConfig = {
     admin: membersOnly,
   },
   hooks: {
-    // Runs first on every login path: /login, /admin and /api (0057).
     beforeOperation: [
+      // Runs first on every login path: /login, /admin and /api (0057).
       ({ operation, req }) => {
         if (operation !== 'login') return
         const verdict = rateLimit('login', clientIp(req.headers))
         if (!verdict.ok) {
           throw new APIError('Too many failed logins. Try again later.', 429, null, true)
+        }
+      },
+      // Payload's forgot-password route is public, and each call replaces the
+      // member's token: a stranger who knows an email could break a link
+      // already sent. Only makePasswordLink may ask (issue 18, Decisions).
+      ({ operation, req }) => {
+        if (operation === 'forgotPassword' && req.payloadAPI !== 'local') {
+          throw new APIError('Ask an admin for a link to set a new password.', 403, null, true)
+        }
+      },
+      // Payload's own minimum is 3. Every way of setting a password passes
+      // here; signing in doesn't count, so an older, shorter password works
+      // until it is changed (issue 18, Decisions).
+      ({ args, operation, req }) => {
+        if (!['create', 'update', 'resetPassword'].includes(operation)) return
+        const password = (args as { data?: { password?: unknown } }).data?.password
+        if (typeof password === 'string' && password.length < MIN_PASSWORD_LENGTH) {
+          throw new ValidationError({
+            collection: 'users',
+            errors: [{ message: PASSWORD_TOO_SHORT, path: 'password' }],
+            req,
+          })
         }
       },
     ],
@@ -78,6 +101,16 @@ export const Users: CollectionConfig = {
     ],
   },
   fields: [
+    {
+      // Shows buttons and stores nothing. First, so it sits right under
+      // Payload's email and password fields.
+      name: 'passwordTools',
+      type: 'ui',
+      admin: {
+        components: { Field: '/collections/users/PasswordTools#PasswordTools' },
+        disableListColumn: true,
+      },
+    },
     {
       name: 'displayName',
       type: 'text',

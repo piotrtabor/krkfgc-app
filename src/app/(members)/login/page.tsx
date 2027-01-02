@@ -20,7 +20,7 @@ export default async function LoginPage({
 
   return (
     <MembersShell title="Sign in">
-      <p className="text-muted-foreground">No account? Ask an admin to create one for you.</p>
+      <p className="text-muted-foreground">No account, or forgot your password? Ask an admin.</p>
       <LoginForm next={next} />
     </MembersShell>
   )

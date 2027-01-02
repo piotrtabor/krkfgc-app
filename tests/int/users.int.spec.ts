@@ -1,9 +1,18 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
+import { passwordLinkOwner } from '@/access/passwordLink'
 import { Users } from '@/collections/Users'
 import { getPayloadClient } from '@/lib/payload'
 
-import { createMember, deleteAllUsers, localLogin, rest, restLogin, uniqueIp } from './helpers'
+import {
+  createMember,
+  deleteAllUsers,
+  localLogin,
+  passwordLinkToken,
+  rest,
+  restLogin,
+  uniqueIp,
+} from './helpers'
 
 beforeAll(async () => {
   await getPayloadClient()
@@ -213,5 +222,54 @@ describe('login limits (0057)', () => {
     const response = await restLogin(email, password, uniqueIp())
     expect(response.status).toBe(401)
     expect(response.body.errors[0].message).toMatch(/locked/)
+  })
+})
+
+describe('setting a password (issue 18)', () => {
+  it('nobody can replace a link through the public forgot-password route', async () => {
+    const admin = await createMember({ role: 'admin' })
+    const { user, email } = await createMember()
+    const linkToken = await passwordLinkToken(admin.actor, user.id, 'invite')
+
+    const stranger = await rest('POST', '/users/forgot-password', { body: { email } })
+    const asAdmin = await rest('POST', '/users/forgot-password', {
+      body: { email },
+      token: admin.token,
+    })
+
+    expect(stranger.status).toBe(403)
+    expect(stranger.body.errors[0].message).toMatch(/Ask an admin/)
+    expect(asAdmin.status).toBe(403)
+    expect(await passwordLinkOwner(linkToken)).toEqual({ email })
+  })
+
+  it('a new account needs at least 8 characters', async () => {
+    const { token } = await createMember({ role: 'admin' })
+    const create = (password: string) =>
+      rest('POST', '/users', {
+        token,
+        body: { email: `short-${Date.now()}@example.com`, password, displayName: 'Short' },
+      })
+    const refused = await create('7-chars')
+    expect(refused.status).toBe(400)
+    expect(JSON.stringify(refused.body)).toContain('Use at least 8 characters.')
+    expect((await create('8-chars!')).status).toBe(201)
+  })
+
+  it('so does a changed password, and one set through the public reset route', async () => {
+    const admin = await createMember({ role: 'admin' })
+    const { user, token, email, password } = await createMember()
+    const change = await rest('PATCH', `/users/${user.id}`, {
+      token,
+      body: { password: '7-chars' },
+    })
+    expect(change.status).toBe(400)
+
+    const linkToken = await passwordLinkToken(admin.actor, user.id)
+    const reset = await rest('POST', '/users/reset-password', {
+      body: { token: linkToken, password: '7-chars' },
+    })
+    expect(reset.status).toBe(400)
+    expect(await localLogin(email, password, uniqueIp())).toBe(200)
   })
 })
